@@ -81,23 +81,31 @@ export function ImageGallery() {
     // A browser may anchor to the focused button or to content below it.
     // Commit the new batch and correct that adjustment before the next paint.
     const top = window.scrollY
+    const root = document.documentElement
+    root.classList.add('dc-revealing')
     flushSync(() => setLimit(current => current + pageSize))
     if (window.scrollY !== top) window.scrollTo({ top, behavior: 'instant' })
+    requestAnimationFrame(() => root.classList.remove('dc-revealing'))
   }
 
   return <section className="dc-section" id="results">
     <Heading label="Inspiration / Image" title="Explore what you can create" note="Product campaigns, imagined places and editorial portraits. Generated with Gathos."/>
     <Filters items={categories} active={category} select={select}/>
-    <div className="dc-image-grid" id="discovery-gallery">
-      {groupsOf(visible, pageSize).map(batch =>
-        <GalleryBatch key={batch[0].id} items={batch} narrow={narrow}/>
-      )}
+    <div className="dc-gallery-view">
+      <div className="dc-image-grid" id="discovery-gallery">
+        {groupsOf(visible, pageSize).map(batch =>
+          <GalleryBatch key={batch[0].id} items={batch} narrow={narrow}/>
+        )}
+      </div>
+      {limit < matches.length && <div className="dc-gallery-more">
+        <button type="button" aria-controls="discovery-gallery" onClick={showMore}>
+          Show more images
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+            <path d="m2.5 4.5 3.5 3.5 3.5-3.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+          </svg>
+        </button>
+      </div>}
     </div>
-    {limit < matches.length && <div className="dc-gallery-more">
-      <button className="dc-action" aria-controls="discovery-gallery" onClick={showMore}>
-        Show more images
-      </button>
-    </div>}
     <div className="dc-meta"><p aria-live="polite">{visible.length} of {matches.length} images</p>
       <Action href={playground}>Open the image playground</Action>
     </div>
