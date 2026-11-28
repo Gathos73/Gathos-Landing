@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { flushSync } from 'react-dom'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import images from './generated.json'
 import edits from './edits.json'
@@ -76,6 +77,14 @@ export function ImageGallery() {
     setCategory(name)
     setLimit(pageSize)
   }
+  function showMore() {
+    // A browser may anchor to the focused button or to content below it.
+    // Commit the new batch and correct that adjustment before the next paint.
+    const top = window.scrollY
+    flushSync(() => setLimit(current => current + pageSize))
+    if (window.scrollY !== top) window.scrollTo({ top, behavior: 'instant' })
+  }
+
   return <section className="dc-section" id="results">
     <Heading label="Inspiration / Image" title="Explore what you can create" note="Product campaigns, imagined places and editorial portraits. Generated with Gathos."/>
     <Filters items={categories} active={category} select={select}/>
@@ -85,7 +94,7 @@ export function ImageGallery() {
       )}
     </div>
     {limit < matches.length && <div className="dc-gallery-more">
-      <button className="dc-action" aria-controls="discovery-gallery" onClick={() => setLimit(current => current + pageSize)}>
+      <button className="dc-action" aria-controls="discovery-gallery" onClick={showMore}>
         Show {Math.min(pageSize, matches.length - limit)} more images <span aria-hidden="true">↓</span>
       </button>
     </div>}
