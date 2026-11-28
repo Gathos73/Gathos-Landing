@@ -44,45 +44,73 @@ export function ImageGallery() {
   </section>
 }
 
-function scrollIndex(pair, count) {
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return 0
-  // Cycle as the comparison moves through the visible area below the navbar.
-  const top = document.querySelector('.dc-header')?.offsetHeight ?? 0
-  const available = Math.max(1, window.innerHeight - top)
-  const bounds = pair.getBoundingClientRect()
-  const center = bounds.top + bounds.height / 2
-  const progress = (top + available * 0.84 - center) / (available * 0.56)
-  return Math.max(0, Math.min(count - 1, Math.floor(progress * count)))
-}
+function usePinnedEdits(trackRef, frameRef, count) {
+  const [index, setIndex] = useState(0)
+  const lastScrollIndex = useRef(null)
 
-function useEditScroll(pairRef, count) {
-  const [step, setStep] = useState(0)
   useEffect(() => {
-    const pair = pairRef.current
+    const track = trackRef.current
+    const frame = frameRef.current
+    const header = document.querySelector('.dc-header')
     const preference = window.matchMedia('(prefers-reduced-motion: reduce)')
-    let frame = 0
-    function update() {
-      frame = 0
-      setStep(scrollIndex(pair, count))
+    let pending = 0
+
+    function updateIndex() {
+      pending = 0
+      if (!track.hasAttribute('data-pinned')) return
+      const travel = track.offsetHeight - frame.offsetHeight
+      if (travel <= 0) return
+      const top = parseFloat(track.style.getPropertyValue('--pin-top'))
+      const progress = (top - track.getBoundingClientRect().top) / travel
+      const next = Math.max(0, Math.min(count - 1, Math.floor(progress * count)))
+      if (next !== lastScrollIndex.current) {
+        lastScrollIndex.current = next
+        setIndex(next)
+      }
     }
     function schedule() {
-      if (!frame) frame = requestAnimationFrame(update)
+      if (!pending) pending = requestAnimationFrame(updateIndex)
     }
-    const resize = new ResizeObserver(schedule)
-    resize.observe(pair)
-    window.addEventListener('resize', schedule)
+    function fit() {
+      const top = (header?.offsetHeight ?? 0) + 12
+      track.style.setProperty('--pin-top', top + 'px')
+      // Keep controls and captions in view. Very short viewports use manual controls.
+      const stage = frame.querySelector('.dc-edit-stage')
+      const chrome = frame.offsetHeight - stage.offsetHeight
+      const available = window.innerHeight - top - chrome - 10
+      const pinned = !preference.matches && available >= 140
+      track.style.setProperty('--edit-height-limit', Math.max(140, available) + 'px')
+      track.toggleAttribute('data-pinned', pinned)
+      schedule()
+    }
+    const resize = new ResizeObserver(fit)
+    resize.observe(frame)
+    if (header) resize.observe(header)
+    window.addEventListener('resize', fit)
     window.addEventListener('scroll', schedule, { passive: true })
-    preference.addEventListener('change', schedule)
-    update()
+    preference.addEventListener('change', fit)
+    fit()
     return () => {
       resize.disconnect()
-      window.removeEventListener('resize', schedule)
+      window.removeEventListener('resize', fit)
       window.removeEventListener('scroll', schedule)
-      preference.removeEventListener('change', schedule)
-      cancelAnimationFrame(frame)
+      preference.removeEventListener('change', fit)
+      cancelAnimationFrame(pending)
     }
-  }, [count, pairRef])
-  return step
+  }, [count, frameRef, trackRef])
+
+  function choose(next) {
+    const track = trackRef.current
+    const frame = frameRef.current
+    const distance = parseFloat(track.style.getPropertyValue('--pin-top')) - track.getBoundingClientRect().top
+    const travel = track.offsetHeight - frame.offsetHeight
+    if (track.hasAttribute('data-pinned') && distance >= 0 && distance <= travel) {
+      window.scrollBy({ top: (next + 0.5) * travel / count - distance, behavior: 'instant' })
+    }
+    setIndex(next)
+  }
+
+  return [Math.min(index, count - 1), choose]
 }
 
 function EditOutput({ item }) {
@@ -114,32 +142,32 @@ function EditOutput({ item }) {
 }
 
 export function EditGallery() {
-  const pairRef = useRef(null)
+  const trackRef = useRef(null)
+  const frameRef = useRef(null)
   const [family, setFamily] = useState(families[0])
-  const [offset, setOffset] = useState(0)
   const variations = edits.filter(edit => edit.family === family)
-  const step = useEditScroll(pairRef, variations.length)
-  const index = (step + offset + variations.length) % variations.length
+  const [index, choose] = usePinnedEdits(trackRef, frameRef, variations.length)
   const item = variations[index]
 
   function selectFamily(nextFamily) {
-    // Preserve the current scroll position when choosing another reference.
-    const count = edits.filter(edit => edit.family === nextFamily).length
-    setOffset(-scrollIndex(pairRef.current, count))
+    choose(0)
     setFamily(nextFamily)
   }
-  return <section className="dc-section" id="image-to-image">
+  return <section className="dc-section dc-edit-track" id="image-to-image" ref={trackRef}
+    style={{ '--edit-count': variations.length }}>
+    <div className="dc-edit-frame" ref={frameRef}>
     <Heading label="Inspiration / Image to image" title="Beyond the reference" note="Explore 50 transformations. Each starts with a Gathos-generated reference."/>
     <div className="dc-edit-controls"><label>Reference <select value={family} onChange={event => selectFamily(event.target.value)}>
       {families.map(family => <option key={family} value={family}>{family}</option>)}
     </select></label>
     <div className="dc-filters" aria-label="Transformations">{variations.map((edit, i) =>
-      <button key={edit.id} aria-pressed={item.id === edit.id} onClick={() => setOffset(i - step)}>{edit.title}</button>
+      <button key={edit.id} aria-pressed={item.id === edit.id} onClick={() => choose(i)}>{edit.title}</button>
     )}</div></div>
-    <div className="dc-edit-pair" ref={pairRef}>
+    <div className="dc-edit-pair">
       <figure><img loading="lazy" src={art('edits', item.input_id)} alt={'Original ' + item.family + ' reference'}/><figcaption><small>Reference</small>Original {item.family}</figcaption></figure>
       <EditOutput item={item}/>
     </div>
     <div className="dc-meta"><p>{item.capability}</p><Action href={playground}>Try image editing</Action></div>
+    </div>
   </section>
 }

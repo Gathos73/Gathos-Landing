@@ -254,3 +254,14 @@ html:has(.discovery),body:has(.discovery) {overflow-x:clip}
   background:var(--soft);
 }
 .dc-edit-stage .dc-edit-output {position:absolute;inset:0;height:100%}
+
+@media (prefers-reduced-motion:no-preference) {
+  .dc-edit-track[data-pinned]::after {
+    content:"";display:block;height:calc(var(--edit-count) * clamp(100px,18svh,180px));
+  }
+  .dc-edit-track[data-pinned] .dc-edit-frame {position:sticky;top:var(--pin-top)}
+  .dc-edit-track[data-pinned] .dc-edit-stage,
+  .dc-edit-track[data-pinned] .dc-edit-pair > figure > img {
+    height:min(clamp(165px,32vw,480px),var(--edit-height-limit));
+  }
+}
