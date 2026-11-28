@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import images from './generated.json'
 import edits from './edits.json'
@@ -11,7 +11,14 @@ const featuredIds = [
   'pulse-music', 'ridge-trail-shoe', 'alpine-train', 'freckle-beauty',
 ]
 const byId = new Map(images.map(image => [image.id, image]))
-const ordered = [...featuredIds.map(id => byId.get(id)), ...images.filter(image => !featuredIds.includes(image.id))]
+// Four portrait edits/illustrations make the final, shorter reveal a level strip.
+const closingIds = ['clay-gardener', 'atlas-travel', 'copper-blue-edit', 'alto-sage-edit']
+const ordered = [
+  ...featuredIds.map(id => byId.get(id)),
+  ...images.filter(image => !featuredIds.includes(image.id) && !closingIds.includes(image.id)),
+  ...closingIds.map(id => byId.get(id)),
+]
+const pageSize = 12
 const categories = ['For you', ...new Set(images.map(image => image.category))]
 const families = [...new Set(edits.map(edit => edit.family))]
 
@@ -21,31 +28,68 @@ function groupsOf(items, size) {
   return groups
 }
 
+const narrowGallery = '(max-width:700px)'
+function watchGalleryWidth(notify) {
+  const query = window.matchMedia(narrowGallery)
+  query.addEventListener('change', notify)
+  return () => query.removeEventListener('change', notify)
+}
+const isNarrow = () => window.matchMedia(narrowGallery).matches
+const desktopSnapshot = () => false
+
+function GalleryBatch({ items, narrow }) {
+  const maxColumns = narrow ? 2 : 4
+  // Equal card counts give every column the same total gutter height.
+  let count = Math.min(items.length, maxColumns)
+  while (items.length % count !== 0) count--
+  const columns = Array.from({ length: count }, () => ({ weight: 0, cards: [] }))
+  const ratio = image => image.height / image.width
+  for (const image of [...items].sort((a, b) => ratio(b) - ratio(a))) {
+    const available = columns.filter(column => column.cards.length < items.length / count)
+    const shortest = available.reduce((a, b) => a.weight <= b.weight ? a : b)
+    shortest.cards.push(image)
+    shortest.weight += ratio(image)
+  }
+  // A column's natural height is width × sum(height/width). Inverse weights
+  // make the bottom edges meet without stretching or cropping any image.
+  const maxWeight = Math.max(...columns.map(column => column.weight))
+  return <div className="dc-gallery-batch">
+    {columns.map(column => <div className="dc-gallery-column" key={column.cards[0].id}
+      style={{ flexGrow: maxWeight / column.weight }}>
+      {column.cards.sort((a, b) => items.indexOf(a) - items.indexOf(b)).map(item =>
+        <figure key={item.id} className="dc-tile dc-generated" style={{aspectRatio: item.width + ' / ' + item.height}}>
+          <img loading="lazy" src={art('generated', item.id)} width={item.width} height={item.height} alt={item.alt}/>
+          <b className="dc-badge">{item.category}</b><figcaption>{item.title}</figcaption>
+        </figure>
+      )}
+    </div>)}
+  </div>
+}
+
 export function ImageGallery() {
   const [category, setCategory] = useState('For you')
-  const [limit, setLimit] = useState(12)
+  const [limit, setLimit] = useState(pageSize)
+  const narrow = useSyncExternalStore(watchGalleryWidth, isNarrow, desktopSnapshot)
   const matches = category === 'For you' ? ordered : ordered.filter(image => image.category === category)
   const visible = matches.slice(0, limit)
   function select(name) {
     setCategory(name)
-    setLimit(12)
+    setLimit(pageSize)
   }
   return <section className="dc-section" id="results">
     <Heading label="Inspiration / Image" title="Explore what you can create" note="Product campaigns, imagined places and editorial portraits. Generated with Gathos."/>
     <Filters items={categories} active={category} select={select}/>
-    <div className="dc-image-grid">
-      {groupsOf(visible, 4).map(row => <div className="dc-image-row" key={row[0].id}>
-        {groupsOf(row, 2).map(pair => <div className="dc-image-pair" key={pair[0].id}>
-          {pair.map(item => <figure key={item.id} className="dc-tile dc-generated"
-            style={{ flexGrow: item.width / item.height }}>
-            <img loading="lazy" src={art('generated', item.id)} width={item.width} height={item.height} alt={item.alt}/>
-            <b className="dc-badge">{item.category}</b><figcaption>{item.title}</figcaption>
-          </figure>)}
-        </div>)}
-      </div>)}
+    <div className="dc-image-grid" id="discovery-gallery">
+      {groupsOf(visible, pageSize).map(batch =>
+        <GalleryBatch key={batch[0].id} items={batch} narrow={narrow}/>
+      )}
     </div>
+    {limit < matches.length && <div className="dc-gallery-more">
+      <button className="dc-action" aria-controls="discovery-gallery" onClick={() => setLimit(current => current + pageSize)}>
+        Show {Math.min(pageSize, matches.length - limit)} more images <span aria-hidden="true">↓</span>
+      </button>
+    </div>}
     <div className="dc-meta"><p aria-live="polite">{visible.length} of {matches.length} images</p>
-      {limit < matches.length && <button className="dc-action" onClick={() => setLimit(limit + 12)}>Show more images</button>}
       <Action href={playground}>Open the image playground</Action>
     </div>
   </section>

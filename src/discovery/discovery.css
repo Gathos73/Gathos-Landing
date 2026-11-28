@@ -66,11 +66,19 @@
 .dc-filters {display:flex;gap:8px;flex-wrap:wrap;margin:0 0 23px}
 .dc-filters button,.dc-topics span {border-radius:22px;padding:8px 16px;background:var(--surface);font-size:12px}
 .dc-filters button[aria-pressed=true] {background:var(--accent);color:var(--on-accent)}
-/* Equal-height rows preserve each composition by giving wider images more width. */
-.dc-image-grid {--gallery-gap:12px;display:grid;gap:var(--gallery-gap)}
-.dc-image-row {display:flex;gap:var(--gallery-gap)}
-.dc-image-pair {display:contents}
-.dc-image-row .dc-generated {flex-basis:0;min-width:0}
+.dc-image-grid {--gallery-gap:12px;display:grid;gap:var(--gallery-gap);overflow-anchor:none}
+.dc-gallery-batch {display:flex;align-items:start;gap:var(--gallery-gap)}
+.dc-gallery-column {display:grid;flex-basis:0;min-width:0;gap:var(--gallery-gap)}
+.dc-gallery-more {
+  position:relative;isolation:isolate;display:grid;justify-items:center;
+  padding:6px 0 0;overflow-anchor:none;
+}
+.dc-gallery-more::before {
+  content:"";position:absolute;inset:-28px 0 0;z-index:-1;pointer-events:none;
+  background:linear-gradient(to bottom,transparent,var(--bg) 42px,var(--bg));
+}
+.dc-gallery-more .dc-action {border-radius:100px;padding:10px 20px}
+.dc-image-grid:has(+ .dc-gallery-more) .dc-gallery-batch:last-child figure:last-child figcaption {bottom:26px}
 .dc-tile {margin:0;display:block;width:100%;color:white;text-align:left}
 .dc-tile::after {content:"";position:absolute;inset:45% 0 0;background:linear-gradient(transparent,#050907b3);pointer-events:none}
 .dc-caption,.dc-tile figcaption {position:absolute;bottom:15px;left:16px;right:16px;z-index:1;font-size:16px;font-weight:550}
@@ -138,8 +146,6 @@
   .dc-shortcuts a {min-height:110px}.dc-shortcuts strong {margin-top:18px}.dc-shortcuts p {font-size:11px}
   .dc-heading {align-items:flex-start;flex-direction:column;gap:8px}.dc-heading p {text-align:left}
   .dc-image-grid {--gallery-gap:8px}
-  .dc-image-row {display:grid}
-  .dc-image-pair {display:flex;gap:var(--gallery-gap)}
   .dc-voice-grid,.dc-video-section .dc-three {grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
   .dc-caption,.dc-tile figcaption {left:9px;bottom:8px;font-size:13px}.dc-badge {left:8px;top:8px;font-size:8px;padding:4px 6px}
   .dc-play {right:7px;top:6px;width:21px;height:21px;font-size:9px}
@@ -155,7 +161,7 @@
 .discovery .dc-newsletter .bg-lavender,.dc-business button[type=submit] {color:var(--on-accent);background:var(--accent);border:0;border-radius:8px}
 .discovery .dc-newsletter button[aria-label=Close] {color:var(--text)}
 
-.dc-generated img {width:100%;height:auto}
+.dc-generated img {width:100%;height:100%;object-fit:contain}
 .dc-edit-controls {display:flex;align-items:center;flex-wrap:wrap;gap:12px 20px;margin-bottom:18px}
 .dc-edit-controls label {font-size:13px;font-weight:600}
 .dc-edit-controls select {margin-left:6px;border:1px solid var(--line);border-radius:8px;padding:8px;background:var(--surface);color:var(--text);text-transform:capitalize}
