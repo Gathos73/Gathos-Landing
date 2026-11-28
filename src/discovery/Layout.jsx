@@ -5,9 +5,9 @@ import { HOMEPAGE_FAQS } from '../content/home-faqs'
 import { Action } from './Showcase'
 import { signup, art } from './catalog'
 
-const sections = [['Explore', 'explore'], ['Image', 'image'], ['Video', 'video'], ['Speech', 'speech'], ['Agent skills', 'skills'], ['API', 'apis'], ['Pricing', 'pricing']]
+const sections = [['Explore', 'explore'], ['Image', 'results'], ['Video', 'video'], ['Speech', 'speech'], ['Agent skills', 'skills'], ['API', 'apis'], ['Pricing', 'pricing']]
 const shortcuts = [
-  ['▧', 'Image', 'Make the idea visible', '#image'], ['≋', 'Speech', 'Text with a voice', '#speech'], ['▷', 'Video', 'Generated audio included', '#video'],
+  ['▧', 'Image', 'Make the idea visible', '#results'], ['≋', 'Speech', 'Text with a voice', '#speech'], ['▷', 'Video', 'Generated audio included', '#video'],
   ['♩', 'Voices', 'Six presets. Your own voice.', '#speech'], ['›_', 'Agent setup', 'Create in your own tools', '#apis'], ['{ }', 'API', 'Build with REST + JSON', DASHBOARD_URL + '/docs/'],
 ]
 function Brand() {

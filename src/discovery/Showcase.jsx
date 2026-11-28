@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import { DASHBOARD_URL } from '../lib/urls'
 import { VOICE_RESULTS } from '../showcase/data'
-import { art, heroes, skills, videoConcepts, videoUrl } from './catalog'
+import { art, skills, videoConcepts, videoUrl } from './catalog'
 
 export function Action({ href, children }) {
   return <a className="dc-action" href={href}>{children}<span aria-hidden="true">↗</span></a>
@@ -11,20 +11,13 @@ export function Heading({ label, title, note }) {
   return <div className="dc-heading"><div><small>{label}</small><h2>{title}</h2></div>{note && <p>{note}</p>}</div>
 }
 
-export function CardRow({ workflow = false }) {
-  const [start, setStart] = useState(0)
-  const items = workflow ? skills : heroes.map((_, i) => heroes[(i + start) % heroes.length])
-  return <>
-    <div className={'dc-three ' + (workflow ? 'dc-workflows' : 'dc-heroes')}>
-      {items.map(([key, tag, title, caption, dest]) => <a key={key} href={workflow ? DASHBOARD_URL + '/skills/' : dest}>
-        <div className="dc-cover"><img src={art(workflow ? 'skills' : 'heroes', key)} alt="" loading={workflow ? 'lazy' : 'eager'}/><b className="dc-badge">{tag}</b></div>
-        <h3>{title}<i aria-hidden="true">↗</i></h3><p>{caption}</p>
-      </a>)}
-    </div>
-    {!workflow && <div className="dc-pagination"><span>Your ideas. Every medium.</span><div><span aria-live="polite">0{start + 1} — 03</span>
-      <button aria-label="Previous medium" onClick={() => setStart((start + 2) % 3)}>←</button>
-      <button aria-label="Next medium" onClick={() => setStart((start + 1) % 3)}>→</button></div></div>}
-  </>
+export function WorkflowCards() {
+  return <div className="dc-three dc-workflows">
+    {skills.map(([key, tag, title, caption]) => <a key={key} href={DASHBOARD_URL + '/skills/'}>
+      <div className="dc-cover"><img src={art('skills', key)} alt="" loading="lazy"/><b className="dc-badge">{tag}</b></div>
+      <h3>{title}<i aria-hidden="true">↗</i></h3><p>{caption}</p>
+    </a>)}
+  </div>
 }
 
 export function Filters({ items, active, select }) {

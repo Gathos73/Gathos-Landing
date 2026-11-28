@@ -11,7 +11,7 @@
 .dc-inner {width:min(100%,1680px);padding-inline:clamp(16px,1.67vw,32px);margin:auto}
 .discovery section[id] {scroll-margin-top:84px}
 .discovery p {color:var(--muted);line-height:1.6}
-.discovery small,.dc-pagination,.dc-badge {font-size:11px;text-transform:uppercase;line-height:1.3}
+.discovery small,.dc-badge {font-size:11px;text-transform:uppercase;line-height:1.3}
 .discovery small {color:var(--accent);font-weight:600;display:block}
 .discovery h2 {font-size:clamp(24px,2vw,36px);line-height:1.15;font-weight:650;letter-spacing:-.043em}
 .dc-action {display:inline-flex;align-items:center;justify-content:center;gap:12px;background:var(--accent);color:var(--on-accent);padding:12px 19px;border-radius:8px;font-size:13px;font-weight:650;width:fit-content;line-height:1.3}
@@ -29,7 +29,6 @@
 .dc-switch button {text-transform:capitalize;padding:5px 10px;border-radius:5px;font-size:12px}
 .dc-switch button[aria-pressed=true] {background:var(--wash);color:var(--accent)}
 .dc-three,.dc-voice-grid,.dc-shortcuts {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
-.dc-heroes {padding-top:18px}
 .dc-cover,.dc-tile,.dc-video {overflow:hidden;position:relative;border-radius:10px;background:#121c17}
 .dc-cover {aspect-ratio:1.59}
 .dc-cover img,.dc-tile img,.dc-video video {height:100%;width:100%;object-fit:cover}
@@ -38,12 +37,9 @@
 .dc-badge,.dc-play {position:absolute;top:14px;color:white;background:#17201cd9}
 .dc-badge {left:14px;border-radius:5px;padding:5px 9px;font-size:10px;font-weight:650}
 .dc-three h3 {font-weight:600;font-size:16px;margin:12px 0}
-.dc-heroes h3 {font-weight:500;text-transform:uppercase;font-size:14px}
 .discovery i {float:right;font-style:normal;color:var(--accent)}
 .dc-three a p {font-size:13px}
-.dc-pagination,.dc-meta {display:flex;align-items:center;justify-content:space-between;gap:12px;color:var(--muted)}
-.dc-pagination {margin:12px 0 26px}
-.dc-pagination button {padding:4px 6px;font-size:15px}
+.dc-meta {display:flex;align-items:center;justify-content:space-between;gap:12px;color:var(--muted)}
 .dc-quick {display:grid;grid-template-columns:44fr 55fr;gap:18px;margin-bottom:32px}
 .dc-shortcuts {gap:12px}
 .dc-shortcuts a,.dc-plan,.dc-setup,.dc-voice {background:var(--surface);border:1px solid var(--line);border-radius:16px}
@@ -78,7 +74,6 @@
 .dc-meta {margin:24px 0 0;font-size:12px}.dc-meta .dc-action {background:var(--soft);color:var(--text)}
 .dc-video-section {margin:28px 0 64px}.dc-video-section .dc-three {gap:12px}
 .dc-video video {object-fit:contain}
-.dc-heroes img[src$="/copper-editorial.webp"] {object-position:center 25%}
 .dc-video,.dc-video .dc-tile {aspect-ratio:1.86}
 .dc-play {right:14px;width:30px;height:30px;border-radius:50%;background:#fffd;color:#283b31;display:grid;place-items:center;font-size:11px}
 .dc-speech,.dc-footer {background:var(--wash)}
@@ -135,8 +130,8 @@
 @media(max-width:700px){
   .dc-brand {font-size:25px;gap:6px}.dc-brand span {font-size:20px;padding:5px 7px}
   .dc-controls {gap:8px}.dc-controls .dc-action {padding:10px}.dc-switch button {padding:4px 6px}
-  .dc-three {grid-template-columns:1fr}.dc-heroes {grid-auto-columns:85%;grid-auto-flow:column;grid-template-columns:none;overflow-x:auto;scroll-snap-type:x mandatory;gap:10px}
-  .dc-heroes>a {scroll-snap-align:start}.dc-quick,.dc-setup,.dc-faq,.dc-speech-grid {grid-template-columns:1fr}
+  .dc-three {grid-template-columns:1fr}
+  .dc-quick,.dc-setup,.dc-faq,.dc-speech-grid {grid-template-columns:1fr}
   .dc-shortcuts a {min-height:110px}.dc-shortcuts strong {margin-top:18px}.dc-shortcuts p {font-size:11px}
   .dc-heading {align-items:flex-start;flex-direction:column;gap:8px}.dc-heading p {text-align:left}
   .dc-masonry,.dc-voice-grid,.dc-video-section .dc-three {grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
@@ -165,3 +160,39 @@
 .dc-edit-pair figcaption {padding:14px;font-size:16px;font-weight:600}
 .dc-edit-pair small {margin-bottom:5px}
 @media(max-width:700px){.dc-edit-pair {gap:6px}.dc-edit-pair figcaption{padding:10px;font-size:13px}.dc-edit-controls .dc-filters{gap:5px}.dc-edit-controls button{padding:8px 10px}}
+
+@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) {
+  .dc-header {
+    background:linear-gradient(120deg, color-mix(in srgb,var(--surface) 78%,transparent),color-mix(in srgb,var(--bg) 63%,transparent));
+    -webkit-backdrop-filter:blur(20px) saturate(145%);
+    backdrop-filter:blur(20px) saturate(145%);
+    box-shadow:inset 0 1px 0 #ffffff38,0 3px 16px #13241b0d;
+  }
+}
+.dc-creative-hero {
+  position:relative; isolation:isolate; overflow:auto; text-align:center;
+  display:flex; align-items:safe center; justify-content:center;
+  height:min(74vh,660px); height:min(74svh,660px); padding:12px 18px;
+}
+.dc-hero-copy {display:grid;justify-items:center;gap:clamp(12px,3vh,30px);max-width:810px}
+.dc-announcement {display:inline-flex;align-items:center;gap:9px;padding:5px 15px;border:1.5px solid var(--text);border-radius:99px;background:var(--surface);font-size:clamp(11px,1.1vw,14px)}
+.dc-announcement::before {content:"";width:6px;height:6px;border-radius:50%;background:#8963b8}
+.dc-creative-hero h1 {font-size:clamp(50px,min(7.8vw,12vh),108px);font-weight:400;line-height:.98;letter-spacing:-.045em}
+.dc-creative-hero em {display:block;color:var(--accent)}
+.dc-creative-hero p {font-size:clamp(14px,1.45vw,20px);text-wrap:balance}
+.dc-creative-hero p span {display:block}
+.dc-creative-hero strong {color:var(--text);font-weight:550}
+.dc-hero-actions {display:flex;gap:12px}
+.dc-hero-actions a {display:inline-flex;align-items:center;gap:8px;padding:10px 19px;border:1.5px solid var(--text);border-radius:10px;background:var(--surface);font-weight:600}
+.dc-hero-actions a:first-child {background:#edd9ff;color:#211b27;border-color:#211b27}
+.dc-hero-actions a:hover {box-shadow:0 2px 0 var(--text)}
+.dc-bottom-promos {padding-bottom:clamp(30px,4vw,60px)}
+@media(max-height:480px) {
+  .dc-hero-copy {gap:8px}
+  .dc-creative-hero h1 {font-size:clamp(34px,10vh,48px)}
+  .dc-creative-hero p {font-size:14px;line-height:1.4}
+  .dc-hero-actions a {padding:6px 14px}
+}
+
+/* Keep the viewport as the sticky header's scroll container on narrow screens. */
+html:has(.discovery),body:has(.discovery) {overflow-x:clip}

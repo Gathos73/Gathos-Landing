@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import NewsletterPopup from '../components/NewsletterPopup'
 import Pricing from '../components/Pricing'
-import { CardRow, Heading, VideoGallery, Speech } from '../discovery/Showcase'
+import CreativeHero from '../discovery/CreativeHero'
+import { WorkflowCards, Heading, VideoGallery, Speech } from '../discovery/Showcase'
 import { Header, QuickStart, Banner, AgentSetup, FAQ, EndPage } from '../discovery/Layout'
 import { ImageGallery, EditGallery } from '../discovery/ImageCollections'
 import { playground } from '../discovery/catalog'
@@ -52,17 +53,20 @@ export default function Landing() {
 
   return <div className="discovery" data-theme={theme}>
     <Header theme={theme} select={selectTheme}/>
-    <main><div className="dc-inner"><section id="explore"><h1 className="sr-only">Explore Gathos creator tools</h1><CardRow/></section>
-      <QuickStart/>
-      <Banner id="image" name="statement" label="Gathos Image / Words meet worlds" title={<>Make a<br/>statement.</>} cta="Explore image generation" href={playground}>Readable headlines, labels and long text.<br/>Generate images that have something to say.</Banner>
+    <main><CreativeHero/>
+      <div className="dc-inner">
       <ImageGallery/>
       <EditGallery/>
       <Banner id="video" name="motion" label="Gathos Video" title={<>Don’t just picture it.<br/>Let it unfold.</>} cta="Discover Creator" href="#pricing">Your story in motion. Text-to-video with generated audio.</Banner>
       <VideoGallery/></div>
       <Speech/>
-      <div className="dc-inner"><section id="skills" className="dc-section"><Heading label="Agent skills" title="One idea. A whole creative workflow." note="Three ready-to-use skills. Available from your signed-in dashboard."/><CardRow workflow/></section>
+      <div className="dc-inner"><section id="skills" className="dc-section"><Heading label="Agent skills" title="One idea. A whole creative workflow." note="Three ready-to-use skills. Available from your signed-in dashboard."/><WorkflowCards/></section>
       <AgentSetup/><Pricing/><FAQ/>
       <div className="dc-topics"><h3>More ways to make it yours</h3>{['Image generation','Readable typography','Product concepts','Cinematic worlds','600+ languages & dialects','Text-to-speech','Voice cloning','Custom voices','Video + audio','PNG output','MP4 stories','Presentation skills','Creative API','Agent workflows'].map(topic => <span key={topic}>{topic}</span>)}</div>
+      <div className="dc-bottom-promos">
+      <QuickStart/>
+      <Banner id="image" name="statement" label="Gathos Image / Words meet worlds" title={<>Make a<br/>statement.</>} cta="Explore image generation" href={playground}>Readable headlines, labels and long text.<br/>Generate images that have something to say.</Banner>
+      </div>
       </div></main><EndPage/><NewsletterPopup/>
   </div>
 }
