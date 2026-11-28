@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import NewsletterPopup from '../components/NewsletterPopup'
 import TrustBar from '../components/TrustBar'
+import HowItWorks from '../components/HowItWorks'
 import Pricing from '../components/Pricing'
 import CreativeHero from '../discovery/CreativeHero'
 import { WorkflowCards, Heading, VideoGallery, Speech } from '../discovery/Showcase'
@@ -59,6 +60,7 @@ export default function Landing() {
       <ImageGallery/>
       <TrustBar/>
       <EditGallery/>
+      <HowItWorks/>
       <VideoGallery/></div>
       <Speech/>
       <div className="dc-inner"><section id="skills" className="dc-section"><Heading label="Agent skills" title="One idea. A whole creative workflow." note="Three ready-to-use skills. Available from your signed-in dashboard."/><WorkflowCards/></section>

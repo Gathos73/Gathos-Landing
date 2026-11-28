@@ -1,39 +1,33 @@
-import { SITE_URL } from '../lib/urls.js'
-import { assetUrl } from '../lib/assets.js'
-import { useRef, useState } from 'react'
-import { useGSAP } from '@gsap/react'
-import gsap from 'gsap'
-import ScrollTrigger from 'gsap/ScrollTrigger'
-import SectionHeader from './SectionHeader'
+import { useEffect, useRef, useState } from 'react'
+import { videoUrl } from '../discovery/catalog'
 
-gsap.registerPlugin(useGSAP, ScrollTrigger)
-
-const INSTALL_CMD = ("curl -sL " + SITE_URL + "/install.sh | bash")
+const clip = 'clay-marble-run'
+const prompt = 'A marble rolls through a handmade clay course in a stop-motion studio.'
 
 const SESSION = [
-  { type: 'cmd',  text: '$ gathos init --agent claude-code' },
-  { type: 'ok',   text: 'workspace linked · vid_live_BXVOVS1fSHerA1aNd1IdGMtAd0Mv7Rgr' },
-  { type: 'gap'  },
-  { type: 'cmd',  text: '$ gathos video.create \\' },
-  { type: 'cont', text: '    --prompt "claymation launch reel, warm studio, crisp product UI" \\' },
-  { type: 'cont', text: '    --style Clay --frames 121 --generate-audio true' },
-  { type: 'api',  text: 'POST /api/v1/video-generation' },
-  { type: 'json', text: '{ mode: "t2av", style: "Clay", num_frames: 121, generate_audio: true }' },
-  { type: 'ok',   text: 'job_id   40fb4cf1-5cb4-4b91-92a0-2c816adfc757' },
-  { type: 'gap'  },
-  { type: 'cmd',  text: '$ gathos jobs.watch 40fb4cf1 --eta' },
-  { type: 'wait', text: 'queued       position 1       eta about 60s' },
-  { type: 'wait', text: 'processing   [####......]     42% · composing frames' },
-  { type: 'wait', text: 'processing   [########..]     86% · mixing generated audio' },
-  { type: 'ok',   text: 'completed    [##########]     100%' },
-  { type: 'ok',   text: 'artifact     video/mp4 · 1280x736 · seed 11592765897146170322' },
+  { at: 0, type: 'cmd',  text: '$ gathos init --agent claude-code' },
+  { at: 4, type: 'ok',   text: 'workspace linked · demo studio' },
+  { at: 6, type: 'gap'  },
+  { at: 8, type: 'cmd',  text: '$ gathos video.create \\' },
+  { at: 12, type: 'cont', text: '    --prompt "handmade clay marble run, stop-motion studio" \\' },
+  { at: 16, type: 'cont', text: '    --style Clay --generate-audio true' },
+  { at: 19, type: 'api',  text: 'POST /api/v1/video-generation' },
+  { at: 23, type: 'json', text: '{ mode: "t2av", style: "Clay", generate_audio: true }' },
+  { at: 26, type: 'ok',   text: 'job_id   40fb4cf1-5cb4-4b91-92a0-2c816adfc757' },
+  { at: 30, type: 'gap'  },
+  { at: 32, type: 'cmd',  text: '$ gathos jobs.watch 40fb4cf1 --eta' },
+  { at: 36, type: 'wait', text: 'queued       position 1       eta about 60s' },
+  { at: 42, type: 'wait', text: 'processing   [####......]     42% · composing frames' },
+  { at: 86, type: 'wait', text: 'processing   [########..]     86% · mixing generated audio' },
+  { at: 100, type: 'ok',   text: 'completed    [##########]     100%' },
+  { at: 100, type: 'ok',   text: 'artifact     video/mp4 · clay-marble-run.mp4' },
 ]
 
 const RESULT_STAGES = [
-  { className: 'result-stage-queued', label: 'Queued', value: '1 ahead' },
-  { className: 'result-stage-render', label: 'Rendering', value: 'frames + motion' },
-  { className: 'result-stage-audio', label: 'Audio', value: 'generated' },
-  { className: 'result-stage-done', label: 'Ready', value: 'video/mp4' },
+  { at: 36, label: 'Queued', value: '1 ahead' },
+  { at: 42, label: 'Rendering', value: 'frames + motion' },
+  { at: 86, label: 'Audio', value: 'generated' },
+  { at: 100, label: 'Ready', value: 'video/mp4' },
 ]
 
 function Line({ type, text }) {
@@ -62,7 +56,7 @@ function Line({ type, text }) {
   )
 }
 
-function ResultPanel() {
+function ResultPanel({ progress, reducedMotion, previewRef }) {
   return (
     <div className="result-preview h-full rounded-[22px] border border-white/10 bg-white/[0.04] p-3.5 md:p-4 flex flex-col">
       <div className="flex items-center justify-between gap-3 mb-3">
@@ -75,27 +69,25 @@ function ResultPanel() {
         </span>
       </div>
 
-      <div className="relative overflow-hidden rounded-[18px] border border-white/10 bg-black aspect-[16/9]">
-        <img
-          className="absolute inset-0 h-full w-full object-cover"
-          src={assetUrl('/showcase/video/product-demo-creator-video-poster.jpg')}
-          alt="Creator video result preview"
-          loading="lazy"
-          decoding="async"
-        />
-        <div className="absolute inset-x-0 bottom-0 p-3 bg-gradient-to-t from-black/82 via-black/30 to-transparent">
-          <div className="result-ready-overlay flex items-center justify-between gap-2 text-cream">
-            <span className="font-mono text-[0.68rem] uppercase tracking-wide">output.mp4</span>
-            <span className="font-mono text-[0.62rem] text-matcha-300">audio on · 121 frames</span>
+      <div ref={previewRef} className="relative overflow-hidden rounded-[18px] border border-white/10 bg-black aspect-video">
+        {progress === 100 ? (
+          <video className="h-full w-full object-contain" controls playsInline muted autoPlay={!reducedMotion}
+            preload={reducedMotion ? 'none' : 'auto'} aria-label="Down the marble run"
+            poster={videoUrl(clip, true)} src={videoUrl(clip)} />
+        ) : (
+          <div className="absolute inset-0 grid place-items-center font-mono text-matcha-300">
+            <span>{progress}%</span>
+            <span className="absolute bottom-3 left-3 text-xs text-cream/70">output.mp4</span>
           </div>
-        </div>
+        )}
       </div>
 
       <div className="mt-4 grid grid-cols-2 gap-2">
         {RESULT_STAGES.map((stage) => (
           <div
             key={stage.label}
-            className={`result-stage ${stage.className} rounded-xl border border-white/10 bg-black/30 p-3`}
+            style={{ opacity: progress >= stage.at ? 1 : 0.45 }}
+            className="rounded-xl border border-white/10 bg-black/30 p-3 motion-safe:transition-opacity"
           >
             <div className="font-mono text-[0.58rem] uppercase tracking-[0.14em] text-warm-silver">{stage.label}</div>
             <div className="mt-1 text-[0.72rem] leading-snug text-cream/85">{stage.value}</div>
@@ -103,15 +95,16 @@ function ResultPanel() {
         ))}
       </div>
 
-      <div className="mt-4 rounded-full h-1.5 bg-white/10 overflow-hidden">
-        <div className="result-progress-fill h-full w-full rounded-full bg-matcha-300" />
+      <div role="progressbar" aria-label="Video job replay" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress}
+        className="mt-4 rounded-full h-1.5 bg-white/10 overflow-hidden">
+        <div style={{ transform: `scaleX(${progress / 100})` }} className="origin-left result-progress-fill h-full w-full rounded-full bg-matcha-300" />
       </div>
 
       <div className="mt-4 rounded-xl bg-black/35 border border-white/10 p-3 text-left">
         <div className="font-mono text-[0.6rem] uppercase tracking-[0.16em] text-warm-silver mb-1">Prompt</div>
-        <p className="font-editorial italic text-[0.92rem] leading-snug text-cream/90">
-          Claymation launch reel, warm studio light, crisp product UI, gentle camera push-in.
-        </p>
+        <div className="font-editorial italic text-[0.92rem] leading-snug text-cream/90">
+          {prompt}
+        </div>
       </div>
     </div>
   )
@@ -119,121 +112,73 @@ function ResultPanel() {
 
 export default function HowItWorks() {
   const sectionRef = useRef(null)
-  const [copied, setCopied] = useState(false)
+  const previewRef = useRef(null)
+  const [progress, setProgress] = useState(0)
+  const [reducedMotion, setReducedMotion] = useState(false)
 
-  const handleCopy = () => {
-    navigator.clipboard?.writeText(INSTALL_CMD).then(() => {
-      setCopied(true)
-      setTimeout(() => setCopied(false), 1800)
-    })
-  }
+  useEffect(() => {
+    const preference = window.matchMedia('(prefers-reduced-motion: reduce)')
+    let frame = 0
+    let completed = false
 
-  useGSAP(
-    () => {
-      const lines = gsap.utils.toArray('.term-line')
-      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        gsap.set(lines, { opacity: 1, y: 0, filter: 'blur(0px)' })
-        gsap.set('.result-preview', { opacity: 1, y: 0, filter: 'blur(0px)' })
-        gsap.set('.result-stage', { opacity: 1 })
-        gsap.set('.result-progress-fill', { scaleX: 1, transformOrigin: 'left center' })
-        gsap.set('.result-ready-overlay', { opacity: 1, y: 0 })
-        return
-      }
+    function measure() {
+      frame = 0
+      if (completed) return
+      const start = sectionRef.current.getBoundingClientRect().top
+      const preview = previewRef.current.getBoundingClientRect()
+      const height = window.innerHeight
+      // Finish with the player in view, including when it stacks below the log.
+      const distance = preview.top - start + Math.min(preview.height / 2, height / 4) + height * 0.4
+      const value = preference.matches ? 100 : Math.floor((height * 0.9 - start) / distance * 100)
+      completed = value >= 100
+      setProgress(Math.min(100, Math.max(0, value)))
+    }
 
-      gsap.set(lines, { opacity: 0, y: 10, filter: 'blur(4px)' })
-      gsap.set('.result-preview', { opacity: 0, y: 16, filter: 'blur(6px)' })
-      gsap.set('.result-stage', { opacity: 0.36 })
-      gsap.set('.result-progress-fill', { scaleX: 0, transformOrigin: 'left center' })
-      gsap.set('.result-ready-overlay', { opacity: 0, y: 6 })
+    function schedule() {
+      if (!completed && !frame) frame = requestAnimationFrame(measure)
+    }
 
-      const tl = gsap.timeline({
-        scrollTrigger: {
-          trigger: '.terminal-card',
-          start: 'top 82%',
-          end: 'top 24%',
-          scrub: 0.42,
-          invalidateOnRefresh: true,
+    function syncPreference() {
+      setReducedMotion(preference.matches)
+      schedule()
+    }
 
-        },
-      })
-
-      tl.to('.result-preview', {
-        opacity: 1,
-        y: 0,
-        filter: 'blur(0px)',
-        duration: 0.46,
-        ease: 'power2.out',
-      }, 0)
-
-      lines.forEach((line, index) => {
-        tl.to(line, {
-          opacity: 1,
-          y: 0,
-          filter: 'blur(0px)',
-          duration: 0.5,
-          ease: 'power2.out',
-        }, 0.08 + index * 0.105)
-      })
-
-      tl.to('.result-stage-queued', { opacity: 1, duration: 0.24 }, 0.18)
-        .to('.result-progress-fill', { scaleX: 0.18, duration: 0.22, ease: 'power2.out' }, 0.2)
-        .to('.result-stage-render', { opacity: 1, duration: 0.24 }, 0.78)
-        .to('.result-progress-fill', { scaleX: 0.48, duration: 0.34, ease: 'power2.out' }, 0.8)
-        .to('.result-stage-audio', { opacity: 1, duration: 0.24 }, 1.22)
-        .to('.result-progress-fill', { scaleX: 0.86, duration: 0.36, ease: 'power2.out' }, 1.22)
-        .to('.result-stage-done', { opacity: 1, duration: 0.24 }, 1.68)
-        .to('.result-progress-fill', { scaleX: 1, duration: 0.34, ease: 'power2.out' }, 1.7)
-        .to('.result-ready-overlay', { opacity: 1, y: 0, duration: 0.34, ease: 'power2.out' }, 1.76)
-    },
-    { scope: sectionRef }
-  )
+    syncPreference()
+    const observer = new ResizeObserver(schedule)
+    observer.observe(sectionRef.current.closest('main'))
+    window.addEventListener('scroll', schedule, { passive: true })
+    window.addEventListener('resize', schedule)
+    preference.addEventListener('change', syncPreference)
+    return () => {
+      cancelAnimationFrame(frame)
+      observer.disconnect()
+      window.removeEventListener('scroll', schedule)
+      window.removeEventListener('resize', schedule)
+      preference.removeEventListener('change', syncPreference)
+    }
+  }, [])
 
   return (
-    <section ref={sectionRef} className="relative bg-cream py-20 md:py-28 overflow-hidden">
-      <div className="max-w-6xl mx-auto px-6">
-        <SectionHeader
-          center
-          eyebrow="How it works"
-          title={
-            <>
-              Watch the job move<br />
-              <span className="italic text-matcha-800">from prompt to MP4.</span>
-            </>
-          }
-          subtitle="A single agent-friendly API call submits the job, returns queue and ETA data, then resolves into a video file your workflow can use immediately."
-        />
-
-        <div className="terminal-card mt-12 rounded-[28px] overflow-hidden border-2 border-black bg-[#090909] shadow-[0_26px_80px_-36px_rgba(0,0,0,0.62)]">
-          <div className="flex items-center gap-2 px-5 py-3 border-b border-white/10 bg-black/70">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#ff5f57]" />
-            <span className="w-2.5 h-2.5 rounded-full bg-[#febc2e]" />
-            <span className="w-2.5 h-2.5 rounded-full bg-[#28c840]" />
-            <span className="ml-3 font-mono text-xs text-warm-silver">gathos · creator video session</span>
-            <span className="ml-auto hidden sm:inline font-mono text-[0.65rem] text-matcha-300">live scroll replay</span>
-          </div>
-
-          <div className="grid lg:grid-cols-[1.02fr_0.98fr]">
-            <div className="p-5 md:p-8 space-y-1.5 overflow-x-auto">
-              {SESSION.map((line, i) => <Line key={i} type={line.type} text={line.text} />)}
-            </div>
-            <div className="border-t lg:border-t-0 lg:border-l border-white/10 p-4 md:p-5 bg-white/[0.025]">
-              <ResultPanel />
-            </div>
-          </div>
+    <section id="video-session" aria-label="Creator video session replay" ref={sectionRef} className="dc-section">
+      <div className="terminal-card max-w-6xl mx-auto rounded-[28px] overflow-hidden border-2 border-black bg-[#090909] shadow-[0_26px_80px_-36px_rgba(0,0,0,0.62)]">
+        <div className="flex items-center gap-2 px-5 py-3 border-b border-white/10 bg-black/70">
+          <span className="w-2.5 h-2.5 rounded-full bg-[#ff5f57]" />
+          <span className="w-2.5 h-2.5 rounded-full bg-[#febc2e]" />
+          <span className="w-2.5 h-2.5 rounded-full bg-[#28c840]" />
+          <span className="ml-3 font-mono text-xs text-warm-silver">gathos · creator video session</span>
+          <span className="ml-auto hidden sm:inline font-mono text-[0.65rem] text-matcha-300">live scroll replay</span>
         </div>
 
-        <div className="mt-12 text-center">
-          <div className="label-clay text-warm-silver mb-4">Or install the agent skill</div>
-          <div className="inline-flex max-w-full items-center gap-2 px-4 py-3 rounded-xl bg-black text-cream font-mono text-[0.78rem] sm:text-[0.85rem] overflow-x-auto">
-            <span className="text-matcha-300">$</span>
-            <span className="whitespace-nowrap">{INSTALL_CMD}</span>
-            <button
-              onClick={handleCopy}
-              data-cursor="magnet"
-              className="ml-2 px-3 py-1 rounded-md text-[0.7rem] font-semibold bg-white/10 hover:bg-white/20 transition-colors shrink-0"
-            >
-              {copied ? 'copied' : 'copy'}
-            </button>
+        <div className="grid lg:grid-cols-[minmax(0,1.02fr)_minmax(0,.98fr)]">
+          <div className="p-5 md:p-8 space-y-1.5 overflow-x-auto">
+            {SESSION.map((line, index) => (
+              <div key={index} style={{ visibility: progress >= line.at ? 'visible' : 'hidden' }}>
+                <Line type={line.type} text={line.text} />
+              </div>
+            ))}
+          </div>
+          <div className="border-t lg:border-t-0 lg:border-l border-white/10 p-4 md:p-5 bg-white/[0.025]">
+            <ResultPanel progress={progress} reducedMotion={reducedMotion} previewRef={previewRef} />
           </div>
         </div>
       </div>
