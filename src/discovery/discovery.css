@@ -66,8 +66,11 @@
 .dc-filters {display:flex;gap:8px;flex-wrap:wrap;margin:0 0 23px}
 .dc-filters button,.dc-topics span {border-radius:22px;padding:8px 16px;background:var(--surface);font-size:12px}
 .dc-filters button[aria-pressed=true] {background:var(--accent);color:var(--on-accent)}
-.dc-masonry {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:start;gap:12px}
-.dc-column {display:grid;gap:12px}
+/* Equal-height rows preserve each composition by giving wider images more width. */
+.dc-image-grid {--gallery-gap:12px;display:grid;gap:var(--gallery-gap)}
+.dc-image-row {display:flex;gap:var(--gallery-gap)}
+.dc-image-pair {display:contents}
+.dc-image-row .dc-generated {flex-basis:0;min-width:0}
 .dc-tile {margin:0;display:block;width:100%;color:white;text-align:left}
 .dc-tile::after {content:"";position:absolute;inset:45% 0 0;background:linear-gradient(transparent,#050907b3);pointer-events:none}
 .dc-caption,.dc-tile figcaption {position:absolute;bottom:15px;left:16px;right:16px;z-index:1;font-size:16px;font-weight:550}
@@ -134,7 +137,10 @@
   .dc-quick,.dc-setup,.dc-faq,.dc-speech-grid {grid-template-columns:1fr}
   .dc-shortcuts a {min-height:110px}.dc-shortcuts strong {margin-top:18px}.dc-shortcuts p {font-size:11px}
   .dc-heading {align-items:flex-start;flex-direction:column;gap:8px}.dc-heading p {text-align:left}
-  .dc-masonry,.dc-voice-grid,.dc-video-section .dc-three {grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .dc-image-grid {--gallery-gap:8px}
+  .dc-image-row {display:grid}
+  .dc-image-pair {display:flex;gap:var(--gallery-gap)}
+  .dc-voice-grid,.dc-video-section .dc-three {grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
   .dc-caption,.dc-tile figcaption {left:9px;bottom:8px;font-size:13px}.dc-badge {left:8px;top:8px;font-size:8px;padding:4px 6px}
   .dc-play {right:7px;top:6px;width:21px;height:21px;font-size:9px}
   .dc-meta,.dc-end {align-items:flex-start;flex-direction:column}
@@ -162,7 +168,15 @@
 @media(max-width:700px){.dc-edit-pair {gap:6px}.dc-edit-pair figcaption{padding:10px;font-size:13px}.dc-edit-controls .dc-filters{gap:5px}.dc-edit-controls button{padding:8px 10px}}
 
 @supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) {
-  .dc-header {
+  .dc-header {background:transparent}
+  .dc-header::before {
+    content:"";
+    position:absolute;
+    inset:0 0 -22px;
+    z-index:-1;
+    pointer-events:none;
+    -webkit-mask-image:linear-gradient(to bottom,#000 0 calc(100% - 28px),transparent 100%);
+    mask-image:linear-gradient(to bottom,#000 0 calc(100% - 28px),transparent 100%);
     background:color-mix(in srgb,var(--bg) 38%,transparent);
     -webkit-backdrop-filter:blur(20px) saturate(145%);
     backdrop-filter:blur(20px) saturate(145%);

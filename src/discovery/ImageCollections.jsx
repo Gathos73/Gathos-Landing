@@ -15,6 +15,12 @@ const ordered = [...featuredIds.map(id => byId.get(id)), ...images.filter(image 
 const categories = ['For you', ...new Set(images.map(image => image.category))]
 const families = [...new Set(edits.map(edit => edit.family))]
 
+function groupsOf(items, size) {
+  const groups = []
+  for (let i = 0; i < items.length; i += size) groups.push(items.slice(i, i + size))
+  return groups
+}
+
 export function ImageGallery() {
   const [category, setCategory] = useState('For you')
   const [limit, setLimit] = useState(12)
@@ -27,14 +33,15 @@ export function ImageGallery() {
   return <section className="dc-section" id="results">
     <Heading label="Inspiration / Image" title="Explore what you can create" note="Product campaigns, imagined places and editorial portraits. Generated with Gathos."/>
     <Filters items={categories} active={category} select={select}/>
-    <div className="dc-masonry">
-      {[0, 1, 2, 3].map(column => <div className="dc-column" key={column}>
-        {visible.filter((_, index) => index % 4 === column).map(item =>
-          <figure key={item.id} className="dc-tile dc-generated">
+    <div className="dc-image-grid">
+      {groupsOf(visible, 4).map(row => <div className="dc-image-row" key={row[0].id}>
+        {groupsOf(row, 2).map(pair => <div className="dc-image-pair" key={pair[0].id}>
+          {pair.map(item => <figure key={item.id} className="dc-tile dc-generated"
+            style={{ flexGrow: item.width / item.height }}>
             <img loading="lazy" src={art('generated', item.id)} width={item.width} height={item.height} alt={item.alt}/>
             <b className="dc-badge">{item.category}</b><figcaption>{item.title}</figcaption>
-          </figure>
-        )}
+          </figure>)}
+        </div>)}
       </div>)}
     </div>
     <div className="dc-meta"><p aria-live="polite">{visible.length} of {matches.length} images</p>
