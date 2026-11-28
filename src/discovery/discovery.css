@@ -7,6 +7,8 @@
   --bg:#101712; --surface:#18231c; --soft:#1e2c23; --wash:#20392b; --text:#eef5ee;
   --muted:#acbbb0; --line:#34463a; --accent:#76d5a2; --on-accent:#112a1d; color-scheme:dark;
 }
+html:has(.discovery) {scrollbar-width:none}
+html:has(.discovery)::-webkit-scrollbar {display:none}
 .discovery :focus-visible {outline:3px solid var(--accent);outline-offset:3px}
 .dc-inner {width:min(100%,1680px);padding-inline:clamp(16px,1.67vw,32px);margin:auto}
 .discovery section[id] {scroll-margin-top:84px}
@@ -71,14 +73,21 @@
 .dc-gallery-column {display:grid;flex-basis:0;min-width:0;gap:var(--gallery-gap)}
 .dc-gallery-more {
   position:relative;isolation:isolate;display:grid;justify-items:center;
-  padding:6px 0 0;overflow-anchor:none;
+  margin-top:-14px;overflow-anchor:none;
 }
 .dc-gallery-more::before {
-  content:"";position:absolute;inset:-28px 0 0;z-index:-1;pointer-events:none;
-  background:linear-gradient(to bottom,transparent,var(--bg) 42px,var(--bg));
+  content:"";position:absolute;inset:-38px 0 0;z-index:-1;pointer-events:none;
+  background:linear-gradient(to bottom,transparent,var(--bg) 56px,var(--bg));
 }
-.dc-gallery-more .dc-action {border-radius:100px;padding:10px 20px}
-.dc-image-grid:has(+ .dc-gallery-more) .dc-gallery-batch:last-child figure:last-child figcaption {bottom:26px}
+.dc-gallery-more .dc-action {
+  min-height:44px;padding:10px 24px;border-radius:100px;color:var(--text);
+  background:linear-gradient(155deg,color-mix(in srgb,var(--surface) 72%,transparent),color-mix(in srgb,var(--wash) 44%,transparent));
+  border:1px solid color-mix(in srgb,var(--accent) 28%,transparent);
+  box-shadow:inset 0 1px 1px #ffffff60,0 3px 12px #0d302118;
+  -webkit-backdrop-filter:blur(14px) saturate(155%);
+  backdrop-filter:blur(14px) saturate(155%);
+}
+.dc-image-grid:has(+ .dc-gallery-more) .dc-gallery-batch:last-child figure:last-child figcaption {bottom:clamp(34px,3.3vw,48px)}
 .dc-tile {margin:0;display:block;width:100%;color:white;text-align:left}
 .dc-tile::after {content:"";position:absolute;inset:45% 0 0;background:linear-gradient(transparent,#050907b3);pointer-events:none}
 .dc-caption,.dc-tile figcaption {position:absolute;bottom:15px;left:16px;right:16px;z-index:1;font-size:16px;font-weight:550}

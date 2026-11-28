@@ -95,7 +95,7 @@ export function ImageGallery() {
     </div>
     {limit < matches.length && <div className="dc-gallery-more">
       <button className="dc-action" aria-controls="discovery-gallery" onClick={showMore}>
-        Show {Math.min(pageSize, matches.length - limit)} more images <span aria-hidden="true">↓</span>
+        Show more images
       </button>
     </div>}
     <div className="dc-meta"><p aria-live="polite">{visible.length} of {matches.length} images</p>
