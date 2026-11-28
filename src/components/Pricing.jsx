@@ -2,8 +2,8 @@ import { DASHBOARD_URL } from '../lib/urls.js'
 import { publicFetch } from '../lib/public-api.js'
 import { useEffect, useState } from 'react'
 import { loadPublicPlans } from '../lib/plan-catalog.js'
-import SectionHeader from './SectionHeader'
-import RevealOnScroll from './RevealOnScroll'
+import { Action, Heading } from '../discovery/Showcase'
+import { signup } from '../discovery/catalog'
 import Button from './Button'
 
 function BusinessCard() {
@@ -100,18 +100,13 @@ function PlanCard({ plan, windowHours }) {
   ]
 
   return (
-    <article className="h-full rounded-clay-feature bg-white border-2 border-black/90 shadow-clay p-8 flex flex-col">
-      <h3 className="text-2xl font-semibold tracking-tight text-black">{plan.display_name}</h3>
-      <div className="flex flex-wrap items-baseline gap-2 mt-4">
-        <span className="text-4xl font-semibold tracking-tightest text-black">{price}</span>
-        <span className="text-sm text-warm-silver">{cadence}</span>
-      </div>
-      {plan.description && <p className="text-sm text-warm-charcoal mt-3">{plan.description}</p>}
-      <ul className="space-y-2 my-6 text-sm text-warm-charcoal">
-        {features.map((feature) => <li key={feature}>{feature}</li>)}
-      </ul>
+    <article className="dc-plan">
+      <h3>{plan.display_name}</h3>
+      <p className="dc-price">{price} <span>{cadence}</span></p>
+      {plan.description && <p>{plan.description}</p>}
+      <ul>{features.map(feature => <li key={feature}>{feature}</li>)}</ul>
       {plan.products.length > 0 && (
-        <details className="mb-6 text-sm text-warm-charcoal">
+        <details className="dc-included">
           <summary className="cursor-pointer font-semibold">Included services &amp; limits</summary>
           <ul className="mt-3 space-y-2">
             {plan.products.map((product) => (
@@ -124,9 +119,9 @@ function PlanCard({ plan, windowHours }) {
           </ul>
         </details>
       )}
-      <Button href={DASHBOARD_URL + '/login?plan=' + encodeURIComponent(plan.code)} className="w-full mt-auto">
+      <Action href={DASHBOARD_URL + '/plans/' + encodeURIComponent(plan.code)}>
         Choose {plan.display_name}
-      </Button>
+      </Action>
     </article>
   )
 }
@@ -148,38 +143,16 @@ export default function Pricing() {
   }, [attempt])
 
   return (
-    <section id="pricing" className="py-24 md:py-32 bg-oat-50/50 border-y border-oat">
-      <div className="max-w-6xl mx-auto px-6">
-        <SectionHeader
-          center
-          eyebrow="Pricing"
-          title={<>Choose your plan.<br/><span className="italic text-ube-800">Make room to create.</span></>}
-          subtitle="Compare generation limits and included services. Usage resets on fixed windows."
-        />
-        {error ? (
-          <div role="alert" className="text-center mb-6">
-            <p>{error}</p>
-            <Button onClick={() => setAttempt((value) => value + 1)} className="mt-3">Try again</Button>
-          </div>
-        ) : !catalog ? (
-          <p role="status" className="text-center">Loading plans…</p>
-        ) : catalog.plans.length === 0 ? (
-          <p className="text-center">No public plans are currently available.</p>
-        ) : (
-          <>
-            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
-              {catalog.plans.map((plan) => (
-                <PlanCard key={plan.code} plan={plan} windowHours={catalog.window_seconds / 3600} />
-              ))}
-            </div>
-            <p className="text-center text-sm text-warm-silver mt-6">
-              Request limits reset every {catalog.window_seconds / 3600} hours on a fixed UTC schedule.
-              Applicable taxes are shown at checkout.
-            </p>
-          </>
-        )}
-        <div className="mt-10 max-w-3xl mx-auto"><BusinessCard /></div>
+    <section id="pricing" className="dc-section">
+      <Heading label="Plans & pricing" title="Pick your creative range." note="Your first recurring subscription includes seven days free. Add a payment method at checkout."/>
+      <div className="dc-plans">
+        <article className="dc-plan dc-free"><small>Start exploring</small><h3>Start for free.</h3><p>Five free generations per product.</p><ul><li>No expiry</li><li>No credit card required</li><li>Use the playground or API</li></ul><Action href={signup}>Start creating free</Action></article>
+        {error ? <div className="dc-plan" role="alert"><p>{error}</p><button className="dc-action" onClick={() => setAttempt(value => value + 1)}>Try again</button></div> :
+          !catalog ? <p role="status">Loading plans…</p> : catalog.plans.length === 0 ? <p>No public plans are currently available.</p> :
+          catalog.plans.map(plan => <PlanCard key={plan.code} plan={plan} windowHours={catalog.window_seconds / 3600}/>)}
       </div>
+      <p className="dc-fine">{catalog && `Request limits reset every ${catalog.window_seconds / 3600} hours on a fixed UTC schedule. `}Applicable taxes are shown at checkout. Free generation allowance ends permanently when subscription access starts.</p>
+      <details className="dc-business"><summary>Business &amp; enterprise enquiries</summary><BusinessCard/></details>
     </section>
   )
 }
