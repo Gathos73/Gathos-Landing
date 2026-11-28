@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import images from './generated.json'
 import edits from './edits.json'
 import { Action, Filters, Heading } from './Showcase'
@@ -43,20 +43,76 @@ export function ImageGallery() {
   </section>
 }
 
+function scrollIndex(track, pair, count) {
+  const travel = track.offsetHeight - pair.offsetHeight
+  if (travel <= 0) return 0
+  const top = parseFloat(track.style.getPropertyValue('--edit-top')) || 0
+  const progress = (top - track.getBoundingClientRect().top) / travel
+  return Math.max(0, Math.min(count - 1, Math.floor(progress * count)))
+}
+
+// The extra track height is the distance available to scrub through one reference.
+function useEditScroll(trackRef, pairRef, count) {
+  const [step, setStep] = useState(0)
+  useEffect(() => {
+    const track = trackRef.current
+    const pair = pairRef.current
+    const header = document.querySelector('.dc-header')
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
+    let frame = 0
+    function update() {
+      frame = 0
+      const top = (header?.offsetHeight ?? 0) + 8
+      track.style.setProperty('--edit-top', top + 'px')
+      setStep(scrollIndex(track, pair, count))
+    }
+    function schedule() {
+      if (!frame) frame = requestAnimationFrame(update)
+    }
+    const resize = new ResizeObserver(schedule)
+    for (const element of [track, pair, header]) if (element) resize.observe(element)
+    window.addEventListener('scroll', schedule, { passive: true })
+    motion.addEventListener('change', schedule)
+    update()
+    return () => {
+      resize.disconnect()
+      window.removeEventListener('scroll', schedule)
+      motion.removeEventListener('change', schedule)
+      cancelAnimationFrame(frame)
+    }
+  }, [count, trackRef, pairRef])
+  return step
+}
+
 export function EditGallery() {
-  const [item, setItem] = useState(edits[0])
-  const variations = edits.filter(edit => edit.family === item.family)
+  const trackRef = useRef(null)
+  const pairRef = useRef(null)
+  const [family, setFamily] = useState(families[0])
+  const [offset, setOffset] = useState(0)
+  const variations = edits.filter(edit => edit.family === family)
+  const step = useEditScroll(trackRef, pairRef, variations.length)
+  const index = (step + offset + variations.length) % variations.length
+  const item = variations[index]
+
+  function selectFamily(nextFamily) {
+    // Preserve the current scroll position when choosing another reference.
+    const count = edits.filter(edit => edit.family === nextFamily).length
+    setOffset(-scrollIndex(trackRef.current, pairRef.current, count))
+    setFamily(nextFamily)
+  }
   return <section className="dc-section" id="image-to-image">
     <Heading label="Inspiration / Image to image" title="Beyond the reference" note="Explore 50 transformations. Each starts with a Gathos-generated reference."/>
-    <div className="dc-edit-controls"><label>Reference <select value={item.family} onChange={event => setItem(edits.find(edit => edit.family === event.target.value))}>
+    <div className="dc-edit-controls"><label>Reference <select value={family} onChange={event => selectFamily(event.target.value)}>
       {families.map(family => <option key={family} value={family}>{family}</option>)}
     </select></label>
-    <div className="dc-filters" aria-label="Transformations">{variations.map(edit =>
-      <button key={edit.id} aria-pressed={item.id === edit.id} onClick={() => setItem(edit)}>{edit.title}</button>
+    <div className="dc-filters" aria-label="Transformations">{variations.map((edit, i) =>
+      <button key={edit.id} aria-pressed={item.id === edit.id} onClick={() => setOffset(i - step)}>{edit.title}</button>
     )}</div></div>
-    <div className="dc-edit-pair" aria-live="polite">
+    <div className="dc-edit-track" ref={trackRef}>
+      <div className="dc-edit-pair" ref={pairRef}>
       <figure><img loading="lazy" src={art('edits', item.input_id)} alt={'Original ' + item.family + ' reference'}/><figcaption><small>Reference</small>Original {item.family}</figcaption></figure>
-      <figure><img loading="lazy" src={art('edits', item.id)} alt={item.family + ' transformation — ' + item.title}/><figcaption><small>Image-to-image result</small>{item.title}</figcaption></figure>
+      <figure><img key={item.id} className="dc-edit-output" loading="eager" src={art('edits', item.id)} alt={item.family + ' transformation — ' + item.title}/><figcaption><small>Image-to-image result · {index + 1} / {variations.length}</small>{item.title}</figcaption></figure>
+    </div>
     </div>
     <div className="dc-meta"><p>{item.capability}</p><Action href={playground}>Try image editing</Action></div>
   </section>

@@ -247,3 +247,12 @@ html:has(.discovery),body:has(.discovery) {overflow-x:clip}
   .dc-tools-track ul {min-width:0;width:100%;flex-wrap:wrap;justify-content:center;padding:0}
   .dc-tools-track ul[aria-hidden=true] {display:none}
 }
+
+@media (prefers-reduced-motion:no-preference) {
+  .dc-edit-track::after {content:"";display:block;height:85svh}
+  .dc-edit-output {animation:dc-edit-reveal .18s ease-out}
+  .dc-edit-track .dc-edit-pair {position:sticky;top:var(--edit-top,80px)}
+  .dc-edit-track img {max-height:calc(100svh - var(--edit-top,80px) - 100px)}
+}
+
+@keyframes dc-edit-reveal {from {opacity:.65} to {opacity:1}}
