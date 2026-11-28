@@ -77,6 +77,8 @@
 .dc-caption,.dc-tile figcaption {position:absolute;bottom:15px;left:16px;right:16px;z-index:1;font-size:16px;font-weight:550}
 .dc-meta {margin:24px 0 0;font-size:12px}.dc-meta .dc-action {background:var(--soft);color:var(--text)}
 .dc-video-section {margin:28px 0 64px}.dc-video-section .dc-three {gap:12px}
+.dc-video video {object-fit:contain}
+.dc-heroes img[src$="/copper-editorial.webp"] {object-position:center 25%}
 .dc-video,.dc-video .dc-tile {aspect-ratio:1.86}
 .dc-play {right:14px;width:30px;height:30px;border-radius:50%;background:#fffd;color:#283b31;display:grid;place-items:center;font-size:11px}
 .dc-speech,.dc-footer {background:var(--wash)}
@@ -151,3 +153,15 @@
 .discovery .dc-newsletter input,.dc-business input,.dc-business textarea {color:var(--text);background:var(--soft);border:1px solid var(--line)}
 .discovery .dc-newsletter .bg-lavender,.dc-business button[type=submit] {color:var(--on-accent);background:var(--accent);border:0;border-radius:8px}
 .discovery .dc-newsletter button[aria-label=Close] {color:var(--text)}
+
+.dc-generated img {width:100%;height:auto}
+.dc-edit-controls {display:flex;align-items:center;flex-wrap:wrap;gap:12px 20px;margin-bottom:18px}
+.dc-edit-controls label {font-size:13px;font-weight:600}
+.dc-edit-controls select {margin-left:6px;border:1px solid var(--line);border-radius:8px;padding:8px;background:var(--surface);color:var(--text);text-transform:capitalize}
+.dc-edit-controls .dc-filters {margin:0}
+.dc-edit-pair {display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.dc-edit-pair figure {margin:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surface)}
+.dc-edit-pair img {width:100%;height:clamp(165px,32vw,480px);object-fit:contain;background:var(--soft)}
+.dc-edit-pair figcaption {padding:14px;font-size:16px;font-weight:600}
+.dc-edit-pair small {margin-bottom:5px}
+@media(max-width:700px){.dc-edit-pair {gap:6px}.dc-edit-pair figcaption{padding:10px;font-size:13px}.dc-edit-controls .dc-filters{gap:5px}.dc-edit-controls button{padding:8px 10px}}

@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import { DASHBOARD_URL } from '../lib/urls'
 import { VOICE_RESULTS } from '../showcase/data'
-import { art, heroes, skills, imageColumns, videoConcepts, playground } from './catalog'
+import { art, heroes, skills, videoConcepts, videoUrl } from './catalog'
 
 export function Action({ href, children }) {
   return <a className="dc-action" href={href}>{children}<span aria-hidden="true">↗</span></a>
@@ -27,36 +27,18 @@ export function CardRow({ workflow = false }) {
   </>
 }
 
-function Filters({ items, active, select }) {
+export function Filters({ items, active, select }) {
   return <div className="dc-filters">{items.map(name => <button key={name} aria-pressed={name === active} onClick={() => select(name)}>{name}</button>)}</div>
-}
-
-function ImageTile({ item }) {
-  const [key, label, title, , height] = item
-  return <figure className="dc-tile" style={{ aspectRatio: '320 / ' + height }}><img loading="lazy" alt="" src={art('images', key)}/><b className="dc-badge">{label}</b><figcaption>{title}</figcaption></figure>
-}
-
-export function ImageGallery() {
-  const [filter, setFilter] = useState('For you')
-  return <section className="dc-section" id="results">
-    <Heading label="Inspiration / Image" title="Explore what you can create" note="A collection of illustrative concepts. Find a direction, then make it your own."/>
-    <Filters items={['For you', 'Cinematic', 'Fashion', 'Product', 'Portraits', '3D & illustration', 'Landscapes']} active={filter} select={setFilter}/>
-    <div className="dc-masonry">
-      {filter === 'For you' ? imageColumns.map(column => <div className="dc-column" key={column[0][0]}>{column.map(item => <ImageTile key={item[0]} item={item}/>)}</div>) :
-        imageColumns.flat().filter(item => item[3] === filter).map(item => <ImageTile key={item[0]} item={item}/>)}
-    </div>
-    <div className="dc-meta"><p>New directions start with a prompt. Multiple PNG resolutions. Diverse visual styles.</p><Action href={playground}>Open the image playground</Action></div>
-  </section>
 }
 
 export function VideoGallery() {
   const [filter, setFilter] = useState('All concepts')
   const [active, setActive] = useState(null)
-  return <section className="dc-video-section" id="user-videos"><Heading label="Inspiration / Video" title="Ideas that move you" note="Illustrative concepts · Sample clips"/>
-    <Filters items={['All concepts', 'Stories', 'Travel', 'Product', 'Nature', 'Surreal']} active={filter} select={name => {setFilter(name); setActive(null)}}/>
-    <div className="dc-three">{videoConcepts.filter(item => filter === 'All concepts' || item[3] === filter).map(([key, label, title, , clip]) =>
-      <div key={key} className="dc-video">{active === key ? <video aria-label={title + ' sample clip'} src={'/showcase/video/' + clip + '.mp4'} playsInline controls autoPlay onEnded={() => setActive(null)}/> :
-        <button className="dc-tile" aria-label={'Play sample for ' + title} onClick={() => setActive(key)}><img loading="lazy" src={art('video-posters', key)} alt=""/><b className="dc-badge">{label}</b><span className="dc-play">▶</span><span className="dc-caption">{title}</span></button>}</div>)}</div>
+  return <section className="dc-video-section" id="user-videos"><Heading label="Inspiration / Video" title="Ideas that move you" note="Six short films spanning CGI, papercraft, watercolor and animation."/>
+    <Filters items={['All concepts', ...new Set(videoConcepts.map(item => item.style))]} active={filter} select={name => {setFilter(name); setActive(null)}}/>
+    <div className="dc-three">{videoConcepts.filter(item => filter === 'All concepts' || item.style === filter).map(({ id: key, style: label, title }) =>
+      <div key={key} className="dc-video">{active === key ? <video aria-label={title + ' sample clip'} src={videoUrl(key)} playsInline controls autoPlay onEnded={() => setActive(null)}/> :
+        <button className="dc-tile" aria-label={'Play sample for ' + title} onClick={() => setActive(key)}><img loading="lazy" src={videoUrl(key, true)} alt=""/><b className="dc-badge">{label}</b><span className="dc-play">▶</span><span className="dc-caption">{title}</span></button>}</div>)}</div>
     <div className="dc-meta"><p>Text → video + generated audio → MP4</p><p>Optional styles · Asynchronous generation with status polling · Creator plan</p></div>
   </section>
 }

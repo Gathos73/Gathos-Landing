@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
 import NewsletterPopup from '../components/NewsletterPopup'
 import Pricing from '../components/Pricing'
-import { CardRow, Heading, ImageGallery, VideoGallery, Speech } from '../discovery/Showcase'
+import { CardRow, Heading, VideoGallery, Speech } from '../discovery/Showcase'
 import { Header, QuickStart, Banner, AgentSetup, FAQ, EndPage } from '../discovery/Layout'
+import { ImageGallery, EditGallery } from '../discovery/ImageCollections'
 import { playground } from '../discovery/catalog'
 import '../discovery/discovery.css'
 import { HOMEPAGE_FAQS } from '../content/home-faqs.js'
@@ -55,6 +56,7 @@ export default function Landing() {
       <QuickStart/>
       <Banner id="image" name="statement" label="Gathos Image / Words meet worlds" title={<>Make a<br/>statement.</>} cta="Explore image generation" href={playground}>Readable headlines, labels and long text.<br/>Generate images that have something to say.</Banner>
       <ImageGallery/>
+      <EditGallery/>
       <Banner id="video" name="motion" label="Gathos Video" title={<>Don’t just picture it.<br/>Let it unfold.</>} cta="Discover Creator" href="#pricing">Your story in motion. Text-to-video with generated audio.</Banner>
       <VideoGallery/></div>
       <Speech/>

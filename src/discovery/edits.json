@@ -1,0 +1,352 @@
+[
+  {
+    "id": "chair-glass",
+    "family": "chair",
+    "title": "From graphite to liquid light",
+    "input_id": "chair-input",
+    "capability": "A sketch becomes collectible design"
+  },
+  {
+    "id": "chair-metal",
+    "family": "chair",
+    "title": "Folded from a single mirror",
+    "input_id": "chair-input",
+    "capability": "A sketch becomes collectible design"
+  },
+  {
+    "id": "chair-moss",
+    "family": "chair",
+    "title": "Furniture that grows",
+    "input_id": "chair-input",
+    "capability": "A sketch becomes collectible design"
+  },
+  {
+    "id": "chair-air",
+    "family": "chair",
+    "title": "An idea inflated",
+    "input_id": "chair-input",
+    "capability": "A sketch becomes collectible design"
+  },
+  {
+    "id": "cup-coast",
+    "family": "cup",
+    "title": "A coastline in your cup",
+    "input_id": "cup-input",
+    "capability": "Worlds inside an everyday object"
+  },
+  {
+    "id": "cup-orbit",
+    "family": "cup",
+    "title": "A tiny port for distant worlds",
+    "input_id": "cup-input",
+    "capability": "Worlds inside an everyday object"
+  },
+  {
+    "id": "cup-reef",
+    "family": "cup",
+    "title": "An ocean held in porcelain",
+    "input_id": "cup-input",
+    "capability": "Worlds inside an everyday object"
+  },
+  {
+    "id": "cup-cloud",
+    "family": "cup",
+    "title": "A city above the weather",
+    "input_id": "cup-input",
+    "capability": "Worlds inside an everyday object"
+  },
+  {
+    "id": "portrait-paper",
+    "family": "portrait",
+    "title": "A portrait cut from paper",
+    "input_id": "portrait-input",
+    "capability": "One face, four visual languages"
+  },
+  {
+    "id": "portrait-glass",
+    "family": "portrait",
+    "title": "A face made of colored light",
+    "input_id": "portrait-input",
+    "capability": "One face, four visual languages"
+  },
+  {
+    "id": "portrait-thread",
+    "family": "portrait",
+    "title": "Every detail, a thread",
+    "input_id": "portrait-input",
+    "capability": "One face, four visual languages"
+  },
+  {
+    "id": "portrait-cosmos",
+    "family": "portrait",
+    "title": "Couture from the night sky",
+    "input_id": "portrait-input",
+    "capability": "One face, four visual languages"
+  },
+  {
+    "id": "sneaker-porcelain",
+    "family": "sneaker",
+    "title": "Wearable porcelain",
+    "input_id": "sneaker-input",
+    "capability": "Impossible materials, familiar form"
+  },
+  {
+    "id": "sneaker-garden",
+    "family": "sneaker",
+    "title": "Footwear from a living forest",
+    "input_id": "sneaker-input",
+    "capability": "Impossible materials, familiar form"
+  },
+  {
+    "id": "sneaker-machine",
+    "family": "sneaker",
+    "title": "The anatomy of tomorrow",
+    "input_id": "sneaker-input",
+    "capability": "Impossible materials, familiar form"
+  },
+  {
+    "id": "sneaker-sugar",
+    "family": "sneaker",
+    "title": "A confection you could wear",
+    "input_id": "sneaker-input",
+    "capability": "Impossible materials, familiar form"
+  },
+  {
+    "id": "pavilion-desert",
+    "family": "pavilion",
+    "title": "A mirage made real",
+    "input_id": "pavilion-input",
+    "capability": "A drawing travels between worlds"
+  },
+  {
+    "id": "pavilion-arctic",
+    "family": "pavilion",
+    "title": "Light at the edge of the world",
+    "input_id": "pavilion-input",
+    "capability": "A drawing travels between worlds"
+  },
+  {
+    "id": "pavilion-jungle",
+    "family": "pavilion",
+    "title": "Architecture returns to nature",
+    "input_id": "pavilion-input",
+    "capability": "A drawing travels between worlds"
+  },
+  {
+    "id": "pavilion-moon",
+    "family": "pavilion",
+    "title": "An address on the moon",
+    "input_id": "pavilion-input",
+    "capability": "A drawing travels between worlds"
+  },
+  {
+    "id": "fox-plush",
+    "family": "fox",
+    "title": "From doodle to favorite toy",
+    "input_id": "fox-input",
+    "capability": "A character becomes a collection"
+  },
+  {
+    "id": "fox-ceramic",
+    "family": "fox",
+    "title": "A kiln-fired personality",
+    "input_id": "fox-input",
+    "capability": "A character becomes a collection"
+  },
+  {
+    "id": "fox-film",
+    "family": "fox",
+    "title": "Ready for an animated adventure",
+    "input_id": "fox-input",
+    "capability": "A character becomes a collection"
+  },
+  {
+    "id": "fox-paper",
+    "family": "fox",
+    "title": "A personality folded by hand",
+    "input_id": "fox-input",
+    "capability": "A character becomes a collection"
+  },
+  {
+    "id": "bag-ice",
+    "family": "bag",
+    "title": "Frozen in a moment",
+    "input_id": "bag-input",
+    "capability": "One bag, four impossible campaigns"
+  },
+  {
+    "id": "bag-orchard",
+    "family": "bag",
+    "title": "An orchard with impossible fruit",
+    "input_id": "bag-input",
+    "capability": "One bag, four impossible campaigns"
+  },
+  {
+    "id": "bag-museum",
+    "family": "bag",
+    "title": "The exhibit that steals the room",
+    "input_id": "bag-input",
+    "capability": "One bag, four impossible campaigns"
+  },
+  {
+    "id": "bag-chrome",
+    "family": "bag",
+    "title": "Liquid metal, soft leather",
+    "input_id": "bag-input",
+    "capability": "One bag, four impossible campaigns"
+  },
+  {
+    "id": "loft-solar",
+    "family": "loft",
+    "title": "A room that breathes",
+    "input_id": "loft-input",
+    "capability": "One room, alternate realities"
+  },
+  {
+    "id": "loft-ocean",
+    "family": "loft",
+    "title": "Below the surface",
+    "input_id": "loft-input",
+    "capability": "One room, alternate realities"
+  },
+  {
+    "id": "loft-deco",
+    "family": "loft",
+    "title": "The return of the golden age",
+    "input_id": "loft-input",
+    "capability": "One room, alternate realities"
+  },
+  {
+    "id": "loft-lunar",
+    "family": "loft",
+    "title": "Home beyond Earth",
+    "input_id": "loft-input",
+    "capability": "One room, alternate realities"
+  },
+  {
+    "id": "croissant-railway",
+    "family": "croissant",
+    "title": "The morning commute, reimagined",
+    "input_id": "croissant-input-v2",
+    "capability": "Breakfast beyond imagination"
+  },
+  {
+    "id": "croissant-jewel",
+    "family": "croissant",
+    "title": "Breakfast at the jewelers",
+    "input_id": "croissant-input-v2",
+    "capability": "Breakfast beyond imagination"
+  },
+  {
+    "id": "croissant-glass",
+    "family": "croissant",
+    "title": "Baked from amber light",
+    "input_id": "croissant-input-v2",
+    "capability": "Breakfast beyond imagination"
+  },
+  {
+    "id": "croissant-planet",
+    "family": "croissant",
+    "title": "A small edible universe",
+    "input_id": "croissant-input-v2",
+    "capability": "Breakfast beyond imagination"
+  },
+  {
+    "id": "camera-botanical",
+    "family": "camera",
+    "title": "Nature learns to take pictures",
+    "input_id": "camera-input",
+    "capability": "The same machine, new matter"
+  },
+  {
+    "id": "camera-transparent",
+    "family": "camera",
+    "title": "See the idea inside",
+    "input_id": "camera-input",
+    "capability": "The same machine, new matter"
+  },
+  {
+    "id": "camera-wood",
+    "family": "camera",
+    "title": "Carved from a single story",
+    "input_id": "camera-input",
+    "capability": "The same machine, new matter"
+  },
+  {
+    "id": "camera-ceramic",
+    "family": "camera",
+    "title": "A camera fired in blue",
+    "input_id": "camera-input",
+    "capability": "The same machine, new matter"
+  },
+  {
+    "id": "dancer-smoke",
+    "family": "dancer",
+    "title": "A gesture made of smoke",
+    "input_id": "dancer-input",
+    "capability": "Movement becomes material"
+  },
+  {
+    "id": "dancer-flowers",
+    "family": "dancer",
+    "title": "A movement in bloom",
+    "input_id": "dancer-input",
+    "capability": "Movement becomes material"
+  },
+  {
+    "id": "dancer-ribbons",
+    "family": "dancer",
+    "title": "Silk remembers the movement",
+    "input_id": "dancer-input",
+    "capability": "Movement becomes material"
+  },
+  {
+    "id": "street-origami",
+    "family": "street",
+    "title": "A city folded from paper",
+    "input_id": "street-input",
+    "capability": "A place in four art forms"
+  },
+  {
+    "id": "street-voxel",
+    "family": "street",
+    "title": "Step inside a different game",
+    "input_id": "street-input",
+    "capability": "A place in four art forms"
+  },
+  {
+    "id": "street-snow",
+    "family": "street",
+    "title": "A tiny winter worth keeping",
+    "input_id": "street-input",
+    "capability": "A place in four art forms"
+  },
+  {
+    "id": "street-print",
+    "family": "street",
+    "title": "A street pressed into color",
+    "input_id": "street-input",
+    "capability": "A place in four art forms"
+  },
+  {
+    "id": "perfume-glacier",
+    "family": "perfume",
+    "title": "Captured inside the glacier",
+    "input_id": "perfume-input",
+    "capability": "One object, cinematic worlds"
+  },
+  {
+    "id": "perfume-eclipse",
+    "family": "perfume",
+    "title": "The scent of an eclipse",
+    "input_id": "perfume-input",
+    "capability": "One object, cinematic worlds"
+  },
+  {
+    "id": "perfume-garden",
+    "family": "perfume",
+    "title": "A garden without gravity",
+    "input_id": "perfume-input",
+    "capability": "One object, cinematic worlds"
+  }
+]

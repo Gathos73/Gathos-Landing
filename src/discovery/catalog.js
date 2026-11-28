@@ -1,8 +1,23 @@
+import { assetUrl } from '../lib/assets'
 import { DASHBOARD_URL } from '../lib/urls'
 
 export const signup = DASHBOARD_URL + '/login?signup=1'
 export const playground = DASHBOARD_URL + '/playground/'
-export const art = (group, name) => '/discovery/' + group + '/' + name + '.webp'
+const covers = {
+  'heroes/image': '/discovery/generated/copper-editorial.webp',
+  'heroes/video': '/discovery/videos/minecraft-rain-citadel.jpg',
+  'banners/trial': '/discovery/generated/kelp-garden.webp',
+  'banners/statement': '/discovery/generated/shape-museum.webp',
+  'banners/motion': '/discovery/videos/watercolor-rose-dunes.jpg',
+}
+const usePublicAssets = import.meta.env.VITE_DISCOVERY_CDN === 'true'
+function mediaUrl(path) {
+  return usePublicAssets ? assetUrl(path) : path
+}
+export const art = (group, name) => mediaUrl(covers[group + '/' + name] || '/discovery/' + group + '/' + name + '.webp')
+export function videoUrl(id, poster = false) {
+  return mediaUrl('/discovery/videos/' + id + (poster ? '.jpg' : '.mp4'))
+}
 export const heroes = [
   ['image', 'Image generation', 'Gathos Image', 'From an idea to an image worth stopping for.', '#image'],
   ['video', 'Video + audio', 'Video. With a voice.', 'Text-to-video with generated audio. Creator only.', '#video'],
@@ -13,18 +28,11 @@ export const skills = [
   ['summit', 'Script → long-form', 'YouTube Video Factory', 'Landscape .mp4 + thumbnail'],
   ['reel', 'Script → vertical story', 'Script-to-Reel', 'Vertical .mp4'],
 ]
-// Each group forms one desktop gallery column. Heights are relative to a 320px card.
-export const imageColumns = [
-  [['train', 'Cinematic', 'After the last train', 'Cinematic', 388], ['spaces', 'Spaces', 'Soft architecture', 'Landscapes', 223], ['perfume', 'Product', 'Liquid light', 'Product', 275]],
-  [['fish', '3D / surreal', 'A little out of this world', '3D & illustration', 246], ['fashion', 'Fashion', 'Electric bloom', 'Fashion', 412], ['shoe', 'Product', 'Objects of tomorrow', 'Product', 227]],
-  [['lake', 'Landscape', 'The quiet between', 'Landscapes', 312], ['cherries', 'Editorial', 'Never ordinary', 'Product', 256], ['character', 'Character', 'Future folklore', 'Portraits', 317]],
-  [['portrait', 'Portrait', 'Chrome reverie', 'Portraits', 402], ['travel', 'Travel', 'Off the grid', 'Cinematic', 261], ['moon', 'Illustration', 'Small world, big mood', '3D & illustration', 222]],
-]
 export const videoConcepts = [
-  ['city', 'Sci-fi', 'A world after dark', 'Stories', 'neo-noir-detective-cinematic'],
-  ['coast', 'Travel', 'The coast is calling', 'Travel', 'forest-stream-natural-audio-broll'],
-  ['run', 'Sport', 'Run into the light', 'Stories', 'hindi-speaker-creator-video'],
-  ['wild', 'Nature', 'Wild, by nature', 'Nature', 'forest-stream-natural-audio-broll'],
-  ['coffee', 'Product story', 'Something is brewing', 'Product', 'egg-sizzle-foley-macro-shot'],
-  ['orbit', 'Surreal', 'Another kind of orbit', 'Surreal', 'pixar-style-animated-short'],
+  { id: 'minecraft-rain-citadel', style: 'Voxel', title: 'Rain over the citadel' },
+  { id: 'paper-jellyfish-lantern', style: 'Papercraft', title: 'A jellyfish made of light' },
+  { id: 'watercolor-rose-dunes', style: 'Watercolor', title: 'Rose dunes in watercolor' },
+  { id: 'chibi-lantern-fox', style: 'Animation', title: 'The little lantern fox' },
+  { id: 'cgi-opal-speaker', style: 'CGI', title: 'Opal speaker study' },
+  { id: 'clay-marble-run', style: 'Clay', title: 'Down the marble run' },
 ]
