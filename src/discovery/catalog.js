@@ -6,7 +6,6 @@ export const playground = DASHBOARD_URL + '/playground/'
 const covers = {
   'banners/trial': '/discovery/generated/kelp-garden.webp',
   'banners/statement': '/discovery/generated/shape-museum.webp',
-  'banners/motion': '/discovery/videos/watercolor-rose-dunes.jpg',
 }
 const usePublicAssets = import.meta.env.VITE_DISCOVERY_CDN === 'true'
 function mediaUrl(path) {

@@ -59,7 +59,6 @@ export default function Landing() {
       <ImageGallery/>
       <TrustBar/>
       <EditGallery/>
-      <Banner id="video" name="motion" label="Gathos Video" title={<>Don’t just picture it.<br/>Let it unfold.</>} cta="Discover Creator" href="#pricing">Your story in motion. Text-to-video with generated audio.</Banner>
       <VideoGallery/></div>
       <Speech/>
       <div className="dc-inner"><section id="skills" className="dc-section"><Heading label="Agent skills" title="One idea. A whole creative workflow." note="Three ready-to-use skills. Available from your signed-in dashboard."/><WorkflowCards/></section>

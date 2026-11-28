@@ -27,9 +27,9 @@ export function Filters({ items, active, select }) {
 export function VideoGallery() {
   const [filter, setFilter] = useState('All concepts')
   const [active, setActive] = useState(null)
-  return <section className="dc-video-section" id="user-videos"><Heading label="Inspiration / Video" title="Ideas that move you" note="Six short films spanning CGI, papercraft, watercolor and animation."/>
+  return <section className="dc-video-section" id="video"><Heading label="Inspiration / Video" title="Ideas that move you" note="Six short films spanning CGI, papercraft, watercolor and animation."/>
     <Filters items={['All concepts', ...new Set(videoConcepts.map(item => item.style))]} active={filter} select={name => {setFilter(name); setActive(null)}}/>
-    <div className="dc-three">{videoConcepts.filter(item => filter === 'All concepts' || item.style === filter).map(({ id: key, style: label, title }) =>
+    <div className="dc-three" id="user-videos">{videoConcepts.filter(item => filter === 'All concepts' || item.style === filter).map(({ id: key, style: label, title }) =>
       <div key={key} className="dc-video">{active === key ? <video aria-label={title + ' sample clip'} src={videoUrl(key)} playsInline controls autoPlay onEnded={() => setActive(null)}/> :
         <button className="dc-tile" aria-label={'Play sample for ' + title} onClick={() => setActive(key)}><img loading="lazy" src={videoUrl(key, true)} alt=""/><b className="dc-badge">{label}</b><span className="dc-play">▶</span><span className="dc-caption">{title}</span></button>}</div>)}</div>
     <div className="dc-meta"><p>Text → video + generated audio → MP4</p><p>Optional styles · Asynchronous generation with status polling · Creator plan</p></div>
