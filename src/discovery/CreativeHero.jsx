@@ -1,10 +1,8 @@
-import HeroBackground from '../components/HeroBackground'
 import { signup } from './catalog'
 
 export default function CreativeHero() {
   return (
     <section id="explore" className="dc-creative-hero" aria-labelledby="creative-title">
-      <HeroBackground />
       <div className="dc-hero-copy">
         <span className="dc-announcement">Creator image editing + video APIs now live</span>
         <h1 id="creative-title" className="font-editorial">Your agent’s <em>creative engine.</em></h1>

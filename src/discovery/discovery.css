@@ -16,7 +16,7 @@
 .discovery h2 {font-size:clamp(24px,2vw,36px);line-height:1.15;font-weight:650;letter-spacing:-.043em}
 .dc-action {display:inline-flex;align-items:center;justify-content:center;gap:12px;background:var(--accent);color:var(--on-accent);padding:12px 19px;border-radius:8px;font-size:13px;font-weight:650;width:fit-content;line-height:1.3}
 .dc-action:hover {filter:brightness(.92)}
-.dc-header {background:var(--bg);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+.dc-header {background:var(--bg);position:sticky;top:0;z-index:20}
 .dc-header .dc-inner,.dc-header nav,.dc-controls,.dc-brand,.dc-switch {display:flex;align-items:center}
 .dc-header .dc-inner {min-height:64px;justify-content:space-between;gap:14px}
 .dc-brand {font:italic 32px/1 Georgia,serif;letter-spacing:-1.7px;gap:10px}
@@ -163,16 +163,24 @@
 
 @supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) {
   .dc-header {
-    background:linear-gradient(120deg, color-mix(in srgb,var(--surface) 78%,transparent),color-mix(in srgb,var(--bg) 63%,transparent));
+    background:color-mix(in srgb,var(--bg) 38%,transparent);
     -webkit-backdrop-filter:blur(20px) saturate(145%);
     backdrop-filter:blur(20px) saturate(145%);
-    box-shadow:inset 0 1px 0 #ffffff38,0 3px 16px #13241b0d;
   }
 }
 .dc-creative-hero {
-  position:relative; isolation:isolate; overflow:auto; text-align:center;
+  text-align:center; overflow:auto;
   display:flex; align-items:safe center; justify-content:center;
-  height:min(74vh,660px); height:min(74svh,660px); padding:12px 18px;
+  min-height:min(62svh,590px); max-height:80svh; padding:12px 18px;
+}
+#results {margin-top:clamp(4px,1.4vh,16px)}
+#results .dc-heading {margin-bottom:14px}
+#results .dc-filters {margin-bottom:14px}
+@media(max-width:700px) {
+  .dc-creative-hero {min-height:min(50svh,460px)}
+  #results .dc-heading {margin-bottom:8px}
+  #results .dc-filters {flex-wrap:nowrap;overflow-x:auto;padding-block:3px;scrollbar-width:thin}
+  #results .dc-filters button {flex:none}
 }
 .dc-hero-copy {display:grid;justify-items:center;gap:clamp(12px,3vh,30px);max-width:810px}
 .dc-announcement {display:inline-flex;align-items:center;gap:9px;padding:5px 15px;border:1.5px solid var(--text);border-radius:99px;background:var(--surface);font-size:clamp(11px,1.1vw,14px)}
@@ -188,6 +196,8 @@
 .dc-hero-actions a:hover {box-shadow:0 2px 0 var(--text)}
 .dc-bottom-promos {padding-bottom:clamp(30px,4vw,60px)}
 @media(max-height:480px) {
+  .dc-creative-hero {min-height:0}
+  .dc-creative-hero em {display:inline}
   .dc-hero-copy {gap:8px}
   .dc-creative-hero h1 {font-size:clamp(34px,10vh,48px)}
   .dc-creative-hero p {font-size:14px;line-height:1.4}
@@ -196,3 +206,24 @@
 
 /* Keep the viewport as the sticky header's scroll container on narrow screens. */
 html:has(.discovery),body:has(.discovery) {overflow-x:clip}
+
+@media (min-width:760px) and (max-height:480px) {
+  .dc-header .dc-inner {flex-wrap:nowrap;min-height:48px;padding-top:0}
+  .dc-header nav {order:0;width:auto;gap:12px}
+  .dc-controls {gap:8px}
+  #results .dc-heading {margin-bottom:8px}
+  #results .dc-filters {margin-bottom:8px}
+}
+@media (max-width:700px) and (max-height:650px) {
+  .dc-creative-hero {min-height:0;padding-block:8px}
+  .dc-hero-copy {gap:7px}
+  .dc-creative-hero h1 {font-size:clamp(36px,11vw,50px)}
+  .dc-creative-hero p {line-height:1.4}
+  #results .dc-heading p {display:none}
+}
+
+@media(max-width:360px) {
+  .dc-header .dc-brand {font-size:0;gap:0}
+  .dc-header .dc-inner {gap:4px}
+  .dc-controls .dc-action {padding-inline:8px;gap:5px}
+}
