@@ -248,11 +248,9 @@ html:has(.discovery),body:has(.discovery) {overflow-x:clip}
   .dc-tools-track ul[aria-hidden=true] {display:none}
 }
 
-@media (prefers-reduced-motion:no-preference) {
-  .dc-edit-track::after {content:"";display:block;height:85svh}
-  .dc-edit-output {animation:dc-edit-reveal .18s ease-out}
-  .dc-edit-track .dc-edit-pair {position:sticky;top:var(--edit-top,80px)}
-  .dc-edit-track img {max-height:calc(100svh - var(--edit-top,80px) - 100px)}
+.dc-edit-stage {
+  position:relative;
+  height:clamp(165px,32vw,480px);
+  background:var(--soft);
 }
-
-@keyframes dc-edit-reveal {from {opacity:.65} to {opacity:1}}
+.dc-edit-stage .dc-edit-output {position:absolute;inset:0;height:100%}
