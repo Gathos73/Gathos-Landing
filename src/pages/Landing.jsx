@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import NewsletterPopup from '../components/NewsletterPopup'
+import TrustBar from '../components/TrustBar'
 import Pricing from '../components/Pricing'
 import CreativeHero from '../discovery/CreativeHero'
 import { WorkflowCards, Heading, VideoGallery, Speech } from '../discovery/Showcase'
@@ -56,6 +57,7 @@ export default function Landing() {
     <main><CreativeHero/>
       <div className="dc-inner">
       <ImageGallery/>
+      <TrustBar/>
       <EditGallery/>
       <Banner id="video" name="motion" label="Gathos Video" title={<>Don’t just picture it.<br/>Let it unfold.</>} cta="Discover Creator" href="#pricing">Your story in motion. Text-to-video with generated audio.</Banner>
       <VideoGallery/></div>
