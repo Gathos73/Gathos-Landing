@@ -17,18 +17,23 @@ const SESSION = [
   { at: 30, type: 'gap'  },
   { at: 32, type: 'cmd',  text: '$ gathos jobs.watch 40fb4cf1 --eta' },
   { at: 36, type: 'wait', text: 'queued       position 1       eta about 60s' },
-  { at: 42, type: 'wait', text: 'processing   [####......]     42% · composing frames' },
-  { at: 86, type: 'wait', text: 'processing   [########..]     86% · mixing generated audio' },
-  { at: 100, type: 'ok',   text: 'completed    [##########]     100%' },
-  { at: 100, type: 'ok',   text: 'artifact     video/mp4 · clay-marble-run.mp4' },
 ]
 
 const RESULT_STAGES = [
-  { at: 36, label: 'Queued', value: '1 ahead' },
-  { at: 42, label: 'Rendering', value: 'frames + motion' },
-  { at: 86, label: 'Audio', value: 'generated' },
-  { at: 100, label: 'Ready', value: 'video/mp4' },
+  { at: 36, label: 'Queued', value: '1 ahead', status: 'queued' },
+  { at: 42, label: 'Rendering', value: 'frames + motion', status: 'composing frames' },
+  { at: 86, label: 'Audio', value: 'generated', status: 'mixing generated audio' },
+  { at: 100, label: 'Ready', value: 'video/mp4', status: 'completed' },
 ]
+
+function JobProgress({ progress }) {
+  const stage = RESULT_STAGES.findLast(stage => progress >= stage.at)
+  const filled = Math.floor(progress / 10)
+  const meter = '#'.repeat(filled).padEnd(10, '.')
+  const status = stage?.status ?? 'initializing'
+
+  return <Line type={progress === 100 ? 'ok' : 'wait'} text={`[${meter}]  ${progress}% · ${status}`} />
+}
 
 function Line({ type, text }) {
   if (type === 'gap') return <div className="term-line h-2.5" aria-hidden />
@@ -176,6 +181,10 @@ export default function HowItWorks() {
                 <Line type={line.type} text={line.text} />
               </div>
             ))}
+            <JobProgress progress={progress} />
+            <div style={{ visibility: progress === 100 ? 'visible' : 'hidden' }}>
+              <Line type="ok" text="artifact     video/mp4 · clay-marble-run.mp4" />
+            </div>
           </div>
           <div className="border-t lg:border-t-0 lg:border-l border-white/10 p-4 md:p-5 bg-white/[0.025]">
             <ResultPanel progress={progress} reducedMotion={reducedMotion} previewRef={previewRef} />
