@@ -8,7 +8,7 @@ import { signup, art } from './catalog'
 const sections = [['Explore', 'explore'], ['Image', 'results'], ['Video', 'video'], ['Speech', 'speech'], ['Agent skills', 'skills'], ['API', 'apis'], ['Pricing', 'pricing']]
 const shortcuts = [
   ['▧', 'Image', 'Make the idea visible', '#results'], ['≋', 'Speech', 'Text with a voice', '#speech'], ['▷', 'Video', 'Generated audio included', '#video'],
-  ['♩', 'Voices', 'Six presets. Your own voice.', '#speech'], ['›_', 'Agent setup', 'Create in your own tools', '#apis'], ['{ }', 'API', 'Build with REST + JSON', DASHBOARD_URL + '/docs/'],
+  ['♩', 'Voices', 'Six presets. Your own voice.', '#speech'], ['›_', 'Agent setup', 'Create in your own tools', '#agent-setup'], ['{ }', 'API', 'Build with REST + JSON', DASHBOARD_URL + '/docs/'],
 ]
 function Brand() {
   return <a className="dc-brand" href="#explore" aria-label="Gathos home"><span>G</span>Gathos</a>
@@ -41,7 +41,7 @@ export function AgentSetup() {
   async function copy() {
     try { await navigator.clipboard.writeText(command); setStatus('Copied') } catch { setStatus('Select the command to copy') }
   }
-  return <section id="apis" className="dc-setup"><div><small>For developers / For your agent</small><h2>Your tools. More creative range.</h2><p>Bring image, speech and Creator video into your workflow. REST, Bearer tokens and JSON. <a href={DASHBOARD_URL+'/docs/'}>Read the API docs ↗</a></p></div>
+  return <section id="agent-setup" className="dc-setup"><div><small>For developers / For your agent</small><h2>Your tools. More creative range.</h2><p>Bring image, speech and Creator video into your workflow. REST, Bearer tokens and JSON. <a href={DASHBOARD_URL+'/docs/'}>Read the API docs ↗</a></p></div>
     <div><small>Agent setup</small><div className="dc-command"><code>{command}</code><button onClick={copy} aria-live="polite">{status}</button></div><p>Sign in to your dashboard for setup instructions and API keys.</p></div>
     <div className="dc-agents">{['Claude Code','Cursor','Windsurf','Gemini CLI','OpenClaw','Aider','GitHub Copilot','ChatGPT Custom GPTs','Continue'].map(agent => <span key={agent}>{agent}</span>)}</div></section>
 }
