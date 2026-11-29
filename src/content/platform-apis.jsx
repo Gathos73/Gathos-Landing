@@ -70,4 +70,23 @@ export const apis = [
       'Creator includes Pro image and voice access',
     ],
   },
+  {
+    id: 'speech-to-text',
+    swatch: 'matcha',
+    icon: (
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+        <rect x="2" y="3" width="20" height="18" rx="3" />
+        <path d="M6 9v2m3-4v6m3-4v2m3-1h3M6 17h12" />
+      </svg>
+    ),
+    title: 'Speech-to-Text API',
+    desc: 'Turn recorded speech into a transcript for interviews, captions and searchable notes.',
+    features: [
+      'Upload an audio file or submit a public audio URL',
+      'Use WAV, MP3, FLAC, M4A, OGG, AAC or WebM',
+      'Include timestamps to align text with the recording',
+      'Poll the transcription job for its result',
+      'Download JSON, TXT, SRT subtitles or CSV',
+    ],
+  },
 ]

@@ -3,7 +3,7 @@ const speechLanguages = 646
 // 2026-11-28 snapshot. Count succeeded generation rows, distinct asset IDs linked
 // with role=output to those rows, and distinct normalized output MIME types.
 const stats = [
-  { value: speechLanguages, label: 'Speech languages', detail: 'Languages recognized by the speech model' },
+  { value: speechLanguages, label: 'Text-to-speech languages', detail: 'Languages supported for voice synthesis' },
   { value: '543K+', label: 'Successful generations', detail: 'Jobs completed successfully on Gathos' },
   { value: '157K+', label: 'Output assets created', detail: 'Distinct files from successful generations' },
   { value: 7, label: 'Recorded output formats', detail: 'PNG, WAV, MP4, JSON, TXT, SRT and CSV' },

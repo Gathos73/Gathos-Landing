@@ -318,7 +318,7 @@ html:has(.discovery),body:has(.discovery) {overflow-x:clip}
 .dc-mark-yes {background:var(--surface);color:var(--accent)}
 .dc-mark-yes::before {content:"";width:6px;height:6px;background:currentColor;border-radius:50%}
 .dc-mark-partial {background:color-mix(in srgb,#bb891a 16%,var(--surface));color:var(--text)}
-.dc-endpoints {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.dc-endpoints {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
 .dc-endpoint {--icon:var(--accent);padding:clamp(18px,1.7vw,28px);overflow-wrap:anywhere}
 .dc-endpoint[data-swatch=lavender],.dc-endpoint[data-swatch=ube] {--icon:color-mix(in srgb,#986dd6 65%,var(--text))}
 .dc-endpoint[data-swatch=slushie] {--icon:color-mix(in srgb,#2398ae 65%,var(--text))}
@@ -327,6 +327,10 @@ html:has(.discovery),body:has(.discovery) {overflow-x:clip}
 .dc-endpoint ul {list-style:disc;padding-inline-start:1.1em;margin-top:16px;color:var(--muted);font-size:13px;line-height:1.5}
 .dc-endpoint li + li {margin-top:8px}
 .dc-endpoint li::marker {color:var(--icon)}
+.dc-endpoint[id] {scroll-margin-top:110px}
+@media (min-width:1001px) and (max-width:1199px) {
+  .dc-endpoints {grid-template-columns:repeat(3,minmax(0,1fr))}
+}
 @media (max-width:1000px) {
   .dc-endpoints {grid-template-columns:repeat(2,minmax(0,1fr))}
 }

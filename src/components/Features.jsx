@@ -242,8 +242,8 @@ export default function Features() {
         <SectionHeader
           center
           eyebrow="The Platform"
-          title={<>Four endpoints.<br/><span className="italic text-matcha-800">One creative workflow.</span></>}
-          subtitle="Image generation, Creator image-to-image editing, TTS voice cloning, and Creator video with generated audio. Simple async REST endpoints your agent can call directly."
+          title={<>Five APIs.<br/><span className="italic text-matcha-800">One creative workflow.</span></>}
+          subtitle="Image generation, Creator image-to-image editing, voice synthesis, Creator video and speech-to-text transcription. Simple async REST endpoints your agent can call directly."
         />
 
         <div className="grid md:grid-cols-2 xl:grid-cols-4 gap-6 mb-16 max-w-7xl mx-auto">

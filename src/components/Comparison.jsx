@@ -12,6 +12,10 @@ const ROWS = [
     values: ['yes', 'none', 'partial', 'none'],
   },
   {
+    feature: 'Speech-to-text with timestamps',
+    values: ['yes', 'none', 'yes', 'none'],
+  },
+  {
     feature: 'Image-to-image editing and reference workflows',
     values: ['yes', 'limited', 'none', 'none'],
   },
@@ -38,8 +42,8 @@ const labels = { yes: 'Yes', partial: 'Partial', limited: 'Limited' }
 export default function Comparison() {
   return (
     <section id="compare" className="dc-section dc-overview">
-      <Heading label="The comparison" title={<>One stack instead of <em>four separate tools.</em></>}
-        note="A clearer view of where Gathos fits when your agent needs image editing, voice and video from the same workflow." />
+      <Heading label="The comparison" title={<>One stack instead of <em>separate tools.</em></>}
+        note="A clearer view of where Gathos fits when your agent needs image editing, voice, video and transcription from the same workflow." />
       <div className="dc-compare-scroll" tabIndex={0} role="region" aria-label="Capability comparison">
         <table aria-label="Creative platform capabilities">
           <thead>
