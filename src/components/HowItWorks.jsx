@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { videoUrl } from '../discovery/catalog'
 
 const clip = 'clay-marble-run'
@@ -61,7 +61,7 @@ function Line({ type, text }) {
   )
 }
 
-function ResultPanel({ progress, reducedMotion, previewRef }) {
+function ResultPanel({ progress, reducedMotion, onRelease }) {
   return (
     <div className="result-preview h-full rounded-[22px] border border-white/10 bg-white/[0.04] p-3.5 md:p-4 flex flex-col">
       <div className="flex items-center justify-between gap-3 mb-3">
@@ -74,9 +74,10 @@ function ResultPanel({ progress, reducedMotion, previewRef }) {
         </span>
       </div>
 
-      <div ref={previewRef} className="relative overflow-hidden rounded-[18px] border border-white/10 bg-black aspect-video">
+      <div className="relative overflow-hidden rounded-[18px] border border-white/10 bg-black aspect-video">
         {progress === 100 ? (
           <video className="h-full w-full object-contain" controls playsInline muted autoPlay={!reducedMotion}
+            onPlaying={onRelease} onError={onRelease}
             preload={reducedMotion ? 'none' : 'auto'} aria-label="Down the marble run"
             poster={videoUrl(clip, true)} src={videoUrl(clip)} />
         ) : (
@@ -117,55 +118,102 @@ function ResultPanel({ progress, reducedMotion, previewRef }) {
 
 export default function HowItWorks() {
   const sectionRef = useRef(null)
-  const previewRef = useRef(null)
+  const cardRef = useRef(null)
+  const released = useRef(false)
   const [progress, setProgress] = useState(0)
   const [reducedMotion, setReducedMotion] = useState(false)
 
+  const release = useCallback(() => {
+    if (released.current) return
+    released.current = true
+    const track = sectionRef.current
+    const card = cardRef.current
+    // Retire the scroll track in both directions, preserving the visible frame.
+    const before = card.getBoundingClientRect().top
+    track.style.setProperty('--session-travel', '0px')
+    const shift = card.getBoundingClientRect().top - before
+    if (shift) window.scrollBy({ top: shift, behavior: 'instant' })
+  }, [])
+
   useEffect(() => {
+    const track = sectionRef.current
+    const card = cardRef.current
+    const header = document.querySelector('.dc-header')
     const preference = window.matchMedia('(prefers-reduced-motion: reduce)')
     let frame = 0
-    let completed = false
+    let pinTop = 0
+    let fillDistance = 0
+    let complete = false
 
     function measure() {
       frame = 0
-      if (completed) return
-      const start = sectionRef.current.getBoundingClientRect().top
-      const preview = previewRef.current.getBoundingClientRect()
-      const height = window.innerHeight
-      // Finish with the player in view, including when it stacks below the log.
-      const distance = preview.top - start + Math.min(preview.height / 2, height / 4) + height * 0.4
-      const value = preference.matches ? 100 : Math.floor((height * 0.9 - start) / distance * 100)
-      completed = value >= 100
-      setProgress(Math.min(100, Math.max(0, value)))
+      if (released.current || preference.matches) return
+      const distance = pinTop - track.getBoundingClientRect().top
+      if (!complete) {
+        const value = Math.min(100, Math.max(0, Math.floor(distance / fillDistance * 100)))
+        setProgress(value)
+        complete = value === 100
+      }
+      // Allow native scroll to continue under the pinned frame while the MP4 buffers.
+      if (complete && distance >= fillDistance && distance <= track.offsetHeight - card.offsetHeight) {
+        track.style.setProperty('--session-travel', distance + window.innerHeight + 'px')
+      }
+    }
+
+    function fit() {
+      const headerBottom = (header?.offsetHeight ?? 0) + 12
+      // On stacked layouts the terminal passes first and the result panel stays visible.
+      const result = card.querySelector('.result-preview')
+      const panelOffset = result.getBoundingClientRect().top - card.getBoundingClientRect().top
+      const overflow = card.offsetHeight + headerBottom + 12 - window.innerHeight
+      pinTop = headerBottom - Math.min(Math.max(0, overflow), panelOffset)
+      fillDistance = Math.max(320, Math.round(window.innerHeight * 0.8))
+      track.style.setProperty('--session-top', pinTop + 'px')
+      if (!released.current && !complete) {
+        track.style.setProperty('--session-travel', fillDistance + window.innerHeight + 'px')
+      }
+      schedule()
     }
 
     function schedule() {
-      if (!completed && !frame) frame = requestAnimationFrame(measure)
+      if (!released.current && !frame) frame = requestAnimationFrame(measure)
     }
 
     function syncPreference() {
       setReducedMotion(preference.matches)
-      schedule()
+      if (preference.matches) {
+        setProgress(100)
+        release()
+      }
+      fit()
     }
 
     syncPreference()
-    const observer = new ResizeObserver(schedule)
-    observer.observe(sectionRef.current.closest('main'))
+    const observer = new ResizeObserver(fit)
+    observer.observe(card)
+    if (header) observer.observe(header)
     window.addEventListener('scroll', schedule, { passive: true })
-    window.addEventListener('resize', schedule)
+    window.addEventListener('resize', fit)
     preference.addEventListener('change', syncPreference)
     return () => {
       cancelAnimationFrame(frame)
       observer.disconnect()
       window.removeEventListener('scroll', schedule)
-      window.removeEventListener('resize', schedule)
+      window.removeEventListener('resize', fit)
       preference.removeEventListener('change', syncPreference)
     }
-  }, [])
+  }, [release])
+
+  useEffect(() => {
+    if (progress !== 100 || released.current) return
+    // A blocked autoplay or stalled request must still let the reader continue.
+    const timeout = window.setTimeout(release, 8000)
+    return () => window.clearTimeout(timeout)
+  }, [progress, release])
 
   return (
-    <section id="video-session" aria-label="Creator video session replay" ref={sectionRef} className="dc-section">
-      <div className="terminal-card max-w-6xl mx-auto rounded-[28px] overflow-hidden border-2 border-black bg-[#090909] shadow-[0_26px_80px_-36px_rgba(0,0,0,0.62)]">
+    <section id="video-session" aria-label="Creator video session replay" ref={sectionRef} className="dc-section dc-session-track">
+      <div ref={cardRef} className="terminal-card max-w-6xl mx-auto rounded-[28px] overflow-hidden border-2 border-black bg-[#090909] shadow-[0_26px_80px_-36px_rgba(0,0,0,0.62)]">
         <div className="flex items-center gap-2 px-5 py-3 border-b border-white/10 bg-black/70">
           <span className="w-2.5 h-2.5 rounded-full bg-[#ff5f57]" />
           <span className="w-2.5 h-2.5 rounded-full bg-[#febc2e]" />
@@ -187,7 +235,7 @@ export default function HowItWorks() {
             </div>
           </div>
           <div className="border-t lg:border-t-0 lg:border-l border-white/10 p-4 md:p-5 bg-white/[0.025]">
-            <ResultPanel progress={progress} reducedMotion={reducedMotion} previewRef={previewRef} />
+            <ResultPanel progress={progress} reducedMotion={reducedMotion} onRelease={release} />
           </div>
         </div>
       </div>

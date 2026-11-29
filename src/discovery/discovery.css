@@ -294,3 +294,8 @@ html:has(.discovery),body:has(.discovery) {overflow-x:clip}
     height:min(clamp(165px,32vw,480px),var(--edit-height-limit));
   }
 }
+
+@media (prefers-reduced-motion:no-preference) {
+  .dc-session-track::after {content:"";display:block;height:var(--session-travel,0px)}
+  .dc-session-track .terminal-card {position:sticky;top:var(--session-top,76px)}
+}
