@@ -85,17 +85,17 @@ function BusinessCard() {
 }
 
 function PlanCard({ plan, windowHours }) {
-  const formatter = new Intl.NumberFormat('en-US', { style: 'currency', currency: plan.currency })
+  const formatter = new Intl.NumberFormat('en-US', { style: 'currency', currency: plan.currency, trailingZeroDisplay: 'stripIfInteger' })
   const price = plan.display_price_label || formatter.format(
     plan.price_minor / 10 ** (formatter.resolvedOptions().maximumFractionDigits ?? 2),
   )
   const cadence = plan.billing_label || ({
-    none: 'one-time payment', month: '/month', quarter: '/quarter', year: '/year',
+    none: 'one-time payment', month: 'per month', quarter: 'per quarter', year: 'per year',
   }[plan.billing_interval] || plan.billing_interval)
   const requestLimit = plan.fixed_window_limit
   const features = [
     ...(requestLimit === null ? [] : [`${requestLimit.toLocaleString()} requests per ${windowHours}-hour window`]),
-    ...(plan.concurrency_limit === null ? [] : [`${plan.concurrency_limit} concurrent requests`]),
+    ...(plan.concurrency_limit === null ? [] : [`${plan.concurrency_limit} concurrent request${plan.concurrency_limit === 1 ? '' : 's'}`]),
     ...(plan.priority_support ? ['Priority support'] : []),
   ]
 
@@ -104,7 +104,7 @@ function PlanCard({ plan, windowHours }) {
       <h3>{plan.display_name}</h3>
       <p className="dc-price">{price} <span>{cadence}</span></p>
       {plan.description && <p>{plan.description}</p>}
-      <ul>{features.map(feature => <li key={feature}>{feature}</li>)}</ul>
+      {features.length > 0 && <ul className="dc-plan-limits">{features.map(feature => <li key={feature}>{feature}</li>)}</ul>}
       {plan.products.length > 0 && (
         <details className="dc-included">
           <summary className="cursor-pointer font-semibold">Included services &amp; limits</summary>
@@ -145,8 +145,11 @@ export default function Pricing() {
   return (
     <section id="pricing" className="dc-section">
       <Heading label="Plans & pricing" title="Pick your creative range." note="Your first recurring subscription includes seven days free. Add a payment method at checkout."/>
+      <div className="dc-free-offer">
+        <div><h3>Start for free</h3><p>Five free generations per product. No expiry or credit card required. Use the playground or API.</p></div>
+        <Action href={signup}>Start creating free</Action>
+      </div>
       <div className="dc-plans">
-        <article className="dc-plan dc-free"><small>Start exploring</small><h3>Start for free.</h3><p>Five free generations per product.</p><ul><li>No expiry</li><li>No credit card required</li><li>Use the playground or API</li></ul><Action href={signup}>Start creating free</Action></article>
         {error ? <div className="dc-plan" role="alert"><p>{error}</p><button className="dc-action" onClick={() => setAttempt(value => value + 1)}>Try again</button></div> :
           !catalog ? <p role="status">Loading plans…</p> : catalog.plans.length === 0 ? <p>No public plans are currently available.</p> :
           catalog.plans.map(plan => <PlanCard key={plan.code} plan={plan} windowHours={catalog.window_seconds / 3600}/>)}
