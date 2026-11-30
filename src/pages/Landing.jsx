@@ -4,6 +4,7 @@ import TrustBar from '../components/TrustBar'
 import HowItWorks from '../components/HowItWorks'
 import Comparison from '../components/Comparison'
 import Platform from '../discovery/Platform'
+import AffiliateSection from '../components/AffiliateSection'
 import Pricing from '../components/Pricing'
 import CreativeHero from '../discovery/CreativeHero'
 import { WorkflowCards, Heading, VideoGallery, Speech } from '../discovery/Showcase'
@@ -74,6 +75,7 @@ export default function Landing() {
       <QuickStart/>
       <Banner id="image" name="statement" label="Gathos Image / Words meet worlds" title={<>Make a<br/>statement.</>} cta="Explore image generation" href={playground}>Readable headlines, labels and long text.<br/>Generate images that have something to say.</Banner>
       </div>
+      <AffiliateSection/>
       </div></main><EndPage/><NewsletterPopup/>
   </div>
 }
