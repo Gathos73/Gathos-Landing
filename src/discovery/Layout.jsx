@@ -1,32 +1,15 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { DASHBOARD_URL, SITE_URL } from '../lib/urls'
+import { Brand } from './Header'
 import { columns } from '../lib/footer-links'
 import { HOMEPAGE_FAQS } from '../content/home-faqs'
 import { Action } from './Showcase'
 import { signup, art } from './catalog'
 
-const sections = [['Explore', 'explore'], ['Image', 'results'], ['Video', 'video'], ['Speech', 'speech'], ['Agent skills', 'skills'], ['API', 'apis'], ['Pricing', 'pricing']]
 const shortcuts = [
   ['▧', 'Image', 'Make the idea visible', '#results'], ['≋', 'Speech', 'Text with a voice', '#speech'], ['▷', 'Video', 'Generated audio included', '#video'],
   ['♩', 'Voices', 'Six presets. Your own voice.', '#speech'], ['›_', 'Agent setup', 'Create in your own tools', '#agent-setup'], ['{ }', 'API', 'Build with REST + JSON', DASHBOARD_URL + '/docs/'],
 ]
-function Brand() {
-  return <a className="dc-brand" href="#explore" aria-label="Gathos home"><span>G</span>Gathos</a>
-}
-export function Header({ theme, select }) {
-  const [selected, setSelected] = useState('explore')
-  useEffect(() => {
-    const observer = new IntersectionObserver(entries => {
-      for (const entry of entries) if (entry.isIntersecting) setSelected(entry.target.id)
-    }, { rootMargin: '-5% 0px -65% 0px' })
-    sections.forEach(([, id]) => { const el = document.getElementById(id); if (el) observer.observe(el) })
-    return () => observer.disconnect()
-  }, [])
-  return <header className="dc-header"><div className="dc-inner"><Brand/><nav aria-label="Explore Gathos">{sections.map(([name,id]) => <a aria-current={selected === id ? 'location' : undefined} href={'#'+id} key={id}>{name}</a>)}</nav>
-    <div className="dc-controls"><div className="dc-switch" aria-label="Color theme" role="group">{['light','dark'].map(mode => <button key={mode} aria-pressed={theme === mode} onClick={() => select(mode)}>{mode}</button>)}</div>
-    <a className="dc-login" href={DASHBOARD_URL+'/login/'}>Sign in</a><Action href={signup}>Start free</Action></div></div></header>
-}
-
 export function Banner({ name, label, title, children, cta, href, id }) {
   return <section id={id} className={'dc-banner dc-'+name} style={{'--art': 'url('+art('banners',name)+')'}}>
     <div><small>{label}</small><h2>{title}</h2><p>{children}</p><Action href={href}>{cta}</Action>{name === 'statement' && <small className="dc-credit">SHAPE / Exhibition identity</small>}</div></section>
