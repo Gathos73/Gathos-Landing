@@ -5,6 +5,8 @@ import { loadPublicPlans } from '../lib/plan-catalog.js'
 import { Action, Heading } from '../discovery/Showcase'
 import { signup } from '../discovery/catalog'
 import Button from './Button'
+import { PlanDescription } from '../lib/plan-description.mjs'
+import './plan-description.css'
 
 function BusinessCard() {
   const [form, setForm] = useState({ name: '', email: '', company: '', message: '', website: '' })
@@ -84,7 +86,23 @@ function BusinessCard() {
   )
 }
 
-function PlanCard({ plan, windowHours }) {
+const productUnits = {
+  stt: 'speech-to-text transcriptions',
+  tts: 'text-to-speech generations',
+  image: 'image generations',
+  image2image: 'image-to-image edits',
+  video: 'video generations',
+}
+
+function productAllowance(product, planLimit, windowSeconds) {
+  const limit = Math.min(product.fixed_window_limit ?? Infinity, planLimit ?? Infinity)
+  if (!Number.isFinite(limit)) return product.name
+  const monthly = Math.floor(limit * 30 * 86400 / windowSeconds)
+  const unit = productUnits[product.code] ?? (product.name + ' requests')
+  return `Up to ${monthly.toLocaleString('en-US')} ${unit} per month`
+}
+
+function PlanCard({ plan, windowSeconds }) {
   const formatter = new Intl.NumberFormat('en-US', { style: 'currency', currency: plan.currency, trailingZeroDisplay: 'stripIfInteger' })
   const price = plan.display_price_label || formatter.format(
     plan.price_minor / 10 ** (formatter.resolvedOptions().maximumFractionDigits ?? 2),
@@ -92,32 +110,17 @@ function PlanCard({ plan, windowHours }) {
   const cadence = plan.billing_label || ({
     none: 'one-time payment', month: 'per month', quarter: 'per quarter', year: 'per year',
   }[plan.billing_interval] || plan.billing_interval)
-  const requestLimit = plan.fixed_window_limit
-  const features = [
-    ...(requestLimit === null ? [] : [`${requestLimit.toLocaleString()} requests per ${windowHours}-hour window`]),
-    ...(plan.concurrency_limit === null ? [] : [`${plan.concurrency_limit} concurrent request${plan.concurrency_limit === 1 ? '' : 's'}`]),
-    ...(plan.priority_support ? ['Priority support'] : []),
-  ]
-
   return (
     <article className="dc-plan">
       <h3>{plan.display_name}</h3>
       <p className="dc-price">{price} <span>{cadence}</span></p>
-      {plan.description && <p>{plan.description}</p>}
-      {features.length > 0 && <ul className="dc-plan-limits">{features.map(feature => <li key={feature}>{feature}</li>)}</ul>}
+      {plan.description && <PlanDescription>{plan.description}</PlanDescription>}
       {plan.products.length > 0 && (
-        <details className="dc-included">
-          <summary className="cursor-pointer font-semibold">Included services &amp; limits</summary>
-          <ul className="mt-3 space-y-2">
-            {plan.products.map((product) => (
-              <li key={product.code}>
-                {product.name}{product.fixed_window_limit === null
-                  ? ''
-                  : ` · ${product.fixed_window_limit.toLocaleString()} requests / ${windowHours} hours`}
-              </li>
-            ))}
-          </ul>
-        </details>
+        <ul className="dc-plan-limits" aria-label="Included products">
+          {plan.products.map(product => (
+            <li key={product.code}>{productAllowance(product, plan.fixed_window_limit, windowSeconds)}</li>
+          ))}
+        </ul>
       )}
       <Action href={DASHBOARD_URL + '/plans/' + encodeURIComponent(plan.code)}>
         Choose {plan.display_name}
@@ -152,9 +155,9 @@ export default function Pricing() {
       <div className="dc-plans">
         {error ? <div className="dc-plan" role="alert"><p>{error}</p><button className="dc-action" onClick={() => setAttempt(value => value + 1)}>Try again</button></div> :
           !catalog ? <p role="status">Loading plans…</p> : catalog.plans.length === 0 ? <p>No public plans are currently available.</p> :
-          catalog.plans.map(plan => <PlanCard key={plan.code} plan={plan} windowHours={catalog.window_seconds / 3600}/>)}
+          catalog.plans.map(plan => <PlanCard key={plan.code} plan={plan} windowSeconds={catalog.window_seconds}/>)}
       </div>
-      <p className="dc-fine">{catalog && `Request limits reset every ${catalog.window_seconds / 3600} hours on a fixed UTC schedule. `}Your first recurring subscription includes seven days free. Add a payment method at checkout. Applicable taxes are shown at checkout. Free generation allowance ends permanently when subscription access starts.</p>
+      <p className="dc-fine">Monthly figures assume 30 days of use for each product individually. Your first recurring subscription includes seven days free. Add a payment method at checkout. Applicable taxes are shown at checkout. Free generation allowance ends permanently when subscription access starts.</p>
       <details className="dc-business"><summary>Business &amp; enterprise enquiries</summary><BusinessCard/></details>
     </section>
   )
