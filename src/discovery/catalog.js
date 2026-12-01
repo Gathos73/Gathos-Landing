@@ -3,15 +3,11 @@ import { DASHBOARD_URL } from '../lib/urls'
 
 export const signup = DASHBOARD_URL + '/login?signup=1'
 export const playground = DASHBOARD_URL + '/playground/'
-const covers = {
-  'banners/trial': '/discovery/generated/kelp-garden.webp',
-  'banners/statement': '/discovery/generated/shape-museum.webp',
-}
 const usePublicAssets = import.meta.env.VITE_DISCOVERY_CDN === 'true'
 function mediaUrl(path) {
   return usePublicAssets ? assetUrl(path) : path
 }
-export const art = (group, name) => mediaUrl(covers[group + '/' + name] || '/discovery/' + group + '/' + name + '.webp')
+export const art = (group, name) => mediaUrl('/discovery/' + group + '/' + name + '.webp')
 export function videoUrl(id, poster = false) {
   return mediaUrl('/discovery/videos/' + id + (poster ? '.jpg' : '.mp4'))
 }

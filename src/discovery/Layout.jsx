@@ -4,20 +4,8 @@ import { Brand } from './Header'
 import { columns } from '../lib/footer-links'
 import { HOMEPAGE_FAQS } from '../content/home-faqs'
 import { Action } from './Showcase'
-import { signup, art } from './catalog'
+import { signup } from './catalog'
 
-const shortcuts = [
-  ['▧', 'Image', 'Make the idea visible', '#results'], ['≋', 'Speech', 'Text with a voice', '#speech'], ['▷', 'Video', 'Generated audio included', '#video'],
-  ['♩', 'Voices', 'Six presets. Your own voice.', '#speech'], ['›_', 'Agent setup', 'Create in your own tools', '#agent-setup'], ['{ }', 'API', 'Build with REST + JSON', DASHBOARD_URL + '/docs/'],
-]
-export function Banner({ name, label, title, children, cta, href, id }) {
-  return <section id={id} className={'dc-banner dc-'+name} style={{'--art': 'url('+art('banners',name)+')'}}>
-    <div><small>{label}</small><h2>{title}</h2><p>{children}</p><Action href={href}>{cta}</Action>{name === 'statement' && <small className="dc-credit">SHAPE / Exhibition identity</small>}</div></section>
-}
-export function QuickStart() {
-  return <div className="dc-quick"><Banner name="trial" label="Start exploring" title={<>Your next idea<br/>starts here.</>} href={signup} cta="Start creating free">Try five generations per product.<br/>No expiry. No credit card.</Banner>
-    <div className="dc-shortcuts">{shortcuts.map(([icon,title,desc,href]) => <a key={title} href={href}><span aria-hidden="true">{icon}<i>↗</i></span><strong>{title}</strong><p>{desc}</p></a>)}</div></div>
-}
 export function AgentSetup() {
   const [status, setStatus] = useState('Copy')
   const command = 'curl -sL '+SITE_URL+'/install.sh | bash'
