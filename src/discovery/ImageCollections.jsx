@@ -89,7 +89,7 @@ export function ImageGallery() {
   }
 
   return <section className="dc-section" id="results">
-    <Heading title={<>Explore what <em>you can create</em></>} cover={art('image-generation', 'copper-editorial')}/>
+    <Heading title={<>Explore what <em>you can create</em></>} cover={art('image-generation', 'alpine-train')}/>
     <Filters items={categories} active={category} select={select}/>
     <div className="dc-gallery-view">
       <div className="dc-image-grid" id="discovery-gallery">
