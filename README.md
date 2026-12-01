@@ -75,6 +75,9 @@ documentation.
 
 Public images, posters, audio, and videos use `https://assets.vividai.in` by
 default, preserving paths such as `/showcase/usecases/videos/final_podcast.mp4`.
+The discovery galleries use the `gathos-front-end` bucket under `landing/v2/image-generation/`,
+`landing/v2/image-to-image/{references,results}/`, `landing/v2/video/{clips,posters}/`, and
+`landing/v2/agent-skills/`. Voice samples use the existing `showcase/audio/` folder.
 The hero deck, use-case cards, results gallery, logos, favicons, and social preview
 images all use this host. No R2 credentials are exposed to the frontend.
 `VITE_ASSET_BASE_URL` optionally overrides the runtime media base at build time;

@@ -1,32 +1,37 @@
-import { DASHBOARD_URL } from '../lib/urls.js'
-import { useEffect } from 'react'
-import Background from '../components/Background'
-import Navbar from '../components/Navbar'
-import Hero from '../components/Hero'
-import ResultsShowcase from '../components/ResultsShowcase'
-import UserVideoShowcase from '../components/UserVideoShowcase'
+import { useEffect, useState } from 'react'
+import NewsletterPopup from '../components/NewsletterPopup'
 import TrustBar from '../components/TrustBar'
 import HowItWorks from '../components/HowItWorks'
-import Features from '../components/Features'
-import OpenSource from '../components/OpenSource'
 import Comparison from '../components/Comparison'
-import AskAgents from '../components/AskAgents'
-import Pricing from '../components/Pricing'
+import Platform from '../discovery/Platform'
 import AffiliateSection from '../components/AffiliateSection'
-import FinalCTA from '../components/FinalCTA'
-import Footer from '../components/Footer'
-import ScrollProgress from '../components/ScrollProgress'
-import NewsletterPopup from '../components/NewsletterPopup'
-import CustomCursor from '../components/CustomCursor'
-
-// Homepage-only FAQ schema. This used to live in index.html but was
-// duplicating with the per-page FAQs on /blog, /compare, /skills since
-// index.html ships with every SPA route. Now it's only injected when
-// the Landing component is mounted, so blog/compare/skill pages emit
-// only their own page-specific FAQPage block.
+import Pricing from '../components/Pricing'
+import CreativeHero from '../discovery/CreativeHero'
+import { WorkflowCards, Heading, VideoGallery, Speech } from '../discovery/Showcase'
+import Header from '../discovery/Header'
+import { art } from '../discovery/catalog'
+import { AgentSetup, FAQ, EndPage } from '../discovery/Layout'
+import { ImageGallery, EditGallery } from '../discovery/ImageCollections'
+import '../discovery/discovery.css'
 import { HOMEPAGE_FAQS } from '../content/home-faqs.js'
 
 export default function Landing() {
+  const [theme, setTheme] = useState('light')
+  useEffect(() => {
+    const media = window.matchMedia('(prefers-color-scheme: dark)')
+    const sync = () => {
+      let saved
+      try { saved = localStorage.getItem('gathos-discovery-theme') } catch { /* Storage may be disabled. */ }
+      setTheme(saved === 'light' || saved === 'dark' ? saved : media.matches ? 'dark' : 'light')
+    }
+    sync()
+    media.addEventListener('change', sync)
+    return () => media.removeEventListener('change', sync)
+  }, [])
+  function selectTheme(mode) {
+    setTheme(mode)
+    try { localStorage.setItem('gathos-discovery-theme', mode) } catch { /* Use this session's selection. */ }
+  }
   useEffect(() => {
     // Inject FAQPage JSON-LD into <head> only when the Landing component
     // is mounted. Cleanup removes it on unmount so navigating to a
@@ -52,26 +57,22 @@ export default function Landing() {
     }
   }, [])
 
-  return (
-    <>
-      <ScrollProgress />
-      <NewsletterPopup />
-      <Background />
-      <CustomCursor />
-      <Navbar />
-      <Hero />
-      <UserVideoShowcase />
-      <TrustBar />
-      <Comparison />
-      <AskAgents />
-      <HowItWorks />
-      <ResultsShowcase />
-      <Features />
-      <OpenSource />
-      <Pricing />
-      <AffiliateSection />
-      <FinalCTA />
-      <Footer />
-    </>
-  )
+  return <div className="discovery" data-theme={theme}>
+    <Header theme={theme} select={selectTheme}/>
+    <main><CreativeHero/>
+      <div className="dc-inner">
+      <ImageGallery/>
+      <TrustBar/>
+      <EditGallery/>
+      <HowItWorks/>
+      <VideoGallery/>
+      <Comparison/>
+      <Platform/></div>
+      <Speech/>
+      <div className="dc-inner"><section id="skills" className="dc-section"><Heading title={<>One idea. <em>A whole creative workflow.</em></>} cover={art('agent-skills', 'summit')}/><WorkflowCards/></section>
+      <AgentSetup/><Pricing/><FAQ/>
+      <div className="dc-topics"><h3>More ways to make it yours</h3>{['Image generation','Readable typography','Product concepts','Cinematic worlds','600+ languages & dialects','Text-to-speech','Speech-to-text','Voice cloning','Custom voices','Video + audio','PNG output','MP4 stories','Presentation skills','Creative API','Agent workflows'].map(topic => <span key={topic}>{topic}</span>)}</div>
+      <AffiliateSection/>
+      </div></main><EndPage/><NewsletterPopup/>
+  </div>
 }

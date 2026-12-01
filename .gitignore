@@ -24,3 +24,6 @@ dist-ssr
 *.sw?
 .env
 .env.local
+
+# Local source packs for the curated discovery assets
+/public/V2/
