@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react'
+import { assetUrl } from '../lib/assets'
 import { DASHBOARD_URL } from '../lib/urls'
 import { VOICE_RESULTS } from '../showcase/data'
 import { art, skills, videoConcepts, videoUrl } from './catalog'
@@ -7,14 +8,19 @@ export function Action({ href, children }) {
   return <a className="dc-action" href={href}>{children}<span aria-hidden="true">↗</span></a>
 }
 
-export function Heading({ label, title, note }) {
-  return <div className="dc-heading"><div><small>{label}</small><h2>{title}</h2></div>{note && <p>{note}</p>}</div>
+export function Heading({ title, cover }) {
+  return (
+    <header className={`dc-heading dc-heading-${cover ? 'cover' : 'editorial'}`}>
+      {cover && <img className="dc-heading-art" src={cover} alt="" loading="lazy" />}
+      <h2>{title}</h2>
+    </header>
+  )
 }
 
 export function WorkflowCards() {
   return <div className="dc-three dc-workflows">
     {skills.map(([key, tag, title, caption]) => <a key={key} href={DASHBOARD_URL + '/skills/'}>
-      <div className="dc-cover"><img src={art('skills', key)} alt="" loading="lazy"/><b className="dc-badge">{tag}</b></div>
+      <div className="dc-cover"><img src={art('agent-skills', key)} alt="" loading="lazy"/><b className="dc-badge">{tag}</b></div>
       <h3>{title}<i aria-hidden="true">↗</i></h3><p>{caption}</p>
     </a>)}
   </div>
@@ -27,7 +33,7 @@ export function Filters({ items, active, select }) {
 export function VideoGallery() {
   const [filter, setFilter] = useState('All concepts')
   const [active, setActive] = useState(null)
-  return <section className="dc-video-section" id="video"><Heading label="Inspiration / Video" title="Ideas that move you" note="Six short films spanning CGI, papercraft, watercolor and animation."/>
+  return <section className="dc-video-section" id="video"><Heading title={<>Ideas that <em>move you</em></>} cover={videoUrl('minecraft-rain-citadel', true)}/>
     <Filters items={['All concepts', ...new Set(videoConcepts.map(item => item.style))]} active={filter} select={name => {setFilter(name); setActive(null)}}/>
     <div className="dc-three" id="user-videos">{videoConcepts.filter(item => filter === 'All concepts' || item.style === filter).map(({ id: key, style: label, title }) =>
       <div key={key} className="dc-video">{active === key ? <video aria-label={title + ' sample clip'} src={videoUrl(key)} playsInline controls autoPlay onEnded={() => setActive(null)}/> :
@@ -45,7 +51,7 @@ export function Speech() {
     audio.pause()
     setError('')
     if (active === item.id) { setActive(null); return }
-    audio.src = item.src
+    audio.src = assetUrl(item.src)
     setActive(item.id)
     audio.play().catch(e => {
       if (e.name !== 'AbortError') { setActive(null); setError('Could not play this sample. Please try again.') }

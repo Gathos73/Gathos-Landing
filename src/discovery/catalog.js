@@ -3,13 +3,15 @@ import { DASHBOARD_URL } from '../lib/urls'
 
 export const signup = DASHBOARD_URL + '/login?signup=1'
 export const playground = DASHBOARD_URL + '/playground/'
-const usePublicAssets = import.meta.env.VITE_DISCOVERY_CDN === 'true'
-function mediaUrl(path) {
-  return usePublicAssets ? assetUrl(path) : path
+const mediaFolder = '/landing/v2'
+
+export function art(folder, name) {
+  return assetUrl(`${mediaFolder}/${folder}/${name}.webp`)
 }
-export const art = (group, name) => mediaUrl('/discovery/' + group + '/' + name + '.webp')
+
 export function videoUrl(id, poster = false) {
-  return mediaUrl('/discovery/videos/' + id + (poster ? '.jpg' : '.mp4'))
+  const path = poster ? 'posters/' + id + '.jpg' : 'clips/' + id + '.mp4'
+  return assetUrl(`${mediaFolder}/video/${path}`)
 }
 export const skills = [
   ['slides', 'Idea → presentation', 'Idea-to-Presentation', '.pptx + narrated .mp4'],

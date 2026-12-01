@@ -29,7 +29,7 @@ function BusinessCard() {
       setForm({ name: '', email: '', company: '', message: '', website: '' })
     } catch {
       setStatus('error')
-      setError('Network error. Email hello@gathos.com directly.')
+      setError('Network error. Email support@gathos.com directly.')
     }
   }
 
@@ -144,7 +144,7 @@ export default function Pricing() {
 
   return (
     <section id="pricing" className="dc-section">
-      <Heading label="Plans & pricing" title="Pick your creative range." note="Your first recurring subscription includes seven days free. Add a payment method at checkout."/>
+      <Heading title={<>Pick your <em>creative range.</em></>}/>
       <div className="dc-free-offer">
         <div><h3>Start for free</h3><p>Five free generations per product. No expiry or credit card required. Use the playground or API.</p></div>
         <Action href={signup}>Start creating free</Action>
@@ -154,7 +154,7 @@ export default function Pricing() {
           !catalog ? <p role="status">Loading plans…</p> : catalog.plans.length === 0 ? <p>No public plans are currently available.</p> :
           catalog.plans.map(plan => <PlanCard key={plan.code} plan={plan} windowHours={catalog.window_seconds / 3600}/>)}
       </div>
-      <p className="dc-fine">{catalog && `Request limits reset every ${catalog.window_seconds / 3600} hours on a fixed UTC schedule. `}Applicable taxes are shown at checkout. Free generation allowance ends permanently when subscription access starts.</p>
+      <p className="dc-fine">{catalog && `Request limits reset every ${catalog.window_seconds / 3600} hours on a fixed UTC schedule. `}Your first recurring subscription includes seven days free. Add a payment method at checkout. Applicable taxes are shown at checkout. Free generation allowance ends permanently when subscription access starts.</p>
       <details className="dc-business"><summary>Business &amp; enterprise enquiries</summary><BusinessCard/></details>
     </section>
   )

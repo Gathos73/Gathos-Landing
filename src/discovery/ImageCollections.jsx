@@ -59,7 +59,7 @@ function GalleryBatch({ items, narrow }) {
       style={{ flexGrow: maxWeight / column.weight }}>
       {column.cards.sort((a, b) => items.indexOf(a) - items.indexOf(b)).map(item =>
         <figure key={item.id} className="dc-tile dc-generated" style={{aspectRatio: item.width + ' / ' + item.height}}>
-          <img loading="lazy" src={art('generated', item.id)} width={item.width} height={item.height} alt={item.alt}/>
+          <img loading="lazy" src={art('image-generation', item.id)} width={item.width} height={item.height} alt={item.alt}/>
           <b className="dc-badge">{item.category}</b><figcaption>{item.title}</figcaption>
         </figure>
       )}
@@ -89,7 +89,7 @@ export function ImageGallery() {
   }
 
   return <section className="dc-section" id="results">
-    <Heading label="Inspiration / Image" title="Explore what you can create" note="Product campaigns, imagined places and editorial portraits. Generated with Gathos."/>
+    <Heading title={<>Explore what <em>you can create</em></>} cover={art('image-generation', 'copper-editorial')}/>
     <Filters items={categories} active={category} select={select}/>
     <div className="dc-gallery-view">
       <div className="dc-image-grid" id="discovery-gallery">
@@ -187,7 +187,7 @@ function EditOutput({ item }) {
   useEffect(() => {
     let current = true
     const next = new Image()
-    next.src = art('edits', item.id)
+    next.src = art('image-to-image/results', item.id)
     // Keep the current frame until the selected image is ready to paint.
     // A superseded request must never replace a more recent selection.
     const reveal = () => { if (current) setShown(item) }
@@ -199,7 +199,7 @@ function EditOutput({ item }) {
   return <figure>
     <div className="dc-edit-stage">
       <AnimatePresence initial={false}>
-        <motion.img key={shown.id} className="dc-edit-output" src={art('edits', shown.id)}
+        <motion.img key={shown.id} className="dc-edit-output" src={art('image-to-image/results', shown.id)}
           alt={shown.family + ' transformation — ' + shown.title}
           initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
           transition={{ duration: reduceMotion ? 0 : 0.36, ease: 'easeInOut' }}/>
@@ -212,7 +212,7 @@ function EditOutput({ item }) {
 export function EditGallery() {
   const trackRef = useRef(null)
   const frameRef = useRef(null)
-  const [family, setFamily] = useState(families[0])
+  const [family, setFamily] = useState('sneaker')
   const variations = edits.filter(edit => edit.family === family)
   const [index, choose] = usePinnedEdits(trackRef, frameRef, variations.length)
   const item = variations[index]
@@ -224,7 +224,7 @@ export function EditGallery() {
   return <section className="dc-section dc-edit-track" id="image-to-image" ref={trackRef}
     style={{ '--edit-count': variations.length }}>
     <div className="dc-edit-frame" ref={frameRef}>
-    <Heading label="Inspiration / Image to image" title="Beyond the reference" note="Explore 50 transformations. Each starts with a Gathos-generated reference."/>
+    <Heading title={<>Beyond <em>the reference</em></>} cover={art('image-to-image/results', 'chair-metal')}/>
     <div className="dc-edit-controls"><label>Reference <select value={family} onChange={event => selectFamily(event.target.value)}>
       {families.map(family => <option key={family} value={family}>{family}</option>)}
     </select></label>
@@ -232,7 +232,7 @@ export function EditGallery() {
       <button key={edit.id} aria-pressed={item.id === edit.id} onClick={() => choose(i)}>{edit.title}</button>
     )}</div></div>
     <div className="dc-edit-pair">
-      <figure><img loading="lazy" src={art('edits', item.input_id)} alt={'Original ' + item.family + ' reference'}/><figcaption><small>Reference</small>Original {item.family}</figcaption></figure>
+      <figure><img loading="lazy" src={art('image-to-image/references', item.input_id)} alt={'Original ' + item.family + ' reference'}/><figcaption><small>Reference</small>Original {item.family}</figcaption></figure>
       <EditOutput item={item}/>
     </div>
     <div className="dc-meta"><p>{item.capability}</p><Action href={playground}>Try image editing</Action></div>

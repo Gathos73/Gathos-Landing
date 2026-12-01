@@ -9,6 +9,7 @@ import Pricing from '../components/Pricing'
 import CreativeHero from '../discovery/CreativeHero'
 import { WorkflowCards, Heading, VideoGallery, Speech } from '../discovery/Showcase'
 import Header from '../discovery/Header'
+import { art } from '../discovery/catalog'
 import { AgentSetup, FAQ, EndPage } from '../discovery/Layout'
 import { ImageGallery, EditGallery } from '../discovery/ImageCollections'
 import '../discovery/discovery.css'
@@ -68,7 +69,7 @@ export default function Landing() {
       <Comparison/>
       <Platform/></div>
       <Speech/>
-      <div className="dc-inner"><section id="skills" className="dc-section"><Heading label="Agent skills" title="One idea. A whole creative workflow." note="Three ready-to-use skills. Available from your signed-in dashboard."/><WorkflowCards/></section>
+      <div className="dc-inner"><section id="skills" className="dc-section"><Heading title={<>One idea. <em>A whole creative workflow.</em></>} cover={art('agent-skills', 'summit')}/><WorkflowCards/></section>
       <AgentSetup/><Pricing/><FAQ/>
       <div className="dc-topics"><h3>More ways to make it yours</h3>{['Image generation','Readable typography','Product concepts','Cinematic worlds','600+ languages & dialects','Text-to-speech','Speech-to-text','Voice cloning','Custom voices','Video + audio','PNG output','MP4 stories','Presentation skills','Creative API','Agent workflows'].map(topic => <span key={topic}>{topic}</span>)}</div>
       <AffiliateSection/>
