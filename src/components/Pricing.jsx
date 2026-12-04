@@ -158,7 +158,7 @@ export default function Pricing() {
           catalog.plans.map(plan => <PlanCard key={plan.code} plan={plan} windowSeconds={catalog.window_seconds}/>)}
       </div>
       <p className="dc-fine">Monthly figures assume 30 days of use for each product individually. Your first recurring subscription includes seven days free. Add a payment method at checkout. Applicable taxes are shown at checkout. Free generation allowance ends permanently when subscription access starts.</p>
-      <details className="dc-business"><summary>Business &amp; enterprise enquiries</summary><BusinessCard/></details>
+      <div className="dc-business"><BusinessCard/></div>
     </section>
   )
 }

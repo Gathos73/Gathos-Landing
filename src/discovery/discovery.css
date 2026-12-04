@@ -247,8 +247,6 @@ html.dc-revealing {overflow-anchor:none}
   #results .dc-filters button {flex:none}
 }
 .dc-hero-copy {display:grid;justify-items:center;gap:clamp(12px,3vh,30px);max-width:810px}
-.dc-announcement {display:inline-flex;align-items:center;gap:9px;padding:5px 15px;border:1.5px solid var(--text);border-radius:99px;background:var(--surface);font-size:clamp(11px,1.1vw,14px)}
-.dc-announcement::before {content:"";width:6px;height:6px;border-radius:50%;background:#8963b8}
 .dc-creative-hero h1 {font-size:clamp(50px,min(7.8vw,12vh),108px);font-weight:400;line-height:.98;letter-spacing:-.045em}
 .dc-creative-hero em {display:block;color:var(--accent)}
 .dc-creative-hero p {font-size:clamp(14px,1.45vw,20px);text-wrap:balance}
