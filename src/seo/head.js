@@ -1,20 +1,11 @@
 import { SITE_URL } from '../lib/urls.js'
-// Shared runtime <head> injection for SEO pages.
-//
-// SPA + no SSR means Googlebot/Bingbot/OAI-SearchBot execute JS and read
-// the head after React mounts. The rules we enforce here:
-//   - canonical URL per page (no duplicate-content penalty across slugs)
-//   - OG + Twitter tags so links unfurl in Slack/X/LinkedIn
-//   - JSON-LD schema blocks are keyed by an id so replacing them on route
-//     change is cheap and leaves no stale blobs behind
-//
-// Every setXxx helper is idempotent: re-mount doesn't accumulate tags.
-
+// Legacy DOM helpers defer to the server-rendered Next.js head.
 function stripTags(s) {
   return String(s || '').replace(/<[^>]+>/g, '').trim()
 }
 
 export function setMeta(name, content, isProperty = false) {
+  if (typeof document !== "undefined" && document.querySelector('meta[name="gathos-managed-head"]')) return
   if (content == null) return
   const attr = isProperty ? 'property' : 'name'
   let el = document.head.querySelector(`meta[${attr}="${name}"]`)
@@ -27,6 +18,7 @@ export function setMeta(name, content, isProperty = false) {
 }
 
 export function setCanonical(href) {
+  if (typeof document !== "undefined" && document.querySelector('meta[name="gathos-managed-head"]')) return
   let el = document.head.querySelector('link[rel="canonical"]')
   if (!el) {
     el = document.createElement('link')
@@ -37,6 +29,7 @@ export function setCanonical(href) {
 }
 
 export function setJsonLd(id, data) {
+  if (typeof document !== "undefined" && document.querySelector('meta[name="gathos-managed-head"]')) return
   removeJsonLd(id)
   const tag = document.createElement('script')
   tag.type = 'application/ld+json'
@@ -46,6 +39,7 @@ export function setJsonLd(id, data) {
 }
 
 export function removeJsonLd(id) {
+  if (typeof document !== "undefined" && document.querySelector('meta[name="gathos-managed-head"]')) return
   const existing = document.getElementById(id)
   if (existing) existing.remove()
 }
@@ -53,6 +47,7 @@ export function removeJsonLd(id) {
 // Convenience: set the full meta suite (title, description, OG, Twitter,
 // canonical) for a page. Returns nothing. Safe to call on every mount.
 export function setPageMeta({ title, description, url, image = 'https://assets.vividai.in/og-image.png', type = 'website' }) {
+  if (typeof document !== "undefined" && document.querySelector('meta[name="gathos-managed-head"]')) return
   document.title = stripTags(title)
   setMeta('description', description)
   setMeta('og:title', stripTags(title), true)

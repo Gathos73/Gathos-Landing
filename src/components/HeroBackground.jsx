@@ -21,6 +21,7 @@ export default function HeroBackground() {
     const canvas = canvasRef.current
     if (!canvas) return
     const ctx = canvas.getContext('2d')
+    if (!ctx) return
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
     let raf
@@ -195,6 +196,7 @@ export default function HeroBackground() {
           cream surface a faint colour temperature shift without ever
           feeling like a flat background. */}
       <div
+        data-hero-mesh
         className="absolute inset-0"
         style={{
           background:

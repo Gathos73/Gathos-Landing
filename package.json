@@ -1,35 +1,53 @@
 {
-  "name": "gathos-landing",
+  "name": "gathos-web",
   "private": true,
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "npm run check:assets && vite build",
+    "dev": "next dev --port 5173",
+    "build": "npm run check:assets && next build",
     "lint": "eslint .",
-    "preview": "vite preview",
-    "check:assets": "node scripts/check-showcase-assets.mjs"
+    "preview": "next start --port 5173",
+    "check:assets": "node scripts/check-showcase-assets.mjs",
+    "start": "next start --port 5173",
+    "export:editorial": "node scripts/export-editorial.mjs",
+    "test:editorial": "node --test tests/content-loader.test.mjs",
+    "test:desktop": "node --test tests/desktop-auth.test.mjs",
+    "test:service-worker": "node --test tests/service-worker.test.mjs",
+    "typecheck": "tsc --noEmit",
+    "test:unit": "node --test tests/content-loader.test.mjs tests/desktop-auth.test.mjs tests/dashboard/*.test.mjs src/dashboard/lib/generation-request.test.mjs",
+    "test:integration": "node --test tests/unified-http.test.mjs tests/checkout-return.test.mjs"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",
     "gsap": "^3.15.0",
     "motion": "^12.38.0",
-    "react": "^19.2.5",
-    "react-dom": "^19.2.5",
-    "react-router-dom": "^7.14.1"
+    "react": "19.2.7",
+    "react-dom": "19.2.7",
+    "react-markdown": "^10.1.0",
+    "remark-breaks": "^4.0.0",
+    "remark-gfm": "^4.0.1",
+    "lucide-react": "^1.44.0",
+    "next": "16.5.0"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.4",
-    "@types/react": "^19.2.14",
-    "@types/react-dom": "^19.2.3",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
     "@vitejs/plugin-react": "^4.7.0",
-    "eslint": "^9.39.4",
+    "autoprefixer": "^10.5.0",
+    "eslint": "^9.0.0",
     "eslint-plugin-react-hooks": "^7.0.1",
     "eslint-plugin-react-refresh": "^0.5.2",
     "globals": "^17.4.0",
+    "postcss": "^8.5.10",
     "tailwindcss": "^3.4.19",
     "vite": "^6.4.2",
-    "postcss": "^8.5.10",
-    "autoprefixer": "^10.5.0"
+    "@types/node": "^24.0.0",
+    "eslint-config-next": "16.5.0",
+    "typescript": "^5.9.0"
+  },
+  "engines": {
+    "node": ">=22.6.0"
   }
 }

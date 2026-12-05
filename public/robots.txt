@@ -6,19 +6,37 @@
 User-agent: *
 Allow: /
 Disallow: /dashboard
+Disallow: /affiliate
+Disallow: /preview/
 Disallow: /api/
+Disallow: /desktop-login
 Disallow: /login
 Disallow: /auth/
 
 # ── Traditional search (explicitly welcomed) ───────────────────────────────
 User-agent: Googlebot
 Allow: /
+Disallow: /dashboard
+Disallow: /affiliate
+Disallow: /preview/
+Disallow: /api/
+Disallow: /desktop-login
 
 User-agent: Bingbot
 Allow: /
+Disallow: /dashboard
+Disallow: /affiliate
+Disallow: /preview/
+Disallow: /api/
+Disallow: /desktop-login
 
 User-agent: DuckDuckBot
 Allow: /
+Disallow: /dashboard
+Disallow: /affiliate
+Disallow: /preview/
+Disallow: /api/
+Disallow: /desktop-login
 
 # ── AI search & answer engines (explicitly welcomed) ───────────────────────
 # These bots fuel live citations in ChatGPT web search, Google AI Overviews,
@@ -26,48 +44,123 @@ Allow: /
 
 User-agent: GPTBot
 Allow: /
+Disallow: /dashboard
+Disallow: /affiliate
+Disallow: /preview/
+Disallow: /api/
+Disallow: /desktop-login
 
 User-agent: OAI-SearchBot
 Allow: /
+Disallow: /dashboard
+Disallow: /affiliate
+Disallow: /preview/
+Disallow: /api/
+Disallow: /desktop-login
 
 User-agent: ChatGPT-User
 Allow: /
+Disallow: /dashboard
+Disallow: /affiliate
+Disallow: /preview/
+Disallow: /api/
+Disallow: /desktop-login
 
 User-agent: ClaudeBot
 Allow: /
+Disallow: /dashboard
+Disallow: /affiliate
+Disallow: /preview/
+Disallow: /api/
+Disallow: /desktop-login
 
 User-agent: Claude-Web
 Allow: /
+Disallow: /dashboard
+Disallow: /affiliate
+Disallow: /preview/
+Disallow: /api/
+Disallow: /desktop-login
 
 User-agent: anthropic-ai
 Allow: /
+Disallow: /dashboard
+Disallow: /affiliate
+Disallow: /preview/
+Disallow: /api/
+Disallow: /desktop-login
 
 User-agent: PerplexityBot
 Allow: /
+Disallow: /dashboard
+Disallow: /affiliate
+Disallow: /preview/
+Disallow: /api/
+Disallow: /desktop-login
 
 User-agent: Perplexity-User
 Allow: /
+Disallow: /dashboard
+Disallow: /affiliate
+Disallow: /preview/
+Disallow: /api/
+Disallow: /desktop-login
 
 User-agent: Google-Extended
 Allow: /
+Disallow: /dashboard
+Disallow: /affiliate
+Disallow: /preview/
+Disallow: /api/
+Disallow: /desktop-login
 
 User-agent: Applebot
 Allow: /
+Disallow: /dashboard
+Disallow: /affiliate
+Disallow: /preview/
+Disallow: /api/
+Disallow: /desktop-login
 
 User-agent: Applebot-Extended
 Allow: /
+Disallow: /dashboard
+Disallow: /affiliate
+Disallow: /preview/
+Disallow: /api/
+Disallow: /desktop-login
 
 User-agent: Amazonbot
 Allow: /
+Disallow: /dashboard
+Disallow: /affiliate
+Disallow: /preview/
+Disallow: /api/
+Disallow: /desktop-login
 
 User-agent: YouBot
 Allow: /
+Disallow: /dashboard
+Disallow: /affiliate
+Disallow: /preview/
+Disallow: /api/
+Disallow: /desktop-login
 
 User-agent: cohere-ai
 Allow: /
+Disallow: /dashboard
+Disallow: /affiliate
+Disallow: /preview/
+Disallow: /api/
+Disallow: /desktop-login
 
 User-agent: Meta-ExternalAgent
 Allow: /
+Disallow: /dashboard
+Disallow: /affiliate
+Disallow: /preview/
+Disallow: /api/
+Disallow: /desktop-login
 
 # ── Training corpora crawlers (allowed) ────────────────────────────────────
 # Common Crawl fuels many LLM training sets; Bytespider powers TikTok/Douyin
@@ -76,9 +169,19 @@ Allow: /
 
 User-agent: CCBot
 Allow: /
+Disallow: /dashboard
+Disallow: /affiliate
+Disallow: /preview/
+Disallow: /api/
+Disallow: /desktop-login
 
 User-agent: Bytespider
 Allow: /
+Disallow: /dashboard
+Disallow: /affiliate
+Disallow: /preview/
+Disallow: /api/
+Disallow: /desktop-login
 
 # ── Sitemaps ───────────────────────────────────────────────────────────────
 Sitemap: https://gathos.com/sitemap.xml

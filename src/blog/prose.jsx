@@ -6,7 +6,7 @@ import { DASHBOARD_URL, SITE_URL } from '../lib/urls.js'
 // Each component is intentionally simple — wrap children, apply Clay-tuned
 // classes, return. No logic.
 
-import { Link } from 'react-router-dom'
+import { Link } from '../marketing/router.jsx'
 
 export function Lead({ children }) {
   return (

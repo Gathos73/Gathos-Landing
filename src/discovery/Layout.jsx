@@ -1,0 +1,37 @@
+import { useState } from 'react'
+import { SITE_URL } from '../lib/urls'
+import { Brand } from './Header'
+import { columns } from '../lib/footer-links'
+import { HOMEPAGE_FAQS } from '../content/home-faqs'
+import { Action } from './Showcase'
+import { signup } from './catalog'
+
+export function AgentSetup() {
+  const [status, setStatus] = useState('Copy')
+  const command = 'curl -sL '+SITE_URL+'/install.sh | bash'
+  async function copy() {
+    try { await navigator.clipboard.writeText(command); setStatus('Copied') } catch { setStatus('Select the command to copy') }
+  }
+  return <section id="agent-setup" className="dc-setup"><div><small>For developers / For your agent</small><h2>Your tools. More creative range.</h2><p>Bring image, speech and Creator video into your workflow. REST, Bearer tokens and JSON. <a href="/docs">Read the API docs ↗</a></p></div>
+    <div><small>Agent setup</small><div className="dc-command"><code>{command}</code><button onClick={copy} aria-live="polite">{status}</button></div><p>Sign in to your dashboard for setup instructions and API keys.</p></div>
+    <div className="dc-agents">{['Claude Code','Cursor','Windsurf','Gemini CLI','OpenClaw','Aider','GitHub Copilot','ChatGPT Custom GPTs','Continue'].map(agent => <span key={agent}>{agent}</span>)}</div></section>
+}
+function Answer({ item, open = false }) {
+  return <details open={open}><summary>{item.q}</summary><p>{item.a}</p></details>
+}
+
+export function FAQ() {
+  const featured = [8, 0, 3, 7]
+  return <section className="dc-section dc-faq"><div><small>Good to know</small><h2>A few answers.<br/>Then go make<br/>something.</h2><p><a href="/legal?tab=faq">Full FAQ &amp; terms ↗</a></p><a href="mailto:support@gathos.com">support@gathos.com</a></div>
+    <div>{featured.map(index => <Answer key={index} item={HOMEPAGE_FAQS[index]} open/>)}
+      <details><summary>More questions about Gathos</summary>
+        {HOMEPAGE_FAQS.map((item, index) => featured.includes(index) ? null : <Answer key={item.q} item={item}/>)}
+      </details>
+    </div></section>
+}
+export function EndPage() {
+  return <footer className="dc-footer"><div className="dc-inner"><div className="dc-end"><div><small>Imagination is the starting point.</small><h2>Now make<br/>something Gathos.</h2></div><div><Action href={signup}>Start creating free</Action><p>Five generations per product.<br/>No credit card required.</p></div></div>
+    <div className="dc-footer-links"><div><Brand/><p>A creative platform for images,<br/>voices and stories in motion.</p></div>{[columns[0], columns[5], columns[6], columns[7]].map(group => <div key={group.title}><strong>{group.title}</strong>{group.links.filter(link => link.href !== '/tools/ai-watermark-remover').map(link => <a href={link.href} key={link.href}>{link.label}</a>)}</div>)}</div>
+    <details><summary>More ways to explore Gathos</summary><div className="dc-more">{columns.slice(1,5).map(group => <div key={group.title}>{group.links.map(link => <a key={link.href} href={link.href}>{link.label}</a>)}</div>)}</div></details>
+    <div className="dc-meta"><p>© {new Date().getFullYear()} Gathos. All rights reserved.</p><p>Showcase imagery presents illustrative concepts.</p><a href="#explore">Back to top ↑</a></div></div></footer>
+}

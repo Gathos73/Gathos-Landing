@@ -8,6 +8,7 @@ pnpm-debug.log*
 lerna-debug.log*
 
 node_modules
+.wrangler
 dist
 dist-ssr
 *.local
@@ -24,3 +25,12 @@ dist-ssr
 *.sw?
 .env
 .env.local
+
+# Local source packs for the curated discovery assets
+/public/V2/
+
+.next/
+*.tsbuildinfo
+.vercel/
+
+/local-assets/

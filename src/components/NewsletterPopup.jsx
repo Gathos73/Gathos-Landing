@@ -97,7 +97,7 @@ export default function NewsletterPopup() {
             transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
             className="w-full max-w-md pointer-events-auto"
           >
-            <div className="relative bg-white border-2 border-black/90 rounded-2xl p-8 shadow-[8px_8px_0px_0px_rgba(0,0,0,0.9)]">
+            <div className="dc-newsletter relative bg-white border-2 border-black/90 rounded-2xl p-8 shadow-[8px_8px_0px_0px_rgba(0,0,0,0.9)]">
               {/* Close */}
               <button
                 onClick={dismiss}

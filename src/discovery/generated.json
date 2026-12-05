@@ -1,0 +1,402 @@
+[
+  {
+    "id": "mineral-skincare",
+    "title": "Mineral / luxury skincare",
+    "alt": "Sage-green MINERAL serum bottle with condensation on an ivory stone plinth, surrounded by glass arcs and botanical shadows.",
+    "category": "Products",
+    "width": 1024,
+    "height": 1280,
+    "capability": "Product photography, glass, water and packaging text",
+    "source_id": null
+  },
+  {
+    "id": "citrus-campaign",
+    "title": "Citrus / beverage campaign",
+    "alt": "Yellow SOL sparkling-citrus can with lemon slices and a water splash against a cobalt-blue background.",
+    "category": "Products",
+    "width": 1024,
+    "height": 1024,
+    "capability": "Commercial action composition and material detail",
+    "source_id": null
+  },
+  {
+    "id": "ridge-trail-shoe",
+    "title": "Ridge / trail footwear",
+    "alt": "Terracotta trail running shoe on a dark basalt block with orange dust behind it.",
+    "category": "Products",
+    "width": 1024,
+    "height": 1024,
+    "capability": "Footwear materials and commercial studio lighting",
+    "source_id": null
+  },
+  {
+    "id": "pebble-speaker",
+    "title": "Pebble / tactile audio",
+    "alt": "Sand-colored woven speaker with a leather loop on a pale oak table in warm window light.",
+    "category": "Products",
+    "width": 1024,
+    "height": 1280,
+    "capability": "Industrial design, textile and matte material rendering",
+    "source_id": null
+  },
+  {
+    "id": "saffron-perfume",
+    "title": "Saffron / amber fragrance",
+    "alt": "Amber SAFFRON perfume in a clear glass bottle on a walnut pedestal, lit by golden light.",
+    "category": "Products",
+    "width": 864,
+    "height": 1536,
+    "capability": "Refraction, transparent glass and luxury composition",
+    "source_id": null
+  },
+  {
+    "id": "alto-coffee",
+    "title": "Alto / coffee packaging",
+    "alt": "Ivory ALTO coffee pouch beside a green espresso cup against a terracotta background.",
+    "category": "Products",
+    "width": 1024,
+    "height": 1280,
+    "capability": "Packaging typography and tactile paper",
+    "source_id": null
+  },
+  {
+    "id": "orbit-watch",
+    "title": "Orbit / precision timepiece",
+    "alt": "Steel analog watch with a cream dial and cognac leather strap on charcoal slate.",
+    "category": "Products",
+    "width": 1024,
+    "height": 1024,
+    "capability": "Metal, leather and macro product detail",
+    "source_id": null
+  },
+  {
+    "id": "plum-headphones",
+    "title": "Plum / sculptural sound",
+    "alt": "Plum-purple over-ear headphones on a lilac pedestal with open space for campaign copy.",
+    "category": "Products",
+    "width": 1536,
+    "height": 864,
+    "capability": "Consumer electronics and bold color design",
+    "source_id": null
+  },
+  {
+    "id": "copper-editorial",
+    "title": "Copper / fashion editorial",
+    "alt": "Fashion portrait of a woman in a sculptural copper silk jacket against a pale blue background.",
+    "category": "People",
+    "width": 1024,
+    "height": 1280,
+    "capability": "Fabric, skin and editorial portraiture",
+    "source_id": null
+  },
+  {
+    "id": "silver-runner",
+    "title": "Momentum / sports editorial",
+    "alt": "Runner in a silver jacket and blue tights standing on an outdoor track at dawn.",
+    "category": "People",
+    "width": 864,
+    "height": 1536,
+    "capability": "Human anatomy, motion and technical apparel",
+    "source_id": null
+  },
+  {
+    "id": "potter-studio",
+    "title": "Hands at work / artisan portrait",
+    "alt": "Ceramic artist holding a cream bowl in a warmly lit pottery studio.",
+    "category": "People",
+    "width": 1536,
+    "height": 864,
+    "capability": "Expressive portrait and environmental storytelling",
+    "source_id": null
+  },
+  {
+    "id": "dune-linen",
+    "title": "Dune / summer tailoring",
+    "alt": "Male model in cream linen tailoring standing in a sunlit desert courtyard.",
+    "category": "People",
+    "width": 1024,
+    "height": 1280,
+    "capability": "Fashion fabrics and location photography",
+    "source_id": null
+  },
+  {
+    "id": "freckle-beauty",
+    "title": "Bare / beauty close-up",
+    "alt": "Close-up beauty portrait with natural freckles and skin texture against a sage backdrop.",
+    "category": "People",
+    "width": 1024,
+    "height": 1024,
+    "capability": "Natural skin detail and portrait lighting",
+    "source_id": null
+  },
+  {
+    "id": "rain-portrait",
+    "title": "After rain / street portrait",
+    "alt": "Man wearing glasses and a mustard raincoat with city lights softly blurred behind him.",
+    "category": "People",
+    "width": 1024,
+    "height": 1280,
+    "capability": "Low-light portraiture and believable bokeh",
+    "source_id": null
+  },
+  {
+    "id": "midnight-observatory",
+    "title": "Midnight / cinematic world",
+    "alt": "Orange-jacketed explorer overlooking an illuminated observatory and volcanic cliffs beneath an aurora.",
+    "category": "Environments",
+    "width": 1536,
+    "height": 864,
+    "capability": "Cinematic lighting, scale and environmental detail",
+    "source_id": null
+  },
+  {
+    "id": "quiet-interior",
+    "title": "Quiet / interior design",
+    "alt": "Cream curved sofa and walnut table in a sunlit contemporary living room opening onto a garden.",
+    "category": "Environments",
+    "width": 1536,
+    "height": 864,
+    "capability": "Architecture, material rendering and natural lighting",
+    "source_id": null
+  },
+  {
+    "id": "alpine-train",
+    "title": "Alpine / a journey in scale",
+    "alt": "Red train crossing a stone viaduct above a misty alpine valley in autumn light.",
+    "category": "Environments",
+    "width": 1536,
+    "height": 864,
+    "capability": "Landscape scale, atmospheric depth and motion",
+    "source_id": null
+  },
+  {
+    "id": "desert-pavilion",
+    "title": "Stillness / desert architecture",
+    "alt": "Terracotta desert pavilion with a circular opening and a reflecting pool.",
+    "category": "Environments",
+    "width": 1536,
+    "height": 864,
+    "capability": "Architectural geometry and light",
+    "source_id": null
+  },
+  {
+    "id": "kelp-garden",
+    "title": "Blue garden / underwater world",
+    "alt": "Golden-green kelp fronds and small fish beneath beams of turquoise underwater light.",
+    "category": "Environments",
+    "width": 864,
+    "height": 1536,
+    "capability": "Underwater lighting and organic detail",
+    "source_id": null
+  },
+  {
+    "id": "rain-market",
+    "title": "Lantern lane / cinematic street",
+    "alt": "Lantern-lit Japanese market lane with wet stone paving and wooden storefronts.",
+    "category": "Environments",
+    "width": 1536,
+    "height": 864,
+    "capability": "Night lighting, reflections and urban detail",
+    "source_id": null
+  },
+  {
+    "id": "cloud-courier",
+    "title": "Cloud courier / illustration",
+    "alt": "Illustrated red panda courier riding a cream scooter between pastel cloud islands.",
+    "category": "Illustration",
+    "width": 864,
+    "height": 1536,
+    "capability": "Character design and imaginative illustration",
+    "source_id": null
+  },
+  {
+    "id": "paper-koi",
+    "title": "Paper tides / cut-paper art",
+    "alt": "Layered papercut artwork of two koi circling a cream moon in indigo water.",
+    "category": "Illustration",
+    "width": 1024,
+    "height": 1024,
+    "capability": "Layered papercraft and graphic composition",
+    "source_id": null
+  },
+  {
+    "id": "clay-gardener",
+    "title": "Little gardener / clay character",
+    "alt": "Clay-style hedgehog gardener in teal overalls beside a potted sunflower.",
+    "category": "Illustration",
+    "width": 1024,
+    "height": 1280,
+    "capability": "Tactile character design and miniature environments",
+    "source_id": null
+  },
+  {
+    "id": "isometric-bakery",
+    "title": "Morning bakery / miniature world",
+    "alt": "Miniature isometric bakery with green trim, bread shelves and an outdoor table.",
+    "category": "Illustration",
+    "width": 1024,
+    "height": 1024,
+    "capability": "Isometric illustration and intricate scene design",
+    "source_id": null
+  },
+  {
+    "id": "ink-crane",
+    "title": "Quiet flight / ink and gold",
+    "alt": "Minimal ink-wash crane in flight above dark reeds on warm textured paper.",
+    "category": "Illustration",
+    "width": 864,
+    "height": 1536,
+    "capability": "Expressive ink illustration and negative space",
+    "source_id": null
+  },
+  {
+    "id": "space-botanist",
+    "title": "Star greenhouse / game character",
+    "alt": "Stylized space botanist holding a small terrarium inside an orbital greenhouse.",
+    "category": "Illustration",
+    "width": 1024,
+    "height": 1280,
+    "capability": "Stylized game art and storytelling",
+    "source_id": null
+  },
+  {
+    "id": "form-design-poster",
+    "title": "FORM / typography poster",
+    "alt": "FORM design-festival poster with geometric primary-color shapes and a clear typographic hierarchy.",
+    "category": "Typography",
+    "width": 1024,
+    "height": 1280,
+    "capability": "Typography, geometry and editorial layout",
+    "source_id": null
+  },
+  {
+    "id": "pulse-music",
+    "title": "PULSE / music poster",
+    "alt": "PULSE music-event poster combining white typography, chrome ribbon and acid-lime graphics.",
+    "category": "Typography",
+    "width": 864,
+    "height": 1536,
+    "capability": "Expressive typography and event design",
+    "source_id": null
+  },
+  {
+    "id": "atlas-travel",
+    "title": "ATLAS / travel cover",
+    "alt": "ATLAS illustrated travel cover showing a Mediterranean coastal village and blue sea.",
+    "category": "Typography",
+    "width": 1024,
+    "height": 1280,
+    "capability": "Illustrated editorial cover and title layout",
+    "source_id": null
+  },
+  {
+    "id": "fieldnotes-book",
+    "title": "Fieldnotes / botanical cover",
+    "alt": "FIELDNOTES botanical cover with a dark green serif title, A PRACTICE OF LOOKING subtitle and detailed fern illustration on ivory paper.",
+    "category": "Typography",
+    "width": 1024,
+    "height": 1280,
+    "capability": "Editorial title hierarchy and botanical line illustration",
+    "source_id": null
+  },
+  {
+    "id": "morrow-menu",
+    "title": "Morrow / cafe menu",
+    "alt": "Cream MORROW cafe menu with three coffee drinks and prices and a blue cup illustration.",
+    "category": "Typography",
+    "width": 1024,
+    "height": 1024,
+    "capability": "Structured text layout and hospitality design",
+    "source_id": null
+  },
+  {
+    "id": "shape-museum",
+    "title": "SHAPE / exhibition identity",
+    "alt": "SHAPE exhibition banner with bold black typography and colorful sculptural objects.",
+    "category": "Typography",
+    "width": 1536,
+    "height": 864,
+    "capability": "Wide graphic design and spatial hierarchy",
+    "source_id": null
+  },
+  {
+    "id": "mineral-lilac-edit-v2",
+    "title": "Mineral / texture-preserving color edit",
+    "alt": "Lavender variation of the MINERAL serum bottle, retaining readable label text and visible condensation.",
+    "category": "Editing",
+    "width": 1024,
+    "height": 1280,
+    "capability": "Change product color while preserving composition and label",
+    "source_id": "mineral-skincare"
+  },
+  {
+    "id": "ridge-ice-edit",
+    "title": "Ridge / seasonal colorway",
+    "alt": "Icy-blue color variation of the trail shoe shown against its original studio setting.",
+    "category": "Editing",
+    "width": 1024,
+    "height": 1024,
+    "capability": "Product color variation",
+    "source_id": "ridge-trail-shoe"
+  },
+  {
+    "id": "quiet-walnut-edit",
+    "title": "Quiet / interior material swap",
+    "alt": "Living-room edit changing the stone floor to oak floorboards.",
+    "category": "Editing",
+    "width": 1536,
+    "height": 864,
+    "capability": "Interior material editing",
+    "source_id": "quiet-interior"
+  },
+  {
+    "id": "copper-blue-edit",
+    "title": "Copper / wardrobe colorway",
+    "alt": "Fashion edit changing the sculptural copper silk jacket to cobalt blue.",
+    "category": "Editing",
+    "width": 1024,
+    "height": 1280,
+    "capability": "Fashion color editing with subject continuity",
+    "source_id": "copper-editorial"
+  },
+  {
+    "id": "alto-sage-edit",
+    "title": "Alto / campaign backdrop",
+    "alt": "Coffee campaign edit placing the ALTO packaging against a sage-green backdrop.",
+    "category": "Editing",
+    "width": 1024,
+    "height": 1280,
+    "capability": "Background replacement with packaging continuity",
+    "source_id": "alto-coffee"
+  },
+  {
+    "id": "paper-koi-teal-edit",
+    "title": "Paper tides / palette variation",
+    "alt": "Palette edit changing the papercut koi artwork water from indigo to deep green-teal.",
+    "category": "Editing",
+    "width": 1024,
+    "height": 1024,
+    "capability": "Illustration palette editing",
+    "source_id": "paper-koi"
+  },
+  {
+    "id": "rain-market-day-edit",
+    "title": "Lantern lane / time of day",
+    "alt": "Morning-light version of the Japanese market lane, paired with the original night scene.",
+    "category": "Editing",
+    "width": 1536,
+    "height": 864,
+    "capability": "Scene relighting from night to morning",
+    "source_id": "rain-market"
+  },
+  {
+    "id": "saffron-snow-edit",
+    "title": "Saffron / winter campaign",
+    "alt": "Winter fragrance campaign with the amber SAFFRON bottle on a snow-covered walnut pedestal against a cool pale background.",
+    "category": "Editing",
+    "width": 864,
+    "height": 1536,
+    "capability": "Seasonal product scene restyling",
+    "source_id": "saffron-perfume"
+  }
+]

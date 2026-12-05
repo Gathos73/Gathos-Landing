@@ -1,7 +1,7 @@
 import { DASHBOARD_HOST, DASHBOARD_URL, SITE_HOST } from '../lib/urls.js'
 import { publicFetch } from '../lib/public-api.js'
 import { useEffect, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { useSearchParams } from '../marketing/router.jsx'
 
 const EMAIL = 'privacy@gathos.com'
 

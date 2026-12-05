@@ -1,5 +1,8 @@
-const apiOrigin = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/+$/, '')
+import { API_URL } from './urls.js'
 
 export function publicFetch(path, options) {
-  return fetch(`${apiOrigin}${path}`, options)
+  // Same-origin cookies let Vercel authenticate protected previews. The pricing
+  // route deliberately forwards no credentials to the backend.
+  if (path === '/api/plans') return fetch('/api/public/plans', { ...options, credentials: 'same-origin' })
+  return fetch(`${API_URL}${path}`, options)
 }

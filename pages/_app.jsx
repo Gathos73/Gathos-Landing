@@ -1,0 +1,14 @@
+import { useRouter } from 'next/router'
+import { MarketingRouter } from '../src/marketing/router.jsx'
+import MarketingEffects from '../src/marketing/effects.jsx'
+import '../src/index.css'
+import '../src/discovery/discovery.css'
+import '../src/components/plan-description.css'
+
+export default function App({ Component, pageProps }) {
+  const router = useRouter()
+  return <MarketingRouter path={pageProps.path || router.asPath}>
+    <MarketingEffects />
+    <Component {...pageProps} />
+  </MarketingRouter>
+}
