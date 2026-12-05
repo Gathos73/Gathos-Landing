@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { DASHBOARD_URL, SITE_URL } from '../lib/urls'
+import { SITE_URL } from '../lib/urls'
 import { Brand } from './Header'
 import { columns } from '../lib/footer-links'
 import { HOMEPAGE_FAQS } from '../content/home-faqs'
