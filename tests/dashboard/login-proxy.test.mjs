@@ -134,3 +134,26 @@ test('campaign unsubscribe requires an explicit same-origin POST', async (t) => 
   assert.equal((await route.POST(request('POST'), context)).status, 200);
   assert.equal(calls, 1);
 });
+
+test('Vercel previews keep cookies local while production retains shared-domain cookies', async (t) => {
+  t.mock.method(globalThis, 'fetch', async () => new Response(null, {
+    status: 307,
+    headers: [
+      ['location', 'https://accounts.google.com/'],
+      ['set-cookie', 'state=fixture; Domain=.gathos.com; Path=/; Secure; HttpOnly; SameSite=Lax'],
+      ['set-cookie', 'verifier=fixture; Domain=.gathos.com; Path=/; Secure; HttpOnly; SameSite=Lax'],
+    ],
+  }));
+  for (const host of ['preview.vercel.app', 'gathos.com']) {
+    const req = new Request(`https://${host}/dashboard/api/auth/google`);
+    req.nextUrl = new URL(req.url); req.cookies = { get() {} };
+    const response = await route.GET(req, { params: Promise.resolve({ path: ['auth', 'google'] }) });
+    assert.equal(response.status, 307);
+    const cookies = response.headers.getSetCookie();
+    assert.equal(cookies.length, 2);
+    for (const cookie of cookies) {
+      assert.equal(cookie.includes('Domain='), host === 'gathos.com');
+      assert.match(cookie, /Secure; HttpOnly; SameSite=Lax/);
+    }
+  }
+});

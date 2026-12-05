@@ -16,8 +16,9 @@ npm run dev
 
 Open http://localhost:5173. For local backend development, set `BACKEND_URL`,
 `CONTENT_API_URL`, and `NEXT_PUBLIC_API_URL` to its origin. Public marketing calls
-use the public API origin with credentialed CORS. Dashboard and affiliate calls
-use their own same-origin BFF routes. No database, SMTP, storage, or OAuth secrets
+use the public API origin with credentialed CORS. Pricing uses a read-only same-origin `/api/public/plans` endpoint that forwards
+no browser credentials. Other public marketing calls use the API origin.
+Dashboard and affiliate calls use their own same-origin BFF routes. No database, SMTP, storage, or OAuth secrets
 belong in public environment variables.
 
 ```sh
@@ -109,3 +110,11 @@ validation. Building or deploying this app does not change Cloudflare settings.
 The active Worker source and its original setup instructions are retained in
 [cloudflare/](cloudflare/README.md). They are transitional infrastructure and
 are deliberately not deployed or removed by this app's build.
+
+Preview verification requires separate attention to OAuth: the current backend
+accepts OAuth return URLs only on its configured Gathos hosts, and its OAuth
+callback remains on api.gathos.com. A vercel.app preview cannot share that
+callback's cookies. Email sessions can use host-only preview cookies; full social
+login and payment returns require a staging backend/domain configuration before
+they can be treated as verified. Do not change production OAuth allowlists,
+callback URLs or billing settings merely to make preview tests pass.

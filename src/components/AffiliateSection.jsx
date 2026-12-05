@@ -38,7 +38,7 @@ export default function AffiliateSection() {
         <small>Affiliate programme</small>
         <h2 id="affiliate-title">Earn by sharing Gathos.</h2>
         <p>Introduce Gathos to developers, creators and teams. Earn a commission when a referral becomes a paying customer.</p>
-        <Action href="https://gathos.com/affiliate">Become a partner</Action>
+        <Action href="/affiliate">Become a partner</Action>
       </div>
       <ul className="dc-affiliate-benefits">
         {pillars.map(({ icon, title, desc }) => (

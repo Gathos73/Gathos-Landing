@@ -242,7 +242,7 @@ function requestHeaders(request: NextRequest, upstreamPath: string): Headers {
   return headers;
 }
 
-function responseHeaders(upstream: Response): Headers {
+function responseHeaders(upstream: Response, request: NextRequest): Headers {
   const headers = new Headers();
   upstream.headers.forEach((value, name) => {
     const lowerName = name.toLowerCase();
@@ -258,11 +258,13 @@ function responseHeaders(upstream: Response): Headers {
 
   const cookieHeaders = upstream.headers as Headers & { getSetCookie?: () => string[] };
   const setCookies = cookieHeaders.getSetCookie?.() ?? [];
+  const browserCookie = (cookie: string) => request.nextUrl.hostname.endsWith(".vercel.app")
+    ? cookie.replace(/;\s*Domain=[^;]+/i, "") : cookie;
   if (setCookies.length > 0) {
-    for (const cookie of setCookies) headers.append("set-cookie", cookie);
+    for (const cookie of setCookies) headers.append("set-cookie", browserCookie(cookie));
   } else {
     const cookie = upstream.headers.get("set-cookie");
-    if (cookie) headers.append("set-cookie", cookie);
+    if (cookie) headers.append("set-cookie", browserCookie(cookie));
   }
   headers.set("cache-control", "private, no-store, max-age=0");
   return headers;
@@ -330,7 +332,7 @@ async function forward(request: NextRequest, context: RouteContext): Promise<Res
       upstream = await resolveAssetDownload(upstream, signal);
     }
     return new Response(request.method === "HEAD" ? null : upstream.body, {
-      headers: responseHeaders(upstream),
+      headers: responseHeaders(upstream, request),
       status: upstream.status,
       statusText: upstream.statusText,
     });

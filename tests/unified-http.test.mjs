@@ -23,6 +23,8 @@ test('single production build preserves marketing SEO and isolated dashboard and
   }else if(u.pathname==='/api/content'){
    const all=catalog.filter(x=>x.kind===u.searchParams.get('kind')).map(x=>x.data),size=Number(u.searchParams.get('page_size')||12),page=Number(u.searchParams.get('page')||1)
    data={items:all.slice((page-1)*size,page*size),total:all.length}
+  }else if(u.pathname==='/api/plans'){
+   assert.equal(req.headers.cookie,undefined);data={plans:[],window_seconds:14400}
   }else if(u.pathname==='/api/dashboard-auth/login'){
    res.setHeader('Set-Cookie',['session=fixture; Path=/; HttpOnly; SameSite=Lax','secondary=fixture; Path=/; HttpOnly']);data={ok:true}
   }else if(['/api/affiliate/auth/me','/api/auth/me'].includes(u.pathname)){res.statusCode=401;data={error:'unauthorized'}}
@@ -37,7 +39,8 @@ test('single production build preserves marketing SEO and isolated dashboard and
  t.after(async()=>{child.kill('SIGTERM');backend.closeAllConnections();await new Promise(r=>backend.close(r))})
  for(let i=0;i<100;i++){if(child.exitCode!==null)assert.fail(output);try{await fetch(temporary);break}catch{await new Promise(r=>setTimeout(r,100))}}
  const request=(path,options={})=>fetch(temporary+path,{redirect:'manual',...options})
- let r=await request('/');assert.equal(r.status,200,output);assert.match(await r.text(),/<h1[ >]/)
+ let r=await request('/api/public/plans',{headers:{cookie:'gathos_session=must-not-reach-public-pricing'}});assert.equal(r.status,200);assert.equal((await r.json()).window_seconds,14400);assert.match(r.headers.get('cache-control'),/no-store/);assert.equal(r.headers.get('set-cookie'),null)
+ r=await request('/');assert.equal(r.status,200,output);assert.match(await r.text(),/<h1[ >]/)
  for(const {kind,data} of catalog){
   const path=`/${prefixes[kind]}/${data.slug}`;r=await request(path);const html=await r.text()
   assert.equal(r.status,200,path+' '+html.slice(0,100));assert.match(html,/<h1[ >]/,path); if(kind==='blog')assert.match(html,/<article[ >]/,path)
