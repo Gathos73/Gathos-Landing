@@ -1,12 +1,12 @@
-# Gathos landing
+# Gathos web
 
-Standalone React/Vite project extracted from `../gathos`. Includes the marketing
-homepage, blog, SEO pages, calculators, legal pages, and showcase assets. Sign-in,
-free-trial, and paid-plan CTAs go to https://dashboard.gathos.com/login/.
-Legacy `/login`, `/signup`, `/dashboard`, and `/business/checkout` paths also redirect
-there. Authentication and billing are owned by the separate dashboard project.
+One Next.js app in `landing/`, with one install, build and Vercel deployment.
+It contains marketing at `/`, the dashboard at `/dashboard`, and the affiliate
+portal at `/affiliate`. The existing Python backend remains a separate service.
+The sibling `dashboard/` and `affiliate/` projects remain available for rollback;
+this app does not import files or dependencies from either checkout.
 
-## Development
+## Development and validation
 
 ```sh
 npm ci
@@ -14,114 +14,98 @@ cp .env.example .env.local
 npm run dev
 ```
 
-Vite serves the site on port 5173 and proxies `/api` to the existing Python backend
-on port 8000. Override `API_PROXY_TARGET` to use another backend.
+Open http://localhost:5173. For local backend development, set `BACKEND_URL`,
+`CONTENT_API_URL`, and `NEXT_PUBLIC_API_URL` to its origin. Public marketing calls
+use the public API origin with credentialed CORS. Dashboard and affiliate calls
+use their own same-origin BFF routes. No database, SMTP, storage, or OAuth secrets
+belong in public environment variables.
 
 ```sh
 npm run lint
+npm run test:unit
+npm run test:cloudflare
 npm run build
-npm run preview
+npm run test:integration
+npm start
 ```
 
-## Deployment
+The HTTP integration test starts the production app and a fixture backend on
+local ports. It checks all 78 original article URLs, metadata, 404/503 statuses,
+previews, sitemap, legacy redirects, authentication boundaries, and affiliate
+cookie forwarding without sending emails or creating real payments/accounts.
+`npm start` serves the production build on port 5173. The same production server can be self-hosted; Vercel uses its native Next.js
+deployment.
 
-`npm run build` produces the browser assets in `dist/` and the React server renderer
-in `dist-ssr/server/`. Deploy this project from **landing/** as the Vercel project
-root. The checked-in `vercel.json` routes nested URLs through `api/render.mjs` and
-`/sitemap.xml` through `api/sitemap.mjs`. Existing static assets are served directly.
-This fixes direct visits and reloads at `/blog`, `/blog/<slug>`, and SEO routes.
+Marketing uses server-rendered Next Pages Router routes to preserve custom HTTP
+statuses and content previews. Dashboard and affiliate use App Router route
+groups with separate root layouts and styles. They are part of the same build.
+Dashboard navigation applies `/dashboard` through shared wrappers rather than
+a global Next `basePath`. Its BFF remains at `/dashboard/api/*`; the affiliate
+BFF is at `/affiliate/api/affiliate/*`.
 
-Set server-only `CONTENT_API_URL` to the FastAPI origin (for example
-`https://api.gathos.com`). It may point to a private origin reachable by the
-renderer. Set `VITE_API_BASE_URL` to the public browser-accessible API origin;
-the backend must allow the landing origin in CORS. These values must select the
-same content database. `VITE_SITE_URL` sets canonical public URLs at build time.
-Set backend `SITE_URL` to the same public origin, including for preview links.
+## SEO and content
 
-For self-hosting, run `npm start` after building. It starts `server.mjs` on
-`127.0.0.1:5173` (`PORT` and `HOST` override this). Keep the Node process behind
-your HTTPS reverse proxy. Deploying only `dist/` omits server rendering and HTTP
-status handling. Vite development and `npm run preview` remain browser-only;
-use the production server when checking SEO or direct URL behavior.
+The backend content database remains authoritative. Initial HTML contains the
+article body, canonical URL, social metadata and JSON-LD. Public lists retain
+pagination canonicals; renamed slugs redirect permanently. Missing pages return
+404, backend failures return uncached 503 with Retry-After, and previews return
+noindex/no-store. Public successful responses may be cached for 60 seconds.
+`/sitemap.xml` proxies the existing backend sitemap. Marketing URL paths remain
+unchanged. Dashboard and affiliate are noindex and bypass shared caching.
+Vercel previews receive noindex headers and keep canonical links on gathos.com.
 
-The content API owns every article and SEO detail URL. Listing requests are
-paginated; article requests fetch one slug. The server sends the article body,
-canonical metadata, social tags, and JSON-LD in the initial HTML. Missing pages
-return HTTP 404; backend failures return uncached HTTP 503. Publishing and
-archiving become visible within the public cache's maximum 60-second lifetime.
-Changed published slugs permanently redirect to their current URL.
+The legacy service worker is retired by `/sw.js` and the app's cleanup component
+so it cannot cache Next page data or private account responses. Raw local media
+source packs now live in ignored `local-assets/V2/`, outside public hosting.
+Runtime media keeps the existing CDN object paths on https://assets.vividai.in.
 
-Draft preview links expire after five minutes, are tied to a saved revision,
-and return `noindex` and `no-store`. They are bearer links: only share them with
-reviewers. Editing the saved draft invalidates earlier preview links.
+The original catalog sources remain available for explicit export only:
+`npm run export:editorial -- /path/to/catalog.json`. Vite is a development-only
+tool for this export; it does not serve or build the deployed web app. Normal
+builds never overwrite editorial content in the backend.
 
-The backend bundles the original 78 articles and imports missing records on
-startup without overwriting existing drafts, edits, archives, or renamed URLs.
-The old source catalogs are retained as export inputs; they no longer override
-database content. `npm run export:editorial` explicitly refreshes the backend's
-packaged catalog from these sources. Review its changes before deploying; it
-is not part of the normal build. The backend package must include
-`app/resources/editorial/`.
+## Vercel deployment and safe cutover
 
-Run `npm run test:editorial` after building to verify initial HTML, metadata,
-all migrated article templates, pagination, redirects, and HTTP failure behavior.
-The test inventory reads the sibling backend catalog; production does not need
-any sibling frontend or backend checkout.
+Keep the existing Cloudflare Worker and the old projects running during preview
+validation. Building or deploying this app does not change Cloudflare settings.
 
-Vercel function configuration follows the official
-[Vite deployment](https://vercel.com/docs/frameworks/frontend/vite) and
-[function packaging](https://vercel.com/docs/project-configuration/vercel-json)
-documentation.
+1. Deploy this repository using the **Next.js** framework. Use the repository
+   root for the standalone Gathos-Landing repository, or `landing/` if deploying
+   the parent workspace. Remove old Vite `dist` output-directory overrides and
+   old serverless function overrides. `vercel.json` selects native Next.js.
+2. Configure the variables in `.env.example`. Production uses
+   `APP_ORIGIN=https://gathos.com`, `COOKIE_DOMAIN=.gathos.com`, and the current
+   backend origins. Copy any server-only dashboard BFF secrets from the existing
+   project's environment without exposing them to the browser. On previews,
+   leave APP_ORIGIN and COOKIE_DOMAIN unset. Keep public canonical values on
+   gathos.com. VITE_SITE_URL/API_BASE_URL/ASSET_BASE_URL/GA_ID are supported as
+   transitional aliases; migrate to NEXT_PUBLIC variables.
+3. Validate the preview directly: home/blog/SEO pages, dashboard email/social
+   login, desktop authorization, checkout/return, account reads, affiliate
+   login/referral/payout pages, and CSS across all three sections. Preview hosts
+   must be allowed where the backend validates OAuth return destinations/CORS;
+   never broaden these checks to arbitrary hosts. Full payments and payouts
+   require controlled end-to-end verification with the configured backend.
+4. Promote the verified unified deployment to the existing landing project
+   serving gathos.com. Leave the Worker active initially: dashboard traffic
+   continues reaching the known-good standalone dashboard until cutover.
+5. Once the unified production deployment is ready, remove only the
+   `gathos.com/dashboard*` Worker route. Keep proxied root DNS pointing to the
+   landing Vercel project. The native unified routes then serve `/dashboard`.
+   Keep the dashboard cache-bypass rule; add an equivalent bypass for
+   `/affiliate` and `/affiliate/*`. Exclude both subtrees, `/preview/*`, and
+   `/_next/data/*` from any broad Cache Everything rules. Never cache responses
+   with sessions or ignore origin no-store/private headers.
+6. Attach dashboard.gathos.com and affiliate.gathos.com to the unified Vercel
+   project when retiring their old projects. Host-specific permanent redirects
+   preserve paths and query strings and avoid doubling the mount prefix.
+   Until then, retain the old deployments' redirects. Keep backend OAuth URLs
+   and cookie settings on the same existing gathos.com API domain. Configure
+   backend affiliate return URLs to https://gathos.com/affiliate.
+7. Verify live login, cookies, checkout callbacks, streaming/downloads, static
+   chunks, and marketing canonical tags before retiring old deployments. If
+   needed, reattach the existing Worker route to roll dashboard traffic back.
 
-Public images, posters, audio, and videos use `https://assets.vividai.in` by
-default, preserving paths such as `/showcase/usecases/videos/final_podcast.mp4`.
-The discovery galleries use the `gathos-front-end` bucket under `landing/v2/image-generation/`,
-`landing/v2/image-to-image/{references,results}/`, `landing/v2/video/{clips,posters}/`, and
-`landing/v2/agent-skills/`. Voice samples use the existing `showcase/audio/` folder.
-The hero deck, use-case cards, results gallery, logos, favicons, and social preview
-images all use this host. No R2 credentials are exposed to the frontend.
-`VITE_ASSET_BASE_URL` optionally overrides the runtime media base at build time;
-static favicon, manifest icon, and social-preview URLs use the production host.
-The manifest, service worker, and application bundles remain on the site origin.
-
-## Public forms and affiliates
-
-- Newsletter: `POST /api/newsletter/subscribe` saves the address through the
-  backend's audience service in the `newsletter` program. This endpoint captures
-  subscriptions; it does not itself send a newsletter.
-- Business enquiry: `POST /api/contact/` validates the message and emails
-  `CONTACT_INBOX` (default `hello@gathos.com`) with the sender as Reply-To.
-  The backend needs working SMTP settings. This endpoint does not store an enquiry
-  record or start checkout.
-- Affiliates: a valid `?ref=CODE` visit calls the public affiliate click endpoint.
-  The backend records one first-touch click and sets an HTTP-only `gathos_ref`
-  cookie for `.gathos.com`, which is then consumed by email or social signup on
-  the dashboard. The affiliate portal is hosted separately at
-  `https://affiliate.gathos.com`.
-
-For the `.com` flow, deploy the backend at `https://api.gathos.com`, include
-`https://gathos.com` in credentialed CORS, and set `COOKIE_DOMAIN=.gathos.com`.
-OAuth callbacks must also use the `.com` API host so social-signup attribution
-receives the shared referral cookie.
-
-The forms require the production API routing described above; deploying only the
-static files does not deploy these services. Both forms require an explicit
-`{ "ok": true }` backend response before displaying success.
-
-`npm run check:assets` inventories the showcase media. CDN files do not need to
-exist locally; remote availability is checked separately from the build. The old
-`VITE_SHOWCASE_CDN_BASE_URL` setting is no longer used.
-
-## Public URLs
-
-Set `VITE_SITE_URL` to the landing origin and `VITE_DASHBOARD_URL` to the
-dashboard origin in `.env.local` or the build environment. Trailing slashes are
-normalized. Signup redirects append `/login/` to the dashboard origin.
-`VITE_API_BASE_URL` also controls the API and OpenAPI URLs shown in examples.
-When empty, production URLs default to the `api.` subdomain of the configured
-site origin (for example `https://api.gathos.com`).
-
-These settings apply to React content, canonical and social URLs, JSON-LD,
-`index.html`, and served/built public text files (sitemap, robots, LLM files,
-skills, and installer). Rebuild after changing them. Email addresses and separate
-news, affiliate, and social subdomains are not derived from these settings.
+The active Worker source and its original setup instructions are retained in
+[cloudflare/](cloudflare/README.md). They are transitional infrastructure and
+are deliberately not deployed or removed by this app's build.

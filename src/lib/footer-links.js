@@ -86,7 +86,7 @@ export const columns = [
       { label: 'AI image text guide', href: '/blog/long-text-in-ai-images' },
       { label: 'Voice cloning guide', href: '/blog/zero-shot-voice-cloning-600-languages' },
       { label: 'News', href: 'https://news.gathos.com', external: true },
-      { label: 'Partner Programme', href: 'https://affiliate.gathos.com', external: true },
+      { label: 'Partner Programme', href: '/affiliate' },
       { label: 'About', href: '/legal?tab=about' },
       { label: 'FAQ', href: '/legal?tab=faq' },
       { label: 'Privacy', href: '/legal?tab=privacy' },

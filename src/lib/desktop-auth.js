@@ -15,7 +15,7 @@ export function validateDesktopRequest(params) {
     : null
 }
 export function dashboardDesktopLoginUrl(search, dashboardUrl) {
-  const target = new URL('/desktop-login', dashboardUrl)
+  const target = new URL(`${dashboardUrl.replace(/\/+$/, '')}/desktop-login`)
   const request = validateDesktopRequest(new URLSearchParams(search))
   if (request) target.search = new URLSearchParams(search).toString()
   return target.toString()

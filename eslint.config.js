@@ -1,37 +1,17 @@
-import js from '@eslint/js'
-import globals from 'globals'
-import reactHooks from 'eslint-plugin-react-hooks'
-import reactRefresh from 'eslint-plugin-react-refresh'
 import { defineConfig, globalIgnores } from 'eslint/config'
-
+import nextVitals from 'eslint-config-next/core-web-vitals'
+import nextTypeScript from 'eslint-config-next/typescript'
+import globals from 'globals'
 export default defineConfig([
-  globalIgnores(['dist', 'dist-ssr']),
-  {
-    linterOptions: { reportUnusedDisableDirectives: false },
-    files: ['**/*.{js,jsx}'],
-    extends: [
-      js.configs.recommended,
-      reactHooks.configs.flat.recommended,
-      reactRefresh.configs.vite,
-    ],
-    languageOptions: {
-      ecmaVersion: 2020,
-      globals: { ...globals.browser, ...globals.node },
-      parserOptions: {
-        ecmaVersion: 'latest',
-        ecmaFeatures: { jsx: true },
-        sourceType: 'module',
-      },
-    },
-    rules: {
-      'no-unused-vars': 'off',
-      'react-hooks/set-state-in-effect': 'off',
-      'react-hooks/static-components': 'off',
-      'react-hooks/purity': 'off',
-      'react-hooks/immutability': 'off',
-      'react-hooks/exhaustive-deps': 'off',
-      'react-refresh/only-export-components': 'off',
-      'no-empty': 'off',
-    },
-  },
+  ...nextVitals,
+  ...nextTypeScript,
+  globalIgnores(['.next/**', 'dist/**', 'dist-ssr/**', 'next-env.d.ts']),
+  { languageOptions: { globals: { ...globals.browser, ...globals.node, ...globals.worker } } },
+  { files: ['**/*.{js,jsx,mjs}'], rules: {
+    '@typescript-eslint/no-require-imports': 'off', '@typescript-eslint/no-unused-vars': 'off', '@typescript-eslint/no-explicit-any': 'off',
+    'react-hooks/set-state-in-effect': 'off', 'react-hooks/static-components': 'off',
+    'react-hooks/purity': 'off', 'react-hooks/immutability': 'off', 'react-hooks/exhaustive-deps': 'off',
+    'react/display-name': 'off', 'react/no-unescaped-entities': 'off', '@next/next/no-img-element': 'off',
+    '@next/next/no-html-link-for-pages': 'off', 'no-empty': 'off',
+  } },
 ])

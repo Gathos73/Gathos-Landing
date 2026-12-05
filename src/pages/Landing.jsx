@@ -12,7 +12,7 @@ import Header from '../discovery/Header'
 import { art } from '../discovery/catalog'
 import { AgentSetup, FAQ, EndPage } from '../discovery/Layout'
 import { ImageGallery, EditGallery } from '../discovery/ImageCollections'
-import '../discovery/discovery.css'
+
 import { HOMEPAGE_FAQS } from '../content/home-faqs.js'
 
 export default function Landing() {
@@ -33,6 +33,7 @@ export default function Landing() {
     try { localStorage.setItem('gathos-discovery-theme', mode) } catch { /* Use this session's selection. */ }
   }
   useEffect(() => {
+    if (document.querySelector('meta[name="gathos-managed-head"]')) return
     // Inject FAQPage JSON-LD into <head> only when the Landing component
     // is mounted. Cleanup removes it on unmount so navigating to a
     // different route never leaves a stray homepage FAQPage behind.

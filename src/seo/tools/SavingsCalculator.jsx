@@ -1,6 +1,6 @@
 import { DASHBOARD_URL, SITE_URL } from '../../lib/urls.js'
 import { useEffect, useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link } from '../../marketing/router.jsx'
 import Navbar from '../../components/Navbar'
 import Footer from '../../components/Footer'
 import {

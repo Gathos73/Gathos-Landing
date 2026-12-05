@@ -6,7 +6,7 @@ import { Action, Heading } from '../discovery/Showcase'
 import { signup } from '../discovery/catalog'
 import Button from './Button'
 import { PlanDescription } from '../lib/plan-description.mjs'
-import './plan-description.css'
+
 
 function BusinessCard() {
   const [form, setForm] = useState({ name: '', email: '', company: '', message: '', website: '' })

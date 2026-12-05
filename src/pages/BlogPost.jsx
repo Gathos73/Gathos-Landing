@@ -4,7 +4,7 @@ import { usePublicItem, usePublicList } from '../content/store.jsx'
 import ContentStatus from '../content/ContentStatus.jsx'
 import NotFound from './NotFound.jsx'
 import { useEffect, useMemo } from 'react'
-import { useParams, Link } from 'react-router-dom'
+import { useParams, Link } from '../marketing/router.jsx'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
 import DynamicBody from '../blog/DynamicBody'
@@ -29,6 +29,7 @@ export default function BlogPost() {
   const { items: posts } = usePublicList('blog', 1, 4)
 
   useEffect(() => {
+    if (document.querySelector('meta[name="gathos-managed-head"]')) return
     if (!post) return
     const seoTitle = stripTags(post.seoTitle || post.title)
     const metaDescription = post.metaDescription || post.summary

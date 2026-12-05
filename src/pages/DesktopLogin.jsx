@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { useLocation } from 'react-router-dom'
+import { useLocation } from '../marketing/router.jsx'
 import { DASHBOARD_URL } from '../lib/urls.js'
 import { dashboardDesktopLoginUrl } from '../lib/desktop-auth.js'
 

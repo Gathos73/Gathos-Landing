@@ -1,0 +1,12 @@
+{
+  "$schema": "https://unpkg.com/wrangler/config-schema.json",
+  "name": "gathos-dashboard-router",
+  "account_id": "8e2eefb70abf29f39a3406fde85c22a5",
+  "main": "dashboard-worker.mjs",
+  "compatibility_date": "2026-12-05",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [
+    { "pattern": "gathos.com/dashboard*", "zone_name": "gathos.com" }
+  ]
+}

@@ -13,7 +13,7 @@ function canonicalGathosUrl(value) {
 
 export function configuredUrls(env = {}) {
   const site = canonicalGathosUrl(env.VITE_SITE_URL || 'https://gathos.com')
-  const dashboard = canonicalGathosUrl(env.VITE_DASHBOARD_URL || 'https://dashboard.gathos.com')
+  const dashboard = canonicalGathosUrl(env.VITE_DASHBOARD_URL || 'https://gathos.com/dashboard')
   const siteUrl = new URL(site)
   const defaultApi = siteUrl.hostname === 'localhost' || siteUrl.hostname === '127.0.0.1'
     ? site
@@ -22,7 +22,11 @@ export function configuredUrls(env = {}) {
   return { site, dashboard, api, siteHost: siteUrl.host, dashboardHost: new URL(dashboard).host }
 }
 
-const urls = configuredUrls(import.meta.env)
+const urls = configuredUrls({
+  VITE_SITE_URL: process.env.NEXT_PUBLIC_SITE_URL,
+  VITE_DASHBOARD_URL: process.env.NEXT_PUBLIC_DASHBOARD_URL,
+  VITE_API_BASE_URL: process.env.NEXT_PUBLIC_API_URL,
+})
 export const SITE_URL = urls.site
 export const DASHBOARD_URL = urls.dashboard
 export const API_URL = urls.api

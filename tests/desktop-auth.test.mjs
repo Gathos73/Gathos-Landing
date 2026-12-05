@@ -46,6 +46,7 @@ test('rejects duplicated security parameters and unknown query parameters', () =
 })
 
 test('builds dashboard redirect with only a fully validated request', () => {
+  assert.equal(new URL(dashboardDesktopLoginUrl(valid.toString(), 'https://gathos.com/dashboard')).pathname, '/dashboard/desktop-login')
   const url = new URL(dashboardDesktopLoginUrl(valid.toString(), 'https://dashboard.gathos.com'))
   assert.equal(url.origin, 'https://dashboard.gathos.com')
   assert.equal(url.pathname, '/desktop-login')

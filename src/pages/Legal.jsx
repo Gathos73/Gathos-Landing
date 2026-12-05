@@ -1,6 +1,6 @@
 import { SITE_HOST } from '../lib/urls.js'
 import { useState, useEffect } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { useSearchParams } from '../marketing/router.jsx'
 
 const COMPANY = 'VIVIDGENAI PRIVATE LIMITED'
 const ADDRESS = 'G-2 Ground Floor, 70 Kanak Vihar, Bhankrota, Jaipur – 302026, Rajasthan, India'

@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { Link } from 'react-router-dom'
+import { Link } from '../../marketing/router.jsx'
 import { SITE_URL } from '../../lib/urls.js'
 import Navbar from '../../components/Navbar'
 import Footer from '../../components/Footer'

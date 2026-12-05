@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from '../marketing/router.jsx'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
 import { SITE_URL } from '../lib/urls.js'

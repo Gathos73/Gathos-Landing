@@ -1,5 +1,5 @@
 import { useContext, useEffect, useState } from 'react'
-import { useParams } from 'react-router-dom'
+import { useParams } from '../marketing/router.jsx'
 import { ContentContext, ContentProvider } from './store.jsx'
 import { publicFetch } from '../lib/public-api.js'
 import BlogPost from '../pages/BlogPost.jsx'

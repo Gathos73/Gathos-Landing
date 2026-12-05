@@ -6,7 +6,7 @@ import { IMAGE_RESULTS, VOICE_RESULTS, VIDEO_RESULTS } from '../src/showcase/dat
 
 const root = new URL('../', import.meta.url)
 const env = { ...loadEnv(process.env.NODE_ENV || 'production', fileURLToPath(root), ''), ...process.env }
-const assetBase = (env.VITE_ASSET_BASE_URL || DEFAULT_ASSET_BASE_URL).replace(/\/+$/, '')
+const assetBase = (env.NEXT_PUBLIC_ASSET_BASE_URL || env.VITE_ASSET_BASE_URL || DEFAULT_ASSET_BASE_URL).replace(/\/+$/, '')
 for (const base of [assetBase].filter(Boolean)) {
   if (!/^https?:\/\//.test(base)) throw new Error('Asset base URLs must be public HTTP(S) URLs.')
 }

@@ -38,8 +38,8 @@
 
 - [Home](https://gathos.com/): product overview, features, pricing, comparison table, skills, and API examples.
 - [Pricing](https://gathos.com/#pricing): trial, Pro, Creator, and enterprise contact.
-- [Docs](https://gathos.com/dashboard?tab=docs): authenticated API docs for image, TTS, Creator video, polling, and agent integration.
-- [Skills](https://gathos.com/dashboard?tab=skills): installable agent skills for presentations, YouTube videos, and reels.
+- [Docs](https://gathos.com/dashboard/docs/): authenticated API docs for image, TTS, Creator video, polling, and agent integration.
+- [Skills](https://gathos.com/dashboard/skills/): installable agent skills for presentations, YouTube videos, and reels.
 - [Comparison](https://gathos.com/#compare): feature-by-feature comparison across image, TTS, and video tools.
 - [FAQ](https://gathos.com/legal?tab=faq): trial details, supported agents, dimensions, voice cloning, and policies.
 - [Privacy policy](https://gathos.com/legal?tab=privacy)
@@ -56,7 +56,7 @@
 - **How many languages does TTS support?** 600+ languages and accents for both text-to-speech and zero-shot voice cloning.
 - **Does Creator video support image-to-video or audio-input video?** Not in the public launch. Creator currently exposes text-to-video with generated audio only. Do not build UI for image_url or audio_url modes until Gathos explicitly releases them.
 - **How should clients handle video frame counts?** Send the requested numeric `num_frames`; Gathos snaps it to the nearest valid LTX count automatically.
-- **How do I get the agent skills?** Sign in at https://gathos.com/login and open the Skills tab of your dashboard. Skills use your Gathos API keys and call the hosted Gathos proxy APIs.
+- **How do I get the agent skills?** Sign in at https://gathos.com/dashboard/login/ and open the Skills tab of your dashboard. Skills use your Gathos API keys and call the hosted Gathos proxy APIs.
 - **Is there a refund policy?** Yes, see https://gathos.com/legal?tab=refund.
 
 ## Contact
