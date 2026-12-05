@@ -5,7 +5,7 @@ import Button from './Button'
 
 const links = [
   { label: 'APIs', id: 'apis' },
-  { label: 'Docs', href: (DASHBOARD_URL + "/docs/") },
+  { label: 'Docs', href: "/docs" },
   { label: 'Use Cases', href: '/industry' },
   { label: 'Skills', href: '/skills' },
   { label: 'Compare', href: '/compare' },

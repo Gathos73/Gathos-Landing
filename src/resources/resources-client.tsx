@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import Link from "next/link";
 
 import {
   ArrowUpRightIcon,
@@ -15,7 +16,7 @@ import {
   VoiceIcon,
 } from "@/dashboard/components/icons";
 import { PageHeader } from "@/dashboard/components/page-header";
-import { API_BASE, EXAMPLE_LANGUAGES, REQUEST_EXAMPLES, requestExample, type ExampleLanguage } from "@/dashboard/lib/resource-examples";
+import { API_BASE, EXAMPLE_LANGUAGES, REQUEST_EXAMPLES, requestExample, type ExampleLanguage } from "@/resources/resource-examples";
 
 type ResourceTab = "docs" | "skills";
 type DocSection = "quickstart" | "authentication" | "image" | "image2image" | "tts" | "stt" | "video" | "polling";
@@ -367,7 +368,7 @@ function SkillsCatalog({ query }: { query: string }) {
 }
 
 export function ResourcesClient({ initialTab }: { initialTab: ResourceTab }) {
-  const [tab, setTab] = useState<ResourceTab>(initialTab);
+  const tab = initialTab;
   const [section, setSection] = useState<DocSection>("quickstart");
   const [query, setQuery] = useState("");
   const filteredSections = useMemo(
@@ -375,15 +376,10 @@ export function ResourcesClient({ initialTab }: { initialTab: ResourceTab }) {
     [query],
   );
 
-  function changeTab(nextTab: ResourceTab) {
-    setTab(nextTab);
-    setQuery("");
-  }
-
   return (
     <div>
       <PageHeader
-        actions={<div className="segmented-control" role="group" aria-label="Resource type"><button aria-pressed={tab === "docs"} className={tab === "docs" ? "is-active" : ""} onClick={() => changeTab("docs")} type="button">Documentation</button><button aria-pressed={tab === "skills"} className={tab === "skills" ? "is-active" : ""} onClick={() => changeTab("skills")} type="button">Agent skills{AGENT_SKILLS_AVAILABLE ? "" : " · Coming soon"}</button></div>}
+        actions={<div className="segmented-control" role="group" aria-label="Resource type"><Link aria-current={tab === "docs" ? "page" : undefined} className={tab === "docs" ? "is-active" : ""} href="/docs">Documentation</Link><Link aria-current={tab === "skills" ? "page" : undefined} className={tab === "skills" ? "is-active" : ""} href="/docs/skills">Agent skills{AGENT_SKILLS_AVAILABLE ? "" : " · Coming soon"}</Link></div>}
         description={AGENT_SKILLS_AVAILABLE ? "Build against the API, understand asynchronous jobs, and install ready-made agent workflows." : "Build against the API and understand asynchronous jobs. Agent skills are coming soon."}
         eyebrow="Developer resources"
         title="Documentation & skills"

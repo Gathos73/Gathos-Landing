@@ -78,7 +78,7 @@ export function ProfileCard({ demo, user: initialUser }: { demo: boolean; user: 
             <Link href="/api/auth/github?link=1"><span className="service-icon service-icon--green"><UserIcon /></span><span><strong>Connect GitHub</strong><small>Link GitHub to this existing account</small></span></Link>
             <Link href="/api-keys"><span className="service-icon service-icon--violet"><KeyIcon /></span><span><strong>API keys</strong><small>Create or revoke your credentials</small></span></Link>
             <Link href="/subscription"><span className="service-icon service-icon--green"><CardIcon /></span><span><strong>Subscription</strong><small>Review plans and billing access</small></span></Link>
-            <Link href="/resources"><span className="service-icon service-icon--blue"><BookIcon /></span><span><strong>Documentation</strong><small>Integration guides and agent skills</small></span></Link>
+            <a href="/docs" target="_blank" rel="noopener noreferrer"><span className="service-icon service-icon--blue"><BookIcon /></span><span><strong>Documentation</strong><small>Integration guides and agent skills · opens in a new tab</small></span></a>
           </section>
         </div>
       </div>

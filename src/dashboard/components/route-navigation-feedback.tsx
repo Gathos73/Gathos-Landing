@@ -32,6 +32,7 @@ export function RouteNavigationFeedback({
     if (!(target instanceof Element)) return null;
     const element = target.closest<HTMLElement>("a[href], [data-navigation-href]");
     if (!element) return null;
+    if (element instanceof HTMLAnchorElement && element.target && element.target !== "_self") return null;
     const href = element instanceof HTMLAnchorElement
       ? element.href
       : element.dataset.navigationHref && dashboardPath(element.dataset.navigationHref);

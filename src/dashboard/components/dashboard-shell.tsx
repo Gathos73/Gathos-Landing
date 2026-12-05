@@ -30,6 +30,7 @@ type NavigationItem = {
   href: string;
   icon: ComponentType<IconProps>;
   label: string;
+  newTab?: boolean;
 };
 
 const NAVIGATION: NavigationItem[] = [
@@ -71,7 +72,8 @@ const NAVIGATION: NavigationItem[] = [
   },
   {
     description: "Guides, API reference, and skills",
-    href: "/resources",
+    href: "/docs",
+    newTab: true,
     icon: BookIcon,
     label: "Documentation & skills",
   },
@@ -100,7 +102,6 @@ const PAGE_TITLES = new Map([
   ["/generations", "Generations"],
   ["/subscription", "Subscription"],
   ["/voices", "Voices"],
-  ["/resources", "Documentation & skills"],
   ["/profile", "Profile"],
   ["/priority-support", "Priority support"],
 ]);
@@ -201,6 +202,10 @@ export function DashboardShell({ children, user: initialUser }: { children: Reac
   function openMatch(item: NavigationItem) {
     setQuery("");
     setMenuOpen(false);
+    if (item.newTab) {
+      window.open(item.href, "_blank", "noopener,noreferrer");
+      return;
+    }
     router.prefetch(item.href);
     router.push(item.href);
   }
@@ -249,40 +254,46 @@ export function DashboardShell({ children, user: initialUser }: { children: Reac
           <p className="sidebar-section-label">Workspace</p>
           {NAVIGATION.slice(0, 3).map((item) => {
             const Icon = item.icon;
-            const active = isActivePath(pathname, item.href);
+            const active = !item.newTab && isActivePath(pathname, item.href);
+            const NavigationLink = item.newTab ? "a" : Link;
             return (
-              <Link
+              <NavigationLink
                 aria-label={item.label}
                 aria-current={active ? "page" : undefined}
                 className={`sidebar-link ${active ? "is-active" : ""}`}
                 href={item.href}
                 key={item.href}
                 onClick={() => setMenuOpen(false)}
-                title={item.description}
+                title={item.newTab ? `${item.description} (opens in a new tab)` : item.description}
+                target={item.newTab ? "_blank" : undefined}
+                rel={item.newTab ? "noopener noreferrer" : undefined}
               >
                 <Icon />
                 <span>{item.label}</span>
-              </Link>
+              </NavigationLink>
             );
           })}
 
           <p className="sidebar-section-label sidebar-section-label--spaced">Account</p>
           {accountNav.map((item) => {
             const Icon = item.icon;
-            const active = isActivePath(pathname, item.href);
+            const active = !item.newTab && isActivePath(pathname, item.href);
+            const NavigationLink = item.newTab ? "a" : Link;
             return (
-              <Link
+              <NavigationLink
                 aria-label={item.label}
                 aria-current={active ? "page" : undefined}
                 className={`sidebar-link ${active ? "is-active" : ""}`}
                 href={item.href}
                 key={item.href}
                 onClick={() => setMenuOpen(false)}
-                title={item.description}
+                title={item.newTab ? `${item.description} (opens in a new tab)` : item.description}
+                target={item.newTab ? "_blank" : undefined}
+                rel={item.newTab ? "noopener noreferrer" : undefined}
               >
                 <Icon />
                 <span>{item.label}</span>
-              </Link>
+              </NavigationLink>
             );
           })}
         </nav>
@@ -376,7 +387,7 @@ export function DashboardShell({ children, user: initialUser }: { children: Reac
                       return (
                         <button
                           className="dashboard-search-result"
-                          data-navigation-href={item.href}
+                          data-navigation-href={item.newTab ? undefined : item.href}
                           data-navigation-label={item.label}
                           key={item.href}
                           onClick={() => openMatch(item)}
@@ -396,10 +407,10 @@ export function DashboardShell({ children, user: initialUser }: { children: Reac
                 </div>
               ) : null}
             </div>
-            <Link aria-label="Documentation & skills" className="topbar-docs-link" href="/resources">
+            <a aria-label="Documentation & skills (opens in a new tab)" className="topbar-docs-link" href="/docs" target="_blank" rel="noopener noreferrer">
               <BookIcon />
               <span>Docs</span>
-            </Link>
+            </a>
             <Link aria-label="Open profile" className="topbar-avatar" href="/profile">
               <UserIcon />
             </Link>

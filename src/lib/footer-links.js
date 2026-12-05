@@ -13,7 +13,7 @@ export const columns = [
     title: 'Product',
     links: [
       { label: 'APIs', href: '/#apis' },
-      { label: 'Documentation', href: (DASHBOARD_URL + "/docs/") },
+      { label: 'Documentation', href: "/docs" },
       { label: 'Video API', href: '/skills/text-to-video-api' },
       { label: 'Skills', href: '/skills' },
       { label: 'Pricing', href: '/#pricing' },

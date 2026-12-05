@@ -19,7 +19,7 @@ export function Heading({ title, cover }) {
 
 export function WorkflowCards() {
   return <div className="dc-three dc-workflows">
-    {skills.map(([key, tag, title, caption]) => <a key={key} href={DASHBOARD_URL + '/skills/'}>
+    {skills.map(([key, tag, title, caption]) => <a key={key} href="/docs/skills">
       <div className="dc-cover"><img src={art('agent-skills', key)} alt="" loading="lazy"/><b className="dc-badge">{tag}</b></div>
       <h3>{title}<i aria-hidden="true">↗</i></h3><p>{caption}</p>
     </a>)}

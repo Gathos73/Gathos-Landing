@@ -67,6 +67,12 @@ builds never overwrite editorial content in the backend.
 
 ## Vercel deployment and safe cutover
 
+API documentation is public at `/docs`, with the agent skills tab at
+`/docs/skills`. These routes do not require a dashboard session. Dashboard
+documentation links open in a new tab; former dashboard resources/docs/skills
+URLs redirect to their public destinations. Existing `/skills` editorial URLs
+remain available. The installable agent catalog retains its coming-soon state.
+
 Keep the existing Cloudflare Worker and the old projects running during preview
 validation. Building or deploying this app does not change Cloudflare settings.
 

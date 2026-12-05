@@ -259,9 +259,9 @@ export function PrioritySupportClient({
             <Link className="button button-primary" href="/subscription">
               Upgrade to Enterprise
             </Link>
-            <Link className="button button-secondary" href="/resources">
+            <a className="button button-secondary" href="/docs" target="_blank" rel="noopener noreferrer">
               Read documentation
-            </Link>
+            </a>
           </div>
         </div>
       </div>

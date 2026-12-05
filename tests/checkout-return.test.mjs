@@ -5,6 +5,13 @@ import { startCheckoutFixture, CHECKOUTS, COOKIE } from './helpers/checkout-fixt
 test('checkout returns preserve identity, cancellation and ownership in the built application', {timeout:60000}, async t=>{
   const fixture=await startCheckoutFixture();t.after(fixture.close)
   const get=(path,signedIn=false)=>fetch(fixture.origin+path,{redirect:'manual',headers:signedIn?{cookie:COOKIE}:{}})
+  const profile=await get('/dashboard/profile',true)
+  assert.equal(profile.status,200)
+  const profileHtml=await profile.text()
+  const docsLinks=profileHtml.match(/<a\b[^>]*href="\/docs"[^>]*>/g)||[]
+  assert.ok(docsLinks.length>=3,'sidebar, topbar, and profile documentation links are public')
+  for(const link of docsLinks){assert.match(link,/target="_blank"/);assert.match(link,/rel="noopener noreferrer"/)}
+  assert.doesNotMatch(profileHtml,/href="\/dashboard\/resources"/)
   let result=await get('/dashboard/checkout?plan=starter&priority=1&cancelled=1')
   assert.equal(result.status,307)
   assert.equal(result.headers.get('location'),'/dashboard/login?plan=starter&priority=1&cancelled=1')

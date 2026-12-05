@@ -44,6 +44,19 @@ test('single production build preserves marketing SEO and isolated dashboard and
  t.after(async()=>{child.kill('SIGTERM');backend.closeAllConnections();await new Promise(r=>backend.close(r))})
  for(let i=0;i<100;i++){if(child.exitCode!==null)assert.fail(output);try{await fetch(temporary);break}catch{await new Promise(r=>setTimeout(r,100))}}
  const request=(path,options={})=>fetch(temporary+path,{redirect:'manual',...options})
+ for (const [path, title] of [['/docs', 'API documentation'], ['/docs/skills', 'Agent skills']]) {
+  const response = await request(path)
+  assert.equal(response.status, 200, path)
+  const html = await response.text()
+  assert.ok(html.includes(title), path)
+  assert.ok(html.includes(`href="https://gathos.com${path}"`), path)
+  assert.doesNotMatch(html, /Search workspace|Loading partner workspace/)
+ }
+ for (const [path, destination] of [['/dashboard/docs','/docs'], ['/dashboard/documentation','/docs'], ['/dashboard/resources','/docs'], ['/dashboard/resources?tab=skills','/docs/skills'], ['/dashboard/skills','/docs/skills']]) {
+  const response = await request(path)
+  assert.equal(response.status, 308, path)
+  assert.equal(response.headers.get('location'), destination, path)
+ }
  let r=await request('/api/public/plans',{headers:{cookie:'gathos_session=must-not-reach-public-pricing'}});assert.equal(r.status,200);assert.equal((await r.json()).window_seconds,14400);assert.match(r.headers.get('cache-control'),/no-store/);assert.equal(r.headers.get('set-cookie'),null)
  r=await request('/');assert.equal(r.status,200,output);assert.match(await r.text(),/<h1[ >]/)
  for(const {kind,data} of catalog){
@@ -61,7 +74,10 @@ test('single production build preserves marketing SEO and isolated dashboard and
  r=await request('/blog/old-slug');assert.equal(r.status,308);assert.equal(r.headers.get('location'),'/blog/new-slug')
  r=await request('/preview/fixture');assert.equal(r.status,200);assert.match(r.headers.get('cache-control'),/no-store/);assert.match(await r.text(),/Draft preview/)
  offline=true;r=await request('/blog/temporarily-offline');assert.equal(r.status,503);assert.equal(r.headers.get('retry-after'),'60');offline=false
- r=await request('/sitemap.xml');assert.equal(r.status,200);assert.match(await r.text(),/<urlset>/)
+ r=await request('/sitemap.xml');assert.equal(r.status,200)
+ const sitemap=await r.text();assert.match(sitemap,/<urlset>/)
+ assert.match(sitemap,/<loc>https:\/\/gathos.com\/docs<\/loc>/)
+ assert.match(sitemap,/<loc>https:\/\/gathos.com\/docs\/skills<\/loc>/)
  r=await request('/dashboard/login');assert.equal(r.status,200);let html=await r.text();assert.match(html,/Sign in|Welcome back/);assert.match(r.headers.get('x-robots-tag'),/noindex/)
  const chunks=[...html.matchAll(/src="([^\"]+\/_next\/[^\"]+|\/_next\/[^\"]+)"/g)].map(x=>x[1]);assert.ok(chunks.length)
  r=await request(chunks[0]);assert.equal(r.status,200)

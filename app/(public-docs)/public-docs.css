@@ -1,0 +1,16 @@
+.public-docs-header, .public-docs-main, .public-docs-footer { max-width: 1280px; margin: 0 auto; padding: 28px 32px; }
+.public-docs-header { display: flex; align-items: center; justify-content: space-between; gap: 24px; border-bottom: 1px solid var(--border); }
+.public-docs-brand { font-family: var(--font-instrument-serif), Georgia, serif; font-size: 34px; }
+.public-docs-header nav, .public-docs-footer { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }
+.public-docs-header nav > a:hover, .public-docs-footer a:hover { text-decoration: underline; }
+.public-docs-main { min-height: 65vh; padding-top: 48px; padding-bottom: 64px; }
+.public-docs-footer { border-top: 1px solid var(--border); color: var(--muted); }
+.public-docs-main .segmented-control a { padding: 8px 14px; border-radius: 7px; color: var(--muted); white-space: nowrap; }
+.public-docs-main .segmented-control a:hover { color: var(--ink); }
+.public-docs-main .segmented-control a.is-active { background: var(--white); color: var(--ink); box-shadow: var(--shadow-sm); }
+@media (max-width: 640px) {
+  .public-docs-header, .public-docs-main, .public-docs-footer { padding-left: 20px; padding-right: 20px; }
+  .public-docs-header { align-items: flex-start; flex-direction: column; gap: 12px; }
+  .public-docs-header nav { gap: 14px; }
+  .public-docs-main { padding-top: 28px; }
+}

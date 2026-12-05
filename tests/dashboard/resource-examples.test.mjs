@@ -7,7 +7,7 @@ import vm from 'node:vm';
 import ts from 'typescript';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { REQUEST_EXAMPLES, EXAMPLE_LANGUAGES, requestExample } from '../../src/dashboard/lib/resource-examples.ts';
+import { REQUEST_EXAMPLES, EXAMPLE_LANGUAGES, requestExample } from '../../src/resources/resource-examples.ts';
 
 for (const [name, example] of Object.entries(REQUEST_EXAMPLES)) {
   test(`${name}: copyable examples have valid shell, Python, and JavaScript syntax`, () => {
@@ -62,12 +62,12 @@ for (const name of ['video', 'conditionedVideo']) {
 }
 
 test('rendered STT documentation includes the public workflow without model references', () => {
-  const source = readFileSync(new URL('../../src/dashboard/components/resources-client.tsx', import.meta.url), 'utf8') + '\nexport { DocArticle };';
+  const source = readFileSync(new URL('../../src/resources/resources-client.tsx', import.meta.url), 'utf8') + '\nexport { DocArticle };';
   const output = ts.transpileModule(source, { compilerOptions: { target: ts.ScriptTarget.ES2017, module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX } }).outputText;
   const require = createRequire(import.meta.url);
   const exports = {};
   vm.runInNewContext(output, { exports, require: (id) => {
-    if (id === '@/dashboard/lib/resource-examples') return { REQUEST_EXAMPLES, EXAMPLE_LANGUAGES, requestExample, API_BASE: 'https://api.gathos.com/api/v1' };
+    if (id === '@/resources/resource-examples') return { REQUEST_EXAMPLES, EXAMPLE_LANGUAGES, requestExample, API_BASE: 'https://api.gathos.com/api/v1' };
     if (id === '@/dashboard/components/icons') return new Proxy({}, { get: () => () => null });
     if (id === '@/dashboard/components/page-header') return { PageHeader: () => null };
     return require(id);
