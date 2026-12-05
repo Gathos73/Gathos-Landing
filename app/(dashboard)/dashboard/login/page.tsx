@@ -13,7 +13,7 @@ import { findPlanOffer } from "@/dashboard/lib/plan-catalog";
 
 export const metadata: Metadata = { title: "Sign in" };
 
-type LoginPageProps = { searchParams: Promise<{ error?: string; logged_out?: string; plan?: string; checkout?: string; returnTo?: string | string[]; signup?: string; priority?: string }> };
+type LoginPageProps = { searchParams: Promise<{ error?: string; logged_out?: string; plan?: string; checkout?: string; returnTo?: string | string[]; signup?: string; cancelled?: string; priority?: string }> };
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://gathos.com";
 
@@ -35,13 +35,13 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
   const [user, parameters] = await Promise.all([getCurrentUser(), searchParams]);
   const plan = selectedPlan(parameters.plan);
   const checkout = selectedCheckout(parameters.checkout);
-  const destination = safeLoginDestination(parameters.returnTo, plan, checkout, parameters.priority === "1");
+  const destination = safeLoginDestination(parameters.returnTo, plan, checkout, parameters.priority === "1", parameters.cancelled === "1");
   if (user) redirect(destination);
   const redeemingOffer = destination.startsWith("/redeem/");
   const catalog = plan ? await getPublicPlanCatalog() : null;
   const chosenOffer = plan && catalog ? findPlanOffer(catalog, plan, parameters.priority === "1")?.selected : null;
   const dashboardOrigin = process.env.APP_ORIGIN || process.env.NEXT_PUBLIC_DASHBOARD_URL || "https://gathos.com";
-  const purchasePath = purchaseDestination(plan, checkout, parameters.priority === "1");
+  const purchasePath = purchaseDestination(plan, checkout, parameters.priority === "1", parameters.cancelled === "1");
   const oauthReturnTo = destination !== "/" && (destination === purchasePath || destination.startsWith("/redeem/"))
     ? dashboardUrl(destination, dashboardOrigin)
     : trustedOAuthReturnTo(destination, dashboardUrl("/", dashboardOrigin));

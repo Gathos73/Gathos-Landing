@@ -24,6 +24,6 @@ export default async function CheckoutPage({
     );
   }
   const user = await getCurrentUser();
-  if (!user) redirect("/login?plan=" + encodeURIComponent(plan) + (priority ? "&priority=1" : ""));
+  if (!user) redirect("/login?plan=" + encodeURIComponent(plan) + (priority ? "&priority=1" : "") + (parameters.cancelled === "1" ? "&cancelled=1" : ""));
   return <CheckoutStart priorityPlan={priority} plan={plan} userId={user.userId} cancelled={parameters.cancelled === "1"} />;
 }

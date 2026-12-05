@@ -87,3 +87,12 @@ test('offer redemption survives password signup and all OAuth providers', async 
   assert.equal(purchase.safeLoginDestination('//evil.test/redeem/token', null, null), '/');
   assert.equal(purchase.safeLoginDestination(destination + '?redirect=https://evil.test', null, null), '/');
 });
+
+test('cancelled checkout survives login without becoming a fresh payment attempt', async () => {
+  const values={plan:'pro',priority:'1',cancelled:'1'};
+  const destination='/checkout?plan=pro&priority=1&cancelled=1';
+  const tree=await loadPage()({searchParams:Promise.resolve(values)});
+  assert.equal(find(tree,node=>node.type==='LoginForm').props.destination,destination);
+  assertOAuthReturnTo(tree,destination);
+  await assert.rejects(loadPage({userId:'existing'})({searchParams:Promise.resolve(values)}),error=>error.message===`redirect:${destination}`);
+});

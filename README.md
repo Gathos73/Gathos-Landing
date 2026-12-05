@@ -123,3 +123,22 @@ For Vercel previews, each BFF checks the browser's exact APP_ORIGIN before
 forwarding. Only validated requests use NEXT_PUBLIC_SITE_URL's canonical origin
 for the server-to-server backend hop. Missing or foreign browser origins remain
 rejected for mutations. This does not change the production backend allowlist.
+
+## Checkout return verification
+
+The built app has local fixture tests for confirmed, trial-active, pending,
+failed, inactive and missing checkouts. Browser checks cover pending-to-confirmed
+polling, backend ownership validation, and cancelled returns without automatic
+checkout creation. Signed-out cancellation returns retain `cancelled=1` and
+priority selection through login. These tests make no Dodo requests and do not
+claim to verify a payment-provider webhook.
+
+A read-only check on December 5, 2026 found dev-api.gathos.com healthy, with
+checkout/status endpoints, an isolated `gathos_dev` database and `dev_` cookies.
+Its deployed backend was revision `1837063` from November 29. The active service
+had no DODO_API_KEY or explicit DODO_ENVIRONMENT; its code defaults to live mode.
+Do not use it for sandbox checkout until Dodo test credentials, test catalog
+products, and test webhook signing/configuration are supplied. Its configured
+DASHBOARD_URL is https://dev-dashboard.gathos.com, so return URLs must also be
+aligned with the chosen unified test deployment before testing the full loop.
+Production configuration and the Cloudflare Worker were not changed.
