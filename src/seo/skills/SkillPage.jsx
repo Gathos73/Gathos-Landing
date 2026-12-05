@@ -121,7 +121,7 @@ export default function SkillPage() {
       </section>
 
       {/* Workflow */}
-      <section className="py-12">
+      {Array.isArray(page.workflowSteps) && page.workflowSteps.length > 0 && <section className="py-12">
         <div className="max-w-4xl mx-auto px-6">
           <h2 className="font-editorial text-[clamp(1.7rem,3.5vw,2.3rem)] tracking-[-0.02em] text-black mb-8">
             The 4-step workflow
@@ -138,7 +138,7 @@ export default function SkillPage() {
             ))}
           </div>
         </div>
-      </section>
+      </section>}
 
       {/* Price comparison table */}
       <section className="py-12">

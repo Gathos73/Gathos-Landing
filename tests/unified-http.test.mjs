@@ -18,7 +18,11 @@ test('single production build preserves marketing SEO and isolated dashboard and
   if(u.pathname==='/sitemap.xml'){res.setHeader('Content-Type','application/xml');res.end('<urlset><url><loc>https://gathos.com/blog</loc></url></urlset>');return}
   if(u.pathname==='/api/content/preview') data={kind:'blog',item:catalog.find(x=>x.kind==='blog').data}
   else if(parts[0]==='api'&&parts[1]==='content'&&parts.length===4){
-   if(parts[3]==='old-slug')data={redirect:'new-slug'}
+   if(parts[2]==='skill'&&parts[3]==='without-workflow'){
+    const {workflowSteps,...published}=catalog.find(x=>x.kind==='skill').data
+    data={item:{...published,slug:'without-workflow'}}
+   }
+   else if(parts[3]==='old-slug')data={redirect:'new-slug'}
    else {const row=catalog.find(x=>x.kind===parts[2]&&x.data.slug===parts[3]);if(row)data={item:row.data};else res.statusCode=404}
   }else if(u.pathname==='/api/content'){
    const all=catalog.filter(x=>x.kind===u.searchParams.get('kind')).map(x=>x.data),size=Number(u.searchParams.get('page_size')||12),page=Number(u.searchParams.get('page')||1)
@@ -52,6 +56,8 @@ test('single production build preserves marketing SEO and isolated dashboard and
  }
  r=await request('/blog?page=2&utm_source=test');assert.equal(r.status,200);assert.match(await r.text(),/href="https:\/\/gathos.com\/blog\?page=2"/)
  r=await request('/missing-page');assert.equal(r.status,404);assert.match(r.headers.get('x-robots-tag'),/noindex/)
+ r=await request('/skills/without-workflow');assert.equal(r.status,200)
+ const skillHtml=await r.text();assert.match(skillHtml,/<h1[ >]/);assert.match(skillHtml,/application\/ld\+json/);assert.doesNotMatch(skillHtml,/The 4-step workflow/)
  r=await request('/blog/old-slug');assert.equal(r.status,308);assert.equal(r.headers.get('location'),'/blog/new-slug')
  r=await request('/preview/fixture');assert.equal(r.status,200);assert.match(r.headers.get('cache-control'),/no-store/);assert.match(await r.text(),/Draft preview/)
  offline=true;r=await request('/blog/temporarily-offline');assert.equal(r.status,503);assert.equal(r.headers.get('retry-after'),'60');offline=false
