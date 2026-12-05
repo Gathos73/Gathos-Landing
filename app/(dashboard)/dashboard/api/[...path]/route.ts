@@ -237,6 +237,11 @@ function requestHeaders(request: NextRequest, upstreamPath: string): Headers {
   for (const name of HOP_BY_HOP_HEADERS) headers.delete(name);
   for (const name of CLIENT_IDENTITY_HEADERS) headers.delete(name);
   headers.delete("accept-encoding");
+  // forward() has already checked the browser's exact preview origin. The
+  // backend accepts the canonical site origin for this server-to-server hop.
+  if (process.env.VERCEL_ENV === "preview" && headers.has("origin")) {
+    headers.set("origin", new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://gathos.com").origin);
+  }
   headers.set("x-gathos-client", "dashboard-bff");
   signClientAddress(request.headers, headers, request.method, upstreamPath);
   return headers;

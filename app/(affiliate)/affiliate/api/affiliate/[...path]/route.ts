@@ -52,6 +52,10 @@ async function forward(request: NextRequest, context: { params: Promise<{ path: 
   upstreamUrl.search = request.nextUrl.search;
   const headers = new Headers(request.headers);
   for (const key of ["host", "content-length", "connection", "x-forwarded-for", "x-real-ip"]) headers.delete(key);
+  // Only reached after the browser's origin was checked above.
+  if (process.env.VERCEL_ENV === "preview" && origin) {
+    headers.set("origin", new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://gathos.com").origin);
+  }
   headers.set("x-gathos-client", "affiliate-dashboard-bff");
   try {
     const upstream = await fetch(upstreamUrl, {

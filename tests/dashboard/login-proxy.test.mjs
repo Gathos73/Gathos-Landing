@@ -157,3 +157,21 @@ test('Vercel previews keep cookies local while production retains shared-domain 
     }
   }
 });
+
+test('preview validates the browser before forwarding its canonical backend origin', async (t) => {
+  const previous = process.env.VERCEL_ENV;
+  process.env.VERCEL_ENV = 'preview';
+  t.after(() => { if (previous === undefined) delete process.env.VERCEL_ENV; else process.env.VERCEL_ENV = previous; });
+  let calls = 0;
+  t.mock.method(globalThis, 'fetch', async (url, options) => {
+    calls += 1;
+    assert.equal(options.headers.get('origin'), 'https://gathos.com');
+    return Response.json({ ok: true });
+  });
+  assert.equal((await route.POST(request('POST', 'https://attacker.example'), context)).status, 403);
+  const missingOrigin = request('POST'); missingOrigin.headers.delete('origin');
+  assert.equal((await route.POST(missingOrigin, context)).status, 403);
+  assert.equal(calls, 0);
+  assert.equal((await route.POST(request('POST'), context)).status, 200);
+  assert.equal(calls, 1);
+});

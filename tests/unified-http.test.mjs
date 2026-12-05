@@ -26,6 +26,7 @@ test('single production build preserves marketing SEO and isolated dashboard and
   }else if(u.pathname==='/api/plans'){
    assert.equal(req.headers.cookie,undefined);data={plans:[],window_seconds:14400}
   }else if(u.pathname==='/api/dashboard-auth/login'){
+   assert.equal(req.headers.origin,'https://gathos.com')
    res.setHeader('Set-Cookie',['session=fixture; Path=/; HttpOnly; SameSite=Lax','secondary=fixture; Path=/; HttpOnly']);data={ok:true}
   }else if(['/api/affiliate/auth/me','/api/auth/me'].includes(u.pathname)){res.statusCode=401;data={error:'unauthorized'}}
   else data={items:[],plans:[]}
@@ -34,7 +35,7 @@ test('single production build preserves marketing SEO and isolated dashboard and
  const upstream=await listen(backend)
  const portServer=http.createServer();const temporary=await listen(portServer);const port=new URL(temporary).port;await new Promise(r=>portServer.close(r))
  let output=''
- const child=spawn(process.execPath,['node_modules/next/dist/bin/next','start','--hostname','127.0.0.1','--port',port],{cwd:process.cwd(),env:{...process.env,BACKEND_URL:upstream,CONTENT_API_URL:upstream,APP_ORIGIN:temporary,SESSION_SECRET:'fixture-only-test-secret',NEXT_TELEMETRY_DISABLED:'1'},stdio:['ignore','pipe','pipe']})
+ const child=spawn(process.execPath,['node_modules/next/dist/bin/next','start','--hostname','127.0.0.1','--port',port],{cwd:process.cwd(),env:{...process.env,BACKEND_URL:upstream,CONTENT_API_URL:upstream,APP_ORIGIN:temporary,SESSION_SECRET:'fixture-only-test-secret',VERCEL_ENV:'preview',NEXT_TELEMETRY_DISABLED:'1'},stdio:['ignore','pipe','pipe']})
  child.stdout.on('data',x=>output+=x);child.stderr.on('data',x=>output+=x)
  t.after(async()=>{child.kill('SIGTERM');backend.closeAllConnections();await new Promise(r=>backend.close(r))})
  for(let i=0;i<100;i++){if(child.exitCode!==null)assert.fail(output);try{await fetch(temporary);break}catch{await new Promise(r=>setTimeout(r,100))}}

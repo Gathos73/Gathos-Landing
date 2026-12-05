@@ -118,3 +118,8 @@ callback's cookies. Email sessions can use host-only preview cookies; full socia
 login and payment returns require a staging backend/domain configuration before
 they can be treated as verified. Do not change production OAuth allowlists,
 callback URLs or billing settings merely to make preview tests pass.
+
+For Vercel previews, each BFF checks the browser's exact APP_ORIGIN before
+forwarding. Only validated requests use NEXT_PUBLIC_SITE_URL's canonical origin
+for the server-to-server backend hop. Missing or foreign browser origins remain
+rejected for mutations. This does not change the production backend allowlist.
