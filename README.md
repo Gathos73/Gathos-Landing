@@ -24,7 +24,7 @@ belong in public environment variables.
 ```sh
 npm run lint
 npm run test:unit
-npm run test:cloudflare
+npm run test:service-worker
 npm run build
 npm run test:integration
 npm start
@@ -65,7 +65,7 @@ The original catalog sources remain available for explicit export only:
 tool for this export; it does not serve or build the deployed web app. Normal
 builds never overwrite editorial content in the backend.
 
-## Vercel deployment and safe cutover
+## Vercel deployment
 
 API documentation is public at `/docs`, with the agent skills tab at
 `/docs/skills`. These routes do not require a dashboard session. Dashboard
@@ -73,49 +73,31 @@ documentation links open in a new tab; former dashboard resources/docs/skills
 URLs redirect to their public destinations. Existing `/skills` editorial URLs
 remain available. The installable agent catalog retains its coming-soon state.
 
-Keep the existing Cloudflare Worker and the old projects running during preview
-validation. Building or deploying this app does not change Cloudflare settings.
+The unified Next.js app serves marketing, `/dashboard`, and `/affiliate` from
+one Vercel project. The former dashboard proxy route is detached; no Cloudflare
+Worker deployment is used. Its retired source and configuration remain in Git
+history at commit `9622889` if needed for incident recovery.
 
-1. Deploy this repository using the **Next.js** framework. Use the repository
-   root for the standalone Gathos-Landing repository, or `landing/` if deploying
-   the parent workspace. Remove old Vite `dist` output-directory overrides and
-   old serverless function overrides. `vercel.json` selects native Next.js.
-2. Configure the variables in `.env.example`. Production uses
-   `APP_ORIGIN=https://gathos.com`, `COOKIE_DOMAIN=.gathos.com`, and the current
-   backend origins. Copy any server-only dashboard BFF secrets from the existing
-   project's environment without exposing them to the browser. On previews,
-   leave APP_ORIGIN and COOKIE_DOMAIN unset. Keep public canonical values on
-   gathos.com. VITE_SITE_URL/API_BASE_URL/ASSET_BASE_URL/GA_ID are supported as
-   transitional aliases; migrate to NEXT_PUBLIC variables.
-3. Validate the preview directly: home/blog/SEO pages, dashboard email/social
-   login, desktop authorization, checkout/return, account reads, affiliate
-   login/referral/payout pages, and CSS across all three sections. Preview hosts
-   must be allowed where the backend validates OAuth return destinations/CORS;
-   never broaden these checks to arbitrary hosts. Full payments and payouts
-   require controlled end-to-end verification with the configured backend.
-4. Promote the verified unified deployment to the existing landing project
-   serving gathos.com. Leave the Worker active initially: dashboard traffic
-   continues reaching the known-good standalone dashboard until cutover.
-5. Once the unified production deployment is ready, remove only the
-   `gathos.com/dashboard*` Worker route. Keep proxied root DNS pointing to the
-   landing Vercel project. The native unified routes then serve `/dashboard`.
-   Keep the dashboard cache-bypass rule; add an equivalent bypass for
-   `/affiliate` and `/affiliate/*`. Exclude both subtrees, `/preview/*`, and
-   `/_next/data/*` from any broad Cache Everything rules. Never cache responses
-   with sessions or ignore origin no-store/private headers.
-6. Attach dashboard.gathos.com and affiliate.gathos.com to the unified Vercel
-   project when retiring their old projects. Host-specific permanent redirects
-   preserve paths and query strings and avoid doubling the mount prefix.
-   Until then, retain the old deployments' redirects. Keep backend OAuth URLs
-   and cookie settings on the same existing gathos.com API domain. Configure
-   backend affiliate return URLs to https://gathos.com/affiliate.
-7. Verify live login, cookies, checkout callbacks, streaming/downloads, static
-   chunks, and marketing canonical tags before retiring old deployments. If
-   needed, reattach the existing Worker route to roll dashboard traffic back.
-
-The active Worker source and its original setup instructions are retained in
-[cloudflare/](cloudflare/README.md). They are transitional infrastructure and
-are deliberately not deployed or removed by this app's build.
+1. Deploy using the **Next.js** framework. Use the repository root for the
+   standalone Gathos-Landing repository, or `landing/` in the parent workspace.
+   `vercel.json` selects native Next.js; do not restore Vite `dist` overrides.
+2. Configure `.env.example` for the deployment environment. Production uses
+   `APP_ORIGIN=https://gathos.com`, `COOKIE_DOMAIN=.gathos.com`, and production
+   backend origins. Keep secrets server-only. Preview variables must be scoped
+   to the intended branch, with its own backend and matching cookie prefix.
+   Never promote a dev-backed preview without rebuilding with production values.
+3. Validate preview routes, login, checkout returns, account reads, affiliate
+   screens, and public SEO before publishing. Keep backend OAuth allowlists
+   restricted to configured hosts. Test payments against the dev backend.
+4. Keep Cloudflare DNS proxied to the landing Vercel project. Retain the
+   **Bypass private app cache** rule for `/dashboard`, `/affiliate`, their
+   subtrees, `/api/*`, `/preview/*`, and `/_next/data/*`. Respect origin private
+   and no-store headers. This cache rule is independent of Workers.
+5. Keep legacy subdomain URLs working through their existing deployments or
+   host-specific redirects on the unified project. Preserve paths and queries.
+   Backend production OAuth callbacks remain on api.gathos.com.
+6. Verify live routes, sessions, static assets, and canonical metadata after
+   deployment. Use Vercel deployment rollback for frontend release recovery.
 
 Preview verification requires separate attention to OAuth: the current backend
 accepts OAuth return URLs only on its configured Gathos hosts, and its OAuth

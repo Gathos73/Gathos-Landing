@@ -13,7 +13,7 @@
     "export:editorial": "node scripts/export-editorial.mjs",
     "test:editorial": "node --test tests/content-loader.test.mjs",
     "test:desktop": "node --test tests/desktop-auth.test.mjs",
-    "test:cloudflare": "node --test tests/dashboard-worker.test.mjs tests/service-worker.test.mjs",
+    "test:service-worker": "node --test tests/service-worker.test.mjs",
     "typecheck": "tsc --noEmit",
     "test:unit": "node --test tests/content-loader.test.mjs tests/desktop-auth.test.mjs tests/dashboard/*.test.mjs src/dashboard/lib/generation-request.test.mjs",
     "test:integration": "node --test tests/unified-http.test.mjs tests/checkout-return.test.mjs"

@@ -18,7 +18,7 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run test:unit
-      - run: npm run test:cloudflare
+      - run: npm run test:service-worker
       - run: npm run build
         env:
           NEXT_TELEMETRY_DISABLED: '1'
