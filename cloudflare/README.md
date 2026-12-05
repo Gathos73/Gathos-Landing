@@ -1,5 +1,26 @@
 # Cloudflare dashboard routing
 
+## Unified production cutover — December 5, 2026
+
+The unified Next.js app in this repository now serves marketing, `/dashboard`,
+and `/affiliate` from the landing Vercel project. The transitional
+`gathos.com/dashboard*` Worker route has been removed. The Worker and standalone
+dashboard deployment are retained for rollback, with workers.dev and preview
+URLs still disabled. `wrangler.jsonc` intentionally has no routes so a normal
+deployment does not reconnect the retired proxy.
+
+The active **Bypass private app cache** rule covers `/dashboard`, `/affiliate`,
+their subtrees, `/api/*`, `/preview/*`, and `/_next/data/*` on gathos.com.
+
+To roll back dashboard routing, reattach `gathos.com/dashboard*` to
+`gathos-dashboard-router` in Cloudflare, with fail-closed enabled. Keep the cache
+bypass. The previous landing deployment is
+`CEFMECTPhs8nppMxacXJ67BAr93r` (commit `8e9bb98`); the unified release is
+`3GCTAFuqNyWLA2yuegTG4PdiUzUA` (commit `5d1c54f`). Never promote the dev-backed
+preview to production without rebuilding with production environment variables.
+
+The setup below documents the earlier proxy deployment and its rollback wiring.
+
 ```text
 gathos.com/dashboard[/...] -> Cloudflare Worker -> gathos-dashboard.vercel.app/dashboard[/...]
 gathos.com/other-paths     -> existing landing origin
@@ -16,9 +37,9 @@ The dashboard must still be built with `basePath: "/dashboard"`. The Worker
 does not strip this prefix. No Vercel rewrites or Microfrontends group is used.
 Affiliate remains on its existing host for this first migration.
 
-## Live deployment — December 5, 2026
+## Earlier proxy deployment — December 5, 2026
 
-The router is active in the account that owns `gathos.com` (pinned in
+The router was deployed in the account that owns `gathos.com` (pinned in
 `wrangler.jsonc`). Its Route is `gathos.com/dashboard*`, with fail-closed enabled;
 workers.dev and preview URLs are disabled. The zone's `Bypass dashboard cache`
 rule is active for `/dashboard` and `/dashboard/*`.
