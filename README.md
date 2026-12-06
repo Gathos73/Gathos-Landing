@@ -93,8 +93,11 @@ history at commit `9622889` if needed for incident recovery.
    **Bypass private app cache** rule for `/dashboard`, `/affiliate`, their
    subtrees, `/api/*`, `/preview/*`, and `/_next/data/*`. Respect origin private
    and no-store headers. This cache rule is independent of Workers.
-5. Keep legacy subdomain URLs working through their existing deployments or
-   host-specific redirects on the unified project. Preserve paths and queries.
+5. Legacy dashboard and affiliate `.com`/`.live` domains are assigned to the
+   unified project. Host-specific permanent redirects preserve paths and queries
+   and avoid duplicate mount prefixes. The same redirects support the stable
+   `gathos-dashboard.vercel.app` and `gathos-affiliate.vercel.app` aliases.
+   Keep these aliases assigned to this project when retiring old deployments.
    Backend production OAuth callbacks remain on api.gathos.com.
 6. Verify live routes, sessions, static assets, and canonical metadata after
    deployment. Use Vercel deployment rollback for frontend release recovery.

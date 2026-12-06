@@ -13,9 +13,12 @@ const config: NextConfig = {
     NEXT_PUBLIC_GA_ID: process.env.NEXT_PUBLIC_GA_ID || process.env.VITE_GA_ID || "",
   },
   async redirects() {
-    return ["dashboard", "affiliate"].flatMap((app) => ["com", "live"].flatMap((tld) => [
-      { source: `/${app}/:path*`, has: [{ type: "host" as const, value: `${app}.gathos.${tld}` }], destination: `https://gathos.com/${app}/:path*`, permanent: true },
-      { source: "/:path*", has: [{ type: "host" as const, value: `${app}.gathos.${tld}` }], destination: `https://gathos.com/${app}/:path*`, permanent: true },
+    return ["dashboard", "affiliate"].flatMap((app) => [
+      ...["com", "live"].map((tld) => `${app}.gathos.${tld}`),
+      `gathos-${app}.vercel.app`,
+    ].flatMap((host) => [
+      { source: `/${app}/:path*`, has: [{ type: "host" as const, value: host }], destination: `https://gathos.com/${app}/:path*`, permanent: true },
+      { source: "/:path*", has: [{ type: "host" as const, value: host }], destination: `https://gathos.com/${app}/:path*`, permanent: true },
     ]));
   },
   async headers() {
