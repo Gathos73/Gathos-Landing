@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import ts from 'typescript';
+import * as sessionUserRequest from '../../src/dashboard/lib/session-user-request.ts';
 
 const source = await readFile(new URL('../../src/dashboard/lib/server-user.ts', import.meta.url), 'utf8');
 const compiled = ts.transpileModule(source, {
@@ -24,7 +25,7 @@ test('layout rechecks a copied signed cookie and fails closed after revocation',
       : Response.json({ error: 'unauthorized' }, { status: 401 });
   });
   const dependencies = {
-    'server-only': {}, react: { cache: fn => fn },
+    './session-user-request': sessionUserRequest, 'server-only': {}, react: { cache: fn => fn },
     'next/headers': { cookies: async () => ({ get: () => hasCookie ? { value: 'same-copied-cookie' } : undefined }) },
     '@/dashboard/lib/redirect': { redirect: () => { throw new Error('redirect'); } },
     '@/dashboard/lib/cookie-names': { cookieName: name => name },

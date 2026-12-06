@@ -4,7 +4,7 @@ import { redirect } from "@/dashboard/lib/redirect";
 
 import { AppAnalytics } from "@/shared/app-analytics";
 import { getCurrentUser, isDemoMode } from "@/dashboard/lib/server-user";
-import { creatorCoupon, purchaseQuery, selectedPlan } from "@/dashboard/lib/purchase";
+import { creatorCoupon, hasCurrentPlan, purchaseQuery, selectedPlan } from "@/dashboard/lib/purchase";
 import { CheckoutStart } from "./checkout-start";
 
 export const metadata: Metadata = { title: "Checkout" };
@@ -28,6 +28,7 @@ export default async function CheckoutPage({
   const coupon = creatorCoupon(plan, priority, parameters.coupon);
   const user = await getCurrentUser();
   if (!user) redirect(`/login?${purchaseQuery(plan, priority, parameters.cancelled === "1", coupon)}`);
+  if (coupon && hasCurrentPlan(user, "creator")) redirect("/subscription");
   if (isDemoMode() && coupon) {
     return <main className="purchase-page"><div className="purchase-content">
       <p className="eyebrow">Local checkout preview</p>

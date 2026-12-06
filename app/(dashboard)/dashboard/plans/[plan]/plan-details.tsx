@@ -9,9 +9,9 @@ import { creatorCoupon, purchaseDestination } from "@/dashboard/lib/purchase";
 
 const productIcons = { image: Image, image2image: Layers3, tts: AudioLines, stt: Mic, video: Video };
 
-export function PlanDetails({ plan, selectedPriority, coupon, windowSeconds, trialDays, trialEligible, siteUrl, children }: {
+export function PlanDetails({ plan, selectedPriority, coupon, windowSeconds, trialDays, trialEligible, replacingSubscription, siteUrl, children }: {
   plan: PublicPlan; selectedPriority: boolean; coupon?: string; windowSeconds: number;
-  trialDays: number; trialEligible: boolean | null; siteUrl: string; children: ReactNode;
+  trialDays: number; trialEligible: boolean | null; replacingSubscription: boolean; siteUrl: string; children: ReactNode;
 }) {
   const [priority, setPriority] = useState(Boolean(plan.priority_option && selectedPriority));
   const selected = priority && plan.priority_option ? plan.priority_option : plan;
@@ -19,6 +19,8 @@ export function PlanDetails({ plan, selectedPriority, coupon, windowSeconds, tri
   const recurring = selected.billing_interval !== "none";
   const offerTrial = recurring && trialEligible !== false;
   const price = formatPlanAmount(selected.price_minor, selected.currency);
+  const firstPrice = coupon ? formatPlanAmount(Math.round(plan.price_minor / 2), plan.currency) : null;
+  const firstPeriod = plan.billing_interval === "month" ? "first paid month" : "first paid billing cycle";
   const extra = plan.priority_option ? formatPlanAmount(plan.priority_option.price_minor - plan.price_minor, plan.currency) : null;
   const cadence = planCadence(selected.billing_interval);
   const hours = windowSeconds / 3600;
@@ -65,7 +67,7 @@ export function PlanDetails({ plan, selectedPriority, coupon, windowSeconds, tri
           <fieldset className="plan-choice-list"><legend className="sr-only">Processing priority</legend>
             <label className={`plan-choice ${!priority ? "is-selected" : ""}`}>
               <input type="radio" name="plan-priority" checked={!priority} onChange={() => setPriority(false)} />
-              <span className="plan-choice-body"><span className="plan-choice-heading">Standard</span><span className="plan-choice-price">{formatPlanAmount(plan.price_minor, plan.currency)}<small>{planCadence(plan.billing_interval)}</small></span><span className="plan-choice-note">Included queue priority</span></span>
+              <span className="plan-choice-body"><span className="plan-choice-heading">Standard</span><span className="plan-choice-price">{firstPrice ?? formatPlanAmount(plan.price_minor, plan.currency)}<small>{firstPrice ? ` / ${firstPeriod}` : planCadence(plan.billing_interval)}</small></span><span className="plan-choice-note">Included queue priority</span></span>
             </label>
             {plan.priority_option && <label className={`plan-choice plan-choice-priority ${priority ? "is-selected" : ""}`}>
               <input type="radio" name="plan-priority" checked={priority} onChange={() => setPriority(true)} />
@@ -75,12 +77,13 @@ export function PlanDetails({ plan, selectedPriority, coupon, windowSeconds, tri
           {coupon && <div className="plan-trial-note" role="status"><span>{coupon}</span><p>{discount ? "Your 50% Black Friday discount will be applied automatically at checkout." : "Choose Standard to use the Black Friday discount."}</p></div>}
           {offerTrial && <div className="plan-trial-note"><span>{trialDays} days free</span><p>{trialEligible === true ? "Your first subscription trial starts after payment-method authorization." : "Included with your first subscription. Eligibility is confirmed after sign-in."}</p></div>}
           <div className="plan-order-summary" aria-live="polite" aria-atomic="true">
-            <div><span>{selected.display_name}{discount ? " · Regular price" : ""}</span><strong>{price}<small>{cadence}</small></strong></div>
+            <div><span>{selected.display_name}{discount ? ` · ${firstPeriod}` : ""}</span><strong>{discount ? firstPrice : price}{!discount && <small>{cadence}</small>}</strong></div>
             {offerTrial && <div><span>{trialEligible === true ? "Due today, before tax" : "First subscription trial"}</span><strong>{trialEligible === true ? formatPlanAmount(0, selected.currency) : `${trialDays} days free`}</strong></div>}
           </div>
+          {replacingSubscription && <p className="plan-review-terms">When Creator activates, your previous subscription will stop renewing.</p>}
           <Link className="button button-primary plan-review-continue" href={purchaseDestination(selected.code, null, priority, false, discount)}>Continue <ArrowRight size={17} aria-hidden="true" /></Link>
           <p className="plan-review-secure"><LockKeyhole size={12} aria-hidden="true" /> Secure checkout with Dodo Payments</p>
-          <p className="plan-review-terms">{discount ? "Review your discounted total and renewal terms at checkout. " : offerTrial ? `Payment method required. ${price}${cadence} after your ${trialDays}-day trial, unless cancelled. ` : recurring ? `${price}${cadence}, billed on a recurring basis. ` : `${price} as a one-time payment. `}Applicable taxes are calculated at checkout.</p>
+          <p className="plan-review-terms">{discount ? `Renews at ${price}${cadence} after the ${firstPeriod}, unless cancelled. ` : offerTrial ? `Payment method required. ${price}${cadence} after your ${trialDays}-day trial, unless cancelled. ` : recurring ? `${price}${cadence}, billed on a recurring basis. ` : `${price} as a one-time payment. `}Applicable taxes are calculated at checkout.</p>
         </div>
       </aside>
     </div>

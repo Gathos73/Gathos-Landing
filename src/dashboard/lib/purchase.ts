@@ -1,7 +1,14 @@
+import type { DashboardUser } from "./types";
+
 const PLAN_CODE = /^[a-z][a-z0-9_]{1,79}$/;
 const CHECKOUT_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export const CREATOR_COUPON = "GATHOS50";
+
+export function hasCurrentPlan(user: DashboardUser | null, code: string) {
+  if (!user || user.plan !== code || user.plan_details?.retired) return false;
+  return Boolean(user.access_active || user.entitlement_status === "on_hold");
+}
 
 export function creatorCoupon(plan: string | null, priority: boolean, coupon?: string) {
   return plan === "creator" && !priority && coupon === CREATOR_COUPON ? CREATOR_COUPON : undefined;
