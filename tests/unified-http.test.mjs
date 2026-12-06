@@ -90,6 +90,13 @@ test('single production build preserves marketing SEO and isolated dashboard and
  r=await request('/affiliate/api/affiliate/not-allowed');assert.equal(r.status,404)
  const query=new URLSearchParams({callback_url:'gathos://auth/callback',state:'0123456789abcdef0123456789abcdef',source:'desktop-mac'})
  r=await request(`/desktop-login?${query}`);assert.equal(r.status,307);assert.equal(new URL(r.headers.get('location')).pathname,'/dashboard/desktop-login');assert.match(r.headers.get('cache-control'),/no-store/)
- for(const app of ['dashboard','affiliate']){ for(const prefix of ['',`/${app}`]){r=await new Promise((resolve,reject)=>{const req=http.get(`${temporary}${prefix}/login?source=legacy`,{headers:{host:`${app}.gathos.com`}},res=>{res.resume();resolve({status:res.statusCode,location:res.headers.location})});req.on('error',reject)});assert.equal(r.status,308);assert.equal(r.location,`https://gathos.com/${app}/login?source=legacy`)}}
+ for (const app of ['dashboard','affiliate']) {
+  for (const host of [`${app}.gathos.com`,`${app}.gathos.live`,`gathos-${app}.vercel.app`]) {
+   for (const prefix of ['',`/${app}`]) {
+    r=await new Promise((resolve,reject)=>{const req=http.get(`${temporary}${prefix}/login?source=legacy&ref=partner`,{headers:{host}},res=>{res.resume();resolve({status:res.statusCode,location:res.headers.location})});req.on('error',reject)})
+    assert.equal(r.status,308,host);assert.equal(r.location,`https://gathos.com/${app}/login?source=legacy&ref=partner`,host)
+   }
+  }
+ }
  r=await request('/signup?plan=pro');assert.equal(r.status,308);assert.equal(new URL(r.headers.get('location')).pathname,'/dashboard/login')
 })
