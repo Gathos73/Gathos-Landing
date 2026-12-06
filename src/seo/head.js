@@ -66,8 +66,7 @@ export function setPageMeta({ title, description, url, image = 'https://assets.v
 //
 // SoftwareApplication is the right schema for Gathos as a whole. We emit it
 // on skill/compare/agent pages so they inherit the product's rich result
-// eligibility. Keep offers synced with public pricing: Pro ($18) and
-// Creator ($45, adds video).
+// eligibility. These offers correspond to the standard monthly plans.
 export function softwareApplicationLd({ name = 'Gathos', description, url = (SITE_URL) } = {}) {
   return {
     '@context': 'https://schema.org',
@@ -78,25 +77,23 @@ export function softwareApplicationLd({ name = 'Gathos', description, url = (SIT
     description,
     url,
     offers: [
-      {
-        '@type': 'Offer',
-        name: 'Pro',
-        price: '18',
+      ['Starter', '9', 'Text-to-speech and speech-to-text.'],
+      ['Pro', '19', 'Both speech products and image generation.'],
+      ['Creator', '49', 'All Pro products, plus image editing and video generation.'],
+    ].map(([plan, price, details]) => ({
+      '@type': 'Offer',
+      name: plan,
+      price,
+      priceCurrency: 'USD',
+      description: details,
+      url: SITE_URL + '/#pricing',
+      priceSpecification: {
+        '@type': 'UnitPriceSpecification',
+        price,
         priceCurrency: 'USD',
-        priceValidUntil: '2027-12-31',
-        availability: 'https://schema.org/InStock',
-        description: 'Image generation and TTS APIs for AI agents.',
+        billingDuration: 'P1M',
       },
-      {
-        '@type': 'Offer',
-        name: 'Creator',
-        price: '45',
-        priceCurrency: 'USD',
-        priceValidUntil: '2027-12-31',
-        availability: 'https://schema.org/InStock',
-        description: 'Everything in Pro plus text-to-video with generated audio.',
-      },
-    ],
+    })),
     featureList: [
       'AI image generation API with readable text in images',
       'Text-to-speech and zero-shot voice cloning in 600+ languages',

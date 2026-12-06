@@ -30,12 +30,12 @@ const IMAGE_PROVIDERS = [
   {
     name: 'Gathos',
     plan: 'Pro',
-    price: '$18 / month flat',
-    unit: 'unlimited',
-    notes: 'Image + TTS bundled, 6-hour fair-use window',
+    price: '$19 / month',
+    unit: 'Image generation, text-to-speech and transcription',
+    notes: 'Includes a product-specific image allowance',
     sourceUrl: (SITE_URL + "/#pricing"),
     sourceLabel: (SITE_HOST),
-    lastChanged: '2025-12-01',
+    verifiedOn: '2026-12-06',
   },
   {
     name: 'Midjourney',
@@ -122,13 +122,13 @@ const IMAGE_PROVIDERS = [
 const TTS_PROVIDERS = [
   {
     name: 'Gathos',
-    plan: 'Pro',
-    price: '$18 / month flat',
-    unit: 'unlimited, 600+ languages, voice cloning included',
-    notes: 'Image + TTS bundled',
+    plan: 'Starter',
+    price: '$9 / month',
+    unit: 'Text-to-speech, voice cloning and transcription',
+    notes: 'Includes both speech products',
     sourceUrl: (SITE_URL + "/#pricing"),
     sourceLabel: (SITE_HOST),
-    lastChanged: '2025-12-01',
+    verifiedOn: '2026-12-06',
   },
   {
     name: 'ElevenLabs',
@@ -217,14 +217,14 @@ function PricingTable({ title, providers, kind }) {
                 <th className="text-left px-5 py-3.5 text-[0.62rem] uppercase tracking-[0.12em] text-warm-silver font-semibold">Plan</th>
                 <th className="text-right px-5 py-3.5 text-[0.62rem] uppercase tracking-[0.12em] text-warm-silver font-semibold">Price</th>
                 <th className="text-left px-5 py-3.5 text-[0.62rem] uppercase tracking-[0.12em] text-warm-silver font-semibold">Includes</th>
-                <th className="text-right px-5 py-3.5 text-[0.62rem] uppercase tracking-[0.12em] text-warm-silver font-semibold">Last changed</th>
+                <th className="text-right px-5 py-3.5 text-[0.62rem] uppercase tracking-[0.12em] text-warm-silver font-semibold">Price date</th>
                 <th className="text-right px-5 py-3.5 text-[0.62rem] uppercase tracking-[0.12em] text-warm-silver font-semibold">Source</th>
               </tr>
             </thead>
             <tbody>
               {providers.map((p, i) => {
                 const isUs = p.name === 'Gathos'
-                const fresh = freshness(p.lastChanged)
+                const fresh = freshness(p.verifiedOn || p.lastChanged)
                 return (
                   <tr key={p.name} className={`${i % 2 ? 'bg-oat-50/30' : ''} ${isUs ? '!bg-matcha-300/15' : ''}`}>
                     <td className="px-5 py-3.5 align-top">
@@ -343,7 +343,7 @@ export default function PricingTracker() {
       <section className="py-12">
         <div className="max-w-3xl mx-auto px-6 text-center">
           <h2 className="font-editorial text-[clamp(1.8rem,4vw,2.5rem)] text-black mb-3">
-            Pro is $18. Creator adds video at <span className="italic text-matcha-800">$45/month.</span>
+            Pro is $19/month. Creator adds video at <span className="italic text-matcha-800">$49/month.</span>
           </h2>
           <p className="text-warm-charcoal mb-6 max-w-md mx-auto leading-[1.6]">
             Use Pro for image and TTS, then move to Creator when video belongs in the same API stack.

@@ -21,11 +21,10 @@ function Answer({ item, open = false }) {
 }
 
 export function FAQ() {
-  const featured = [8, 0, 3, 7]
   return <section className="dc-section dc-faq"><div><small>Good to know</small><h2>A few answers.<br/>Then go make<br/>something.</h2><p><a href="/legal?tab=faq">Full FAQ &amp; terms ↗</a></p><a href="mailto:support@gathos.com">support@gathos.com</a></div>
-    <div>{featured.map(index => <Answer key={index} item={HOMEPAGE_FAQS[index]} open/>)}
+    <div>{HOMEPAGE_FAQS.slice(0, 4).map(item => <Answer key={item.q} item={item} open/>)}
       <details><summary>More questions about Gathos</summary>
-        {HOMEPAGE_FAQS.map((item, index) => featured.includes(index) ? null : <Answer key={item.q} item={item}/>)}
+        {HOMEPAGE_FAQS.slice(4).map(item => <Answer key={item.q} item={item}/>)}
       </details>
     </div></section>
 }

@@ -1,15 +1,50 @@
-import { DASHBOARD_URL } from '../lib/urls.js'
 export const HOMEPAGE_FAQS = [
-  { q: 'What is Gathos?', a: 'Gathos is an API platform built for AI agents. Pro includes image generation with pixel-perfect long-text rendering and text-to-speech with zero-shot voice cloning in 600+ languages. Creator adds image-to-image editing plus text-to-video and image-to-video with AI-generated audio, so agents can create, edit, narrate, and animate assets through one REST API platform.' },
-  { q: 'How much does Gathos cost?', a: 'Gathos Pro costs $18 per month for unlimited image and TTS API calls. Creator is currently available at limited-time $45 per month pricing and adds image-to-image editing, text-to-video, image-to-video, and generated audio controls. New accounts get 5 free generations per product with no expiry or card required. Your first recurring subscription includes 7 days free after adding a payment method in Dodo Payments, then renews at the selected plan price unless cancelled.' },
-  { q: 'How is Gathos different from Nano Banana Pro, Midjourney, or ChatGPT image?', a: 'Gathos renders long paragraphs, headlines, and UI labels inside generated images with pixel-perfect typography. Nano Banana Pro ($0.134-$0.24 per image via Gemini API), Midjourney, and ChatGPT image can garble longer text. Gathos also bundles unlimited TTS and zero-shot voice cloning in Pro, while Creator adds image-to-image editing and video generation for teams that want a simpler alternative to stitching together image editors, Veo 3, Seedance, TTS, and image tools.' },
-  { q: 'Which AI agents does Gathos work with?', a: 'Gathos works with any shell-capable AI agent, including Claude Code, Cursor, Windsurf, Gemini CLI, OpenClaw, Aider, GitHub Copilot, ChatGPT Custom GPTs, and Continue. The API is a standard REST endpoint with Bearer-token authentication.' },
-  { q: 'Does voice cloning cost extra?', a: 'No. Zero-shot voice cloning is included in the $18/month plan with unlimited calls. ElevenLabs charges $5-$22+ per month for equivalent cloning tiers and meters by character count.' },
-  { q: 'How many languages does Gathos TTS support?', a: 'Gathos TTS supports 600+ languages and accents for both text-to-speech synthesis and zero-shot voice cloning. ElevenLabs v3 supports 70+ languages.' },
-  { q: 'How does Gathos video compare to Veo 3 or Seedance?', a: 'Veo 3 and Seedance are frontier video models with advanced workflows. Gathos Creator is packaged for builders who want one agent-native platform for image-to-image editing, text-to-video, image-to-video, generated audio, and the same image and TTS APIs already in Pro, at a predictable limited-time $45/month plan.' },
-  { q: 'How do I install the Gathos agent skill?', a: ("Sign in at " + DASHBOARD_URL + "/login/, open the Skills tab in your dashboard, and copy the install command scoped to your API key. The installer drops Idea-to-Presentation, YouTube Video Factory, and Script-to-Reel into your agent's skill directory.") },
-  { q: 'How does the free trial work?', a: 'Every new account gets 5 free generations per product with no expiry and no card required. The allowance is shared across your API keys and Playground. Your first recurring subscription also includes a 7-day trial after adding a payment method through Dodo Payments; billing starts after those 7 days unless cancelled. Free generation allowance ends permanently when subscription access starts and is not restored if you cancel.' },
-  { q: 'What are the Creator plan rate limits?', a: 'Creator includes unlimited daily generations under fair use with a 600-submission 6-hour fair-use window across API keys, image and image-to-image outstanding-job controls, and up to 2 outstanding video jobs per user. API-key buckets allow 180 generation submissions per minute and 600 job polls per minute. For heavier production workloads, High Priority Queue and Enterprise/Dedicated Capacity options are available.' },
-  { q: 'Is Gathos open source?', a: 'The API platform itself is proprietary. Pre-built agent skills (Idea-to-Presentation, YouTube Video Factory, Script-to-Reel) are available inside the subscriber dashboard and call the hosted Gathos APIs under the hood.' },
-  { q: 'What image sizes does Gathos support?', a: 'Four presets: 1024×1024 (square, Instagram feed and LinkedIn), 1024×1280 (portrait, Instagram posts), 864×1536 (9:16 story, TikTok and Reels), and 1536×864 (16:9 landscape, YouTube thumbnails). All dimensions are divisible by 16. Maximum 1536 pixels on the long edge.' },
+  {
+    q: 'What is Gathos?',
+    a: 'Gathos gives your app or AI agent five ways to work with media. It can generate images, edit an existing image, turn text into speech, transcribe audio, and generate video. You can try image generation, speech synthesis, and video in the web playground.',
+  },
+  {
+    q: 'How much does Gathos cost, and what does each plan include?',
+    a: 'Starter costs $9 per month and includes text-to-speech and speech-to-text. Pro costs $19 per month and adds image generation. Creator costs $49 per month and includes everything in Pro, plus image editing and video generation. Each plan card shows the monthly limits for its products.',
+  },
+  {
+    q: 'What can I try for free?',
+    a: 'A new account gets five free generations per product. They have no expiry, require no card, and are shared across the playground and your API keys. If you start your first recurring subscription, you also get a seven-day trial after adding a payment method. Cancel before the trial ends to avoid the first subscription charge.',
+  },
+  {
+    q: 'Which AI agents work with Gathos?',
+    a: 'Any agent that can make HTTPS requests and send a bearer token can use the API. For example, you can give Claude Code or Gemini CLI a Gathos API key for the product you want to use.',
+  },
+  {
+    q: 'How do the monthly limits work?',
+    a: 'Each plan card shows how much you can use each product over 30 days if you use that product on its own. Products also share a plan limit within each four-hour window. Using several products in the same window draws from that shared limit.',
+  },
+  {
+    q: 'Which plan includes voice cloning?',
+    a: 'Starter, Pro, and Creator all include voice cloning through text-to-speech. Choose a preset voice, or upload 5–30 seconds of clear speech from a voice you own or have permission to use. Speech generated with a custom voice counts toward your text-to-speech limit.',
+  },
+  {
+    q: 'Which languages does text-to-speech support?',
+    a: 'Gathos text-to-speech supports more than 600 languages and accents. You can try a short passage in the playground to hear how a voice handles your language and pronunciation.',
+  },
+  {
+    q: 'Can I generate a video from an image?',
+    a: 'Yes. With Creator, you can start with a reference image or a text prompt. You can include generated audio or request a silent clip.',
+  },
+  {
+    q: 'Can I put text inside a generated image?',
+    a: 'Yes. Include the exact wording in your prompt and describe where it should appear. For a poster, for example, specify the headline, date, and venue. Check the spelling and layout in the finished image before publishing.',
+  },
+  {
+    q: 'What image sizes can I generate?',
+    a: 'The Image API defaults to a 1024 × 1024 PNG. For a custom size, choose a width and height from 512 to 2048 pixels, each divisible by 16. For example, use 1024 × 1280 for a portrait or 1536 × 864 for a landscape.',
+  },
+  {
+    q: 'Where can I find the agent skills?',
+    a: 'The Agent skills page in the documentation shows their availability. Installable skills are coming soon. You can use the REST API directly with your agent today.',
+  },
+  {
+    q: 'Is Gathos open source?',
+    a: 'Gathos is a proprietary hosted service. You can integrate it into your own software using the public API documentation and your account’s API keys.',
+  },
 ]

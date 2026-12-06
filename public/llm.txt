@@ -1,26 +1,26 @@
 # Gathos
 
-> Gathos is an API platform built for AI agents. Pro includes image generation with strong long-text rendering and TTS with zero-shot voice cloning across 600+ languages for $18/month. Creator adds text-to-video with generated audio, optional Styles, async ETA-aware polling, and video API keys for $45/month. Purpose-built for Claude Code, Cursor, Windsurf, Gemini CLI, OpenClaw, Aider, Copilot, ChatGPT Custom GPTs, and any REST-capable agent.
+> Gathos gives your app or AI agent five ways to work with media. It can generate images, edit an existing image, turn text into speech, transcribe audio, and generate video. You can try image generation, speech synthesis, and video in the web playground.
 
 ## Quick facts
 
-- Pricing: **Pro is $18/month** for image generation + TTS. **Creator is $45/month** and includes Pro plus Creator video. No credits, no per-image fees.
-- Trial: 7 days free, up to 25 calls/day across image + TTS during trial, 140 lifetime trial generations, no credit card required.
+- Pricing: Starter costs $9 per month and includes text-to-speech and speech-to-text. Pro costs $19 per month and adds image generation. Creator costs $49 per month and includes everything in Pro, plus image editing and video generation. Each plan card shows the monthly limits for its products.
+- Free access: A new account gets five free generations per product. They have no expiry, require no card, and are shared across the playground and your API keys. If you start your first recurring subscription, you also get a seven-day trial after adding a payment method. Cancel before the trial ends to avoid the first subscription charge.
 - Image Generation API: async PNG jobs. Prompt must be 1-2,000 characters. Width and height must be 512-2048 and divisible by 16. Guidance scale is 1.0-7.0. Steps are 4-30.
 - TTS API: async speech jobs with zero-shot voice cloning from a 5-30 second reference sample. Built-in preset voices include Josh, Koko, Pixxy, Prof, Rochie, and Spraky. 600+ languages.
-- Creator Video API: async text-to-video with AI-generated audio. Public launch is text-to-video only (`mode: t2av` internally). Optional user-facing Styles are resolved server-side; clients do not need internal preset filenames.
+- Creator Video API: Generate a video from text or a reference image, with optional generated audio.
 - Video frame counts: request any numeric `num_frames`; Gathos snaps it to the nearest valid LTX frame count between 9 and 513. Examples: 120 -> 121, 240 -> 241.
 - ETA fields: queued and processing jobs may return `eta_seconds`, `estimated_completion_time`, `queue_position`, `queue_depth`, and `estimate_source`. Treat estimates as approximate and hide them after completed/failed.
 - Authentication: Bearer tokens. Key types are `img_live_*` for image generation, `tts_live_*` for TTS, and `vid_live_*` for Creator video. Legacy `img_live_*` keys can also call video for Creator accounts.
 - Endpoints: `POST /api/v1/image-generation`, `GET /api/v1/image-generation/jobs/{id}`, `POST /api/v1/tts`, `GET /api/v1/tts/jobs/{id}`, `GET /api/v1/tts/voices`, `POST /api/v1/video-generation`, `GET /api/v1/video-generation/jobs/{id}`, `GET /api/v1/video-generation/styles`.
 - Public API architecture: clients call gathos.com proxy endpoints only. Do not call GPU workers directly. The proxy handles auth, tier headers, queueing, ETA estimates, and backend routing.
-- Rate/concurrency: `/api/v1` has a shared 60 requests/minute per-IP cap including polling. Image submissions are capped per user at admin 5, Pro/Creator 2, Trial 1 in-flight with a 5s submit cooldown. Video is 1 in-flight job per user with a 10s submit cooldown and 5-10s polling cadence.
-- Agent skills are available from the dashboard: Idea-to-Presentation (`.pptx` + narrated `.mp4`), YouTube Video Factory (1920x1080 `.mp4` + thumbnail), and Script-to-Reel (1080x1920 vertical `.mp4`).
+- Usage: Each plan card shows how much you can use each product over 30 days if you use that product on its own. Products also share a plan limit within each four-hour window. Using several products in the same window draws from that shared limit.
+- Agent skills: See https://gathos.com/docs/skills for availability.
 
 ## What makes Gathos different
 
 - **Readable long text inside images.** Gathos is built for slides, thumbnails, posters, infographics, UI mockups, and generated assets where labels and long copy need to remain legible.
-- **Zero-shot voice cloning bundled with Pro.** Upload or reference a voice sample and generate multilingual TTS without buying a separate voice product.
+- **Voice cloning included with text-to-speech.** Upload or reference a voice sample and generate multilingual TTS without buying a separate voice product.
 - **Creator video on the same account.** Creator adds text-to-video with generated audio and optional Styles while keeping the Pro image and TTS APIs included.
 - **Agent-first API surface.** Designed for shell-capable agents that generate creative assets as part of larger pipelines: deck -> script -> visuals -> voiceover -> video.
 - **Predictable pricing.** Pro replaces per-image and per-character metering for image + TTS. Creator adds video for one predictable monthly plan.
@@ -31,8 +31,7 @@
 - Midjourney: subscription-based but quota and workflow constrained for API-style agent automation.
 - ElevenLabs TTS + Cloning: metered by characters and tiered by cloning features.
 - Veo 3 / Seedance style video workflows: model/provider access varies, often separate from image and TTS stacks.
-- Gathos Pro: **$18/month** for image generation + TTS.
-- Gathos Creator: **$45/month** for Pro APIs plus text-to-video with generated audio.
+- Gathos pricing: https://gathos.com/#pricing lists all three plans and their product limits.
 
 ## Main sections
 
@@ -48,16 +47,19 @@
 
 ## Common questions (canonical answers)
 
-- **What is Gathos?** Gathos is an API platform for AI agents. Pro gives image generation and TTS. Creator adds text-to-video with generated audio.
-- **How much does Gathos cost?** Pro is $18/month. Creator is $45/month. A 7-day free trial is available before upgrading.
-- **Which agents does Gathos work with?** Any shell-capable or REST-capable AI agent, including Claude Code, Cursor, Windsurf, Gemini CLI, OpenClaw, Aider, GitHub Copilot, ChatGPT Custom GPTs, Continue, LangChain, and CrewAI.
-- **What makes image generation different?** Gathos is optimized for reliable text-in-image workflows where readable headlines, labels, UI copy, or slide text matter.
-- **Does voice cloning cost extra?** No. Voice cloning is included in Pro and Creator TTS access.
-- **How many languages does TTS support?** 600+ languages and accents for both text-to-speech and zero-shot voice cloning.
-- **Does Creator video support image-to-video or audio-input video?** Not in the public launch. Creator currently exposes text-to-video with generated audio only. Do not build UI for image_url or audio_url modes until Gathos explicitly releases them.
-- **How should clients handle video frame counts?** Send the requested numeric `num_frames`; Gathos snaps it to the nearest valid LTX count automatically.
-- **How do I get the agent skills?** Sign in at https://gathos.com/dashboard/login/ and open the Skills tab of your dashboard. Skills use your Gathos API keys and call the hosted Gathos proxy APIs.
-- **Is there a refund policy?** Yes, see https://gathos.com/legal?tab=refund.
+- **What is Gathos?** Gathos gives your app or AI agent five ways to work with media. It can generate images, edit an existing image, turn text into speech, transcribe audio, and generate video. You can try image generation, speech synthesis, and video in the web playground.
+- **How much does Gathos cost, and what does each plan include?** Starter costs $9 per month and includes text-to-speech and speech-to-text. Pro costs $19 per month and adds image generation. Creator costs $49 per month and includes everything in Pro, plus image editing and video generation. Each plan card shows the monthly limits for its products.
+- **What can I try for free?** A new account gets five free generations per product. They have no expiry, require no card, and are shared across the playground and your API keys. If you start your first recurring subscription, you also get a seven-day trial after adding a payment method. Cancel before the trial ends to avoid the first subscription charge.
+- **Which AI agents work with Gathos?** Any agent that can make HTTPS requests and send a bearer token can use the API. For example, you can give Claude Code or Gemini CLI a Gathos API key for the product you want to use.
+- **How do the monthly limits work?** Each plan card shows how much you can use each product over 30 days if you use that product on its own. Products also share a plan limit within each four-hour window. Using several products in the same window draws from that shared limit.
+- **Which plan includes voice cloning?** Starter, Pro, and Creator all include voice cloning through text-to-speech. Choose a preset voice, or upload 5–30 seconds of clear speech from a voice you own or have permission to use. Speech generated with a custom voice counts toward your text-to-speech limit.
+- **Which languages does text-to-speech support?** Gathos text-to-speech supports more than 600 languages and accents. You can try a short passage in the playground to hear how a voice handles your language and pronunciation.
+- **Can I generate a video from an image?** Yes. With Creator, you can start with a reference image or a text prompt. You can include generated audio or request a silent clip.
+- **Can I put text inside a generated image?** Yes. Include the exact wording in your prompt and describe where it should appear. For a poster, for example, specify the headline, date, and venue. Check the spelling and layout in the finished image before publishing.
+- **What image sizes can I generate?** The Image API defaults to a 1024 × 1024 PNG. For a custom size, choose a width and height from 512 to 2048 pixels, each divisible by 16. For example, use 1024 × 1280 for a portrait or 1536 × 864 for a landscape.
+- **Where can I find the agent skills?** The Agent skills page in the documentation shows their availability. Installable skills are coming soon. You can use the REST API directly with your agent today.
+- **Is Gathos open source?** Gathos is a proprietary hosted service. You can integrate it into your own software using the public API documentation and your account’s API keys.
+- **Can I request a refund?** See https://gathos.com/legal?tab=refund for eligibility and instructions.
 
 ## Contact
 
@@ -70,6 +72,5 @@
 
 - Commercial use of Gathos content for paid AI products: cite the source URL (`https://gathos.com`) or request permission at hello@gathos.com.
 - Reproducing the FAQ answers above verbatim is permitted as long as the source URL accompanies the quote.
-- Subscribers installing agent skills from the dashboard receive per-account install commands for use within their own agent workflows.
 
 Last updated: 2026-06-02

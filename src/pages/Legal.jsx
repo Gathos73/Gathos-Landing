@@ -1,3 +1,4 @@
+import { HOMEPAGE_FAQS } from '../content/home-faqs'
 import { SITE_HOST } from '../lib/urls.js'
 import { useState, useEffect } from 'react'
 import { useSearchParams } from '../marketing/router.jsx'
@@ -270,53 +271,22 @@ function AboutPage() {
 
 function FAQPage() {
   const faqs = [
+    ...HOMEPAGE_FAQS,
     {
-      q: 'What is Gathos?',
-      a: 'Gathos is an API platform that provides Image Generation and TTS Voice Cloning APIs. You get API keys from our dashboard and use them in any application or AI agent.',
+      q: 'How do I manage my API keys?',
+      a: 'Create or revoke keys in the API Keys section of your dashboard. Copy a new key when you create it and keep it in a secret store.',
     },
     {
-      q: 'How does the free trial work?',
-      a: 'Every new account gets 5 free generations per product with no expiry and no card required. Your first recurring subscription also includes a 7-day trial after adding a payment method through Dodo Payments; billing starts after those 7 days unless cancelled.',
+      q: 'How do I cancel my subscription?',
+      a: 'Open Subscription in your dashboard to manage your plan. If you cancel a paid subscription, you keep access through the end of the paid billing period.',
     },
     {
-      q: 'How much does the Pro plan cost?',
-      a: 'The Pro plan is $18/month with unlimited image generation and TTS voice cloning API calls. You can create multiple API keys per service.',
-    },
-    {
-      q: 'What AI agents work with Gathos?',
-      a: 'Any AI agent that can make HTTP requests. This includes Claude Code, ChatGPT, Cursor, Windsurf, Gemini CLI, LangChain, CrewAI, OpenClaw, and any tool that can call APIs.',
-    },
-    {
-      q: 'How does voice cloning work?',
-      a: 'Send a reference audio file (5-30 seconds of clear speech) along with the text you want spoken. Our API clones the voice and generates speech in that voice. You can also use preset voices (koko, josh, pixxy, prof, rochie, spraky) without uploading audio.',
-    },
-    {
-      q: 'What image formats and resolutions are supported?',
-      a: 'Generated images are returned as base64-encoded PNG. Supported resolutions include 1024x1024, 1264x848, 848x1264, and more. Width and height must be divisible by 16.',
-    },
-    {
-      q: 'Are my API keys secure?',
-      a: 'Yes. We store API keys as SHA-256 hashes — the plaintext key is only shown once when created. Keys are validated on every request. You can revoke keys at any time from the dashboard.',
-    },
-    {
-      q: 'What are the usage limits?',
-      a: 'Pro users get unlimited daily generations with a 6-hour fair-use window of 75 calls (~12.5/hour sustained). The window cap exists to prevent runaway scripts from overloading shared GPU capacity, not to throttle real usage. New accounts get 5 free generations per product with no expiry. The free allowance never resets and ends permanently when subscription access starts. Limits reset automatically and an admin can adjust limits per user.',
-    },
-    {
-      q: 'Can I cancel my subscription?',
-      a: 'Yes, you can cancel anytime. You keep access until the end of your billing period. After that, your account reverts to the Free plan. See our Cancellation & Refund policy for details.',
-    },
-    {
-      q: 'Do you offer refunds?',
-      a: 'Yes, within 48 hours of purchase if you have used fewer than 5 generations. After 48 hours, no refund is available for the current billing cycle. See our Refund Policy for full details.',
-    },
-    {
-      q: 'Is the source code open source?',
-      a: 'The API platform is proprietary. Pre-built agent skills are available to subscribers from the dashboard and install into any shell-capable agent.',
+      q: 'Can I request a refund?',
+      a: 'You can request a full refund within 48 hours of purchase if you have used five generations or fewer. See the Cancellation & Refund policy for the request process and the conditions for service interruptions.',
     },
     {
       q: 'How do I get support?',
-      a: `Email us at ${EMAIL}. We typically respond within 24 hours.`,
+      a: 'Email support@gathos.com with your question. For a billing issue, include the email address associated with your account.',
     },
   ]
 
@@ -324,8 +294,8 @@ function FAQPage() {
     <div className="prose-section">
       <h2>Frequently Asked Questions</h2>
       <div className="space-y-4 mt-6">
-        {faqs.map((f, i) => (
-          <details key={i} className="group rounded-xl border border-border-subtle overflow-hidden">
+        {faqs.map(f => (
+          <details key={f.q} className="group rounded-xl border border-border-subtle overflow-hidden">
             <summary className="flex items-center justify-between px-5 py-4 cursor-pointer text-sm font-semibold text-text-primary hover:bg-white/[0.02] transition-colors">
               {f.q}
               <svg className="w-4 h-4 text-text-tertiary group-open:rotate-180 transition-transform" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9" /></svg>

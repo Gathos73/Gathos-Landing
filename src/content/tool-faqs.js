@@ -1,14 +1,14 @@
 export const PRICING_FAQS = [
   {
-    q: 'What is the cheapest AI image API in 2026?',
-    a: 'For occasional API calls, per-image providers like GPT-Image-2, Imagen, and Fal can be cheaper. For teams generating many assets, a flat monthly API is often easier to forecast than per-call billing.',
+    q: 'How can I compare image API costs?',
+    a: 'Estimate how many images you need at your chosen resolution. For metered APIs, multiply that number by the price per image. For Gathos, check whether the included image allowance on Pro or Creator covers that volume.',
   },
   {
     q: 'How much does ElevenLabs cost compared with Gathos?',
-    a: 'ElevenLabs Pro is listed at $99/month for 500k characters. Gathos Pro is $18/month for image generation plus TTS, and Creator is $45/month when teams also need video.',
+    a: 'Gathos plans start at $9 per month with Starter, which includes speech synthesis and transcription. To compare that with ElevenLabs, use the linked pricing page and check how much of your expected audio volume each plan covers.',
   },
   {
     q: 'Does the tracker include video API pricing?',
-    a: 'The tracker includes Gathos Creator context for text-to-video with generated audio. Third-party video API prices move quickly, so each table links back to live source pages where possible.',
+    a: 'The tables cover image generation and text-to-speech. For Gathos video pricing, see the Creator plan in the pricing section. It includes video generation from text or an image.',
   },
 ]
