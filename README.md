@@ -130,3 +130,41 @@ products, and test webhook signing/configuration are supplied. Its configured
 DASHBOARD_URL is https://dev-dashboard.gathos.com, so return URLs must also be
 aligned with the chosen unified test deployment before testing the full loop.
 Production configuration and the Cloudflare Worker were not changed.
+
+## Dev server deployment
+
+`dev.gathos.com` runs the unified app through Caddy and
+`gathos-dev-web.service` on loopback port 3102. It uses the committed `dev`
+branch; local uncommitted files are never deployed. No domain redirects are
+needed. Production Vercel and the separate dev admin remain independent.
+
+The root-only `/etc/gathos-dev-web.env` supplies `APP_ORIGIN=https://dev.gathos.com`,
+`NEXT_PUBLIC_SITE_URL=https://dev.gathos.com`,
+`NEXT_PUBLIC_DASHBOARD_URL=https://dev.gathos.com/dashboard`,
+`NEXT_PUBLIC_AFFILIATE_URL=https://dev.gathos.com/affiliate`,
+`NEXT_PUBLIC_REFERRAL_BASE_URL=https://dev.gathos.com`,
+`NEXT_PUBLIC_API_URL=https://dev-api.gathos.com`,
+`BACKEND_URL=http://127.0.0.1:8100`, `CONTENT_API_URL=http://127.0.0.1:8100`,
+`COOKIE_PREFIX=dev_`, and the existing dev backend session/forwarding secrets.
+Keep analytics IDs empty and keep Caddy's noindex header and robots disallow.
+The dev backend's `DASHBOARD_URL` and `AFFILIATE_URL` must point to the same
+unified paths so OAuth and payment return links reach this deployment.
+
+To update from the existing server Git checkout:
+
+```sh
+git fetch origin dev
+bash deploy/dev-web.sh origin/dev
+```
+
+For the initial migration, run the script from a checkout containing `deploy/`.
+It builds a standalone release, runs unit and service-worker tests, switches the
+`/srv/gathos-dev/web/current` symlink, and checks the running service. It restores
+the previous symlink if that health check fails. Caddy's `dev.gathos.com` block
+must reverse proxy to `127.0.0.1:3102`, overwrite `X-Gathos-Edge-IP` with
+`{client_ip}`, retain its robots disallow response and noindex header, and serve
+all other paths through Next.js. Validate Caddy before reloading it.
+
+Previous releases and the original static files are retained. To roll back a
+later frontend release, repoint `current` to the previous release and restart
+`gathos-dev-web`; to undo the initial migration, restore the saved Caddyfile.

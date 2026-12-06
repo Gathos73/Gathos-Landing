@@ -1,0 +1,29 @@
+[Unit]
+Description=Gathos unified development frontend
+After=network.target gathos-dev-backend.service
+
+[Service]
+Type=simple
+User=gathos-dev
+Group=gathos-dev
+WorkingDirectory=/srv/gathos-dev/web/current/.next/standalone
+EnvironmentFile=/etc/gathos-dev-web.env
+Environment=NODE_ENV=production HOSTNAME=127.0.0.1 PORT=3102 NEXT_TELEMETRY_DISABLED=1
+ExecStart=/usr/bin/node /srv/gathos-dev/web/current/.next/standalone/server.js
+Restart=on-failure
+RestartSec=5
+CacheDirectory=gathos-dev-web
+BindPaths=/var/cache/gathos-dev-web:/srv/gathos-dev/web/current/.next/standalone/.next/cache
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+CapabilityBoundingSet=
+MemoryHigh=768M
+MemoryMax=1536M
+CPUQuota=100%
+TasksMax=256
+UMask=0027
+
+[Install]
+WantedBy=multi-user.target
