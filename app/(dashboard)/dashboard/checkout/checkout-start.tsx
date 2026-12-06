@@ -1,5 +1,6 @@
 "use client";
 
+import { track } from "@/shared/analytics";
 import { dashboardPath } from "@/dashboard/lib/paths";
 
 import { planReviewPath, purchaseQuery } from "@/dashboard/lib/purchase";
@@ -58,6 +59,7 @@ export function CheckoutStart({ plan, userId, cancelled, coupon, priorityPlan = 
       if (target.protocol !== "https:" || !["checkout.dodopayments.com", "test.checkout.dodopayments.com"].includes(target.hostname) || target.username || target.password) {
         throw new Error("The payment link could not be verified. Please try again.");
       }
+      track("Checkout Opened", { plan, priority: priorityPlan });
       window.location.assign(target.toString());
     }).catch((failure: unknown) => {
       if (!active) return;

@@ -1,3 +1,4 @@
+import { track } from '../shared/analytics'
 import { DASHBOARD_URL } from '../lib/urls.js'
 import { publicFetch } from '../lib/public-api.js'
 import { useEffect, useState } from 'react'
@@ -128,7 +129,7 @@ function PlanCard({ plan, windowSeconds }) {
           ))}
         </ul>
       )}
-      <Action href={DASHBOARD_URL + '/plans/' + encodeURIComponent(plan.code)}>
+      <Action href={DASHBOARD_URL + '/plans/' + encodeURIComponent(plan.code)} onClick={() => track('Plan Selected', { plan: plan.code })}>
         Choose {plan.display_name}
       </Action>
     </article>

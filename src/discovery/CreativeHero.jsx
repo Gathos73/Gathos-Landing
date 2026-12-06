@@ -1,3 +1,4 @@
+import { track } from '../shared/analytics'
 import { signup } from './catalog'
 
 export default function CreativeHero() {
@@ -9,7 +10,7 @@ export default function CreativeHero() {
           <span>One platform. Five creative APIs. Outputs your pipeline can ship.</span>
         </p>
         <div className="dc-hero-actions">
-          <a href={signup}>Start free <span aria-hidden="true">→</span></a>
+          <a href={signup} onClick={() => track("Signup CTA Clicked")}>Start free <span aria-hidden="true">→</span></a>
           <a href="#apis">See the APIs <span aria-hidden="true">↓</span></a>
         </div>
       </div>

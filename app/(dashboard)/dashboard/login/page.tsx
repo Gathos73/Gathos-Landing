@@ -1,3 +1,4 @@
+import { AppAnalytics } from "@/shared/app-analytics";
 import type { Metadata } from "next";
 import Link from "@/dashboard/components/link";
 import { dashboardUrl } from "@/dashboard/lib/paths";
@@ -50,6 +51,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
 
   return (
     <main className="login-page">
+      <AppAnalytics userId={null} />
       <section className="login-panel">
         <div className="login-card">
           <div className="login-mobile-brand"><span aria-hidden="true" className="brand-mark">G</span><strong className="brand-wordmark">Gathos</strong></div>

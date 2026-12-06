@@ -1,5 +1,6 @@
 "use client";
 
+import { track } from "@/shared/analytics";
 import { dashboardPath } from "@/dashboard/lib/paths";
 
 import { useDashboardAccount } from "./dashboard-account";
@@ -438,6 +439,7 @@ export function PlaygroundClient({ demo, user: initialUser, initialKeys }: { dem
       try { sessionStorage.setItem(storageKey, JSON.stringify({ fingerprint, key: identity })); } catch { /* optional persistence */ }
       options.headers = { ...options.headers, "Idempotency-Key": identity };
       const accepted = await dashboardRequest<PlaygroundJob>(SERVICE_META[service].endpoint, options);
+      if (accepted.generation_id || (accepted.job_id && accepted.poll_token)) track("Playground Request Accepted", { product: service });
       if (accepted.generation_id) {
         setGenerationId(accepted.generation_id);
         setJob(accepted);

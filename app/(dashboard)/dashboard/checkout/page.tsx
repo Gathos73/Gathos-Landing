@@ -2,6 +2,7 @@ import Link from "@/dashboard/components/link";
 import type { Metadata } from "next";
 import { redirect } from "@/dashboard/lib/redirect";
 
+import { AppAnalytics } from "@/shared/app-analytics";
 import { getCurrentUser, isDemoMode } from "@/dashboard/lib/server-user";
 import { creatorCoupon, purchaseQuery, selectedPlan } from "@/dashboard/lib/purchase";
 import { CheckoutStart } from "./checkout-start";
@@ -35,5 +36,8 @@ export default async function CheckoutPage({
       <Link className="purchase-secondary" href="/">Back to dashboard</Link>
     </div></main>;
   }
-  return <CheckoutStart key={`${plan}:${priority}:${coupon || ""}`} coupon={coupon} priorityPlan={priority} plan={plan} userId={user.userId} cancelled={parameters.cancelled === "1"} />;
+  return <>
+    {!isDemoMode() && <AppAnalytics userId={user.userId} />}
+    <CheckoutStart key={`${plan}:${priority}:${coupon || ""}`} coupon={coupon} priorityPlan={priority} plan={plan} userId={user.userId} cancelled={parameters.cancelled === "1"} />
+  </>;
 }

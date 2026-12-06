@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { redirect } from "@/dashboard/lib/redirect";
 
-import { getCurrentUser } from "@/dashboard/lib/server-user";
+import { AppAnalytics } from "@/shared/app-analytics";
+import { getCurrentUser, isDemoMode } from "@/dashboard/lib/server-user";
 import { selectedCheckout } from "@/dashboard/lib/purchase";
 import { PaymentSuccess } from "./payment-success";
 
@@ -17,5 +18,8 @@ export default async function PaymentSuccessPage({
   if (!checkout) redirect("/subscription");
   const user = await getCurrentUser();
   if (!user) redirect("/login?checkout=" + encodeURIComponent(checkout));
-  return <PaymentSuccess checkout={checkout} returnHome={parameters.offer === "1"} />;
+  return <>
+    {!isDemoMode() && <AppAnalytics userId={user.userId} />}
+    <PaymentSuccess checkout={checkout} returnHome={parameters.offer === "1"} />
+  </>;
 }

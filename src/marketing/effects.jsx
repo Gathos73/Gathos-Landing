@@ -1,3 +1,4 @@
+import { AnalyticsView } from '../shared/analytics-view'
 import { useEffect } from 'react'
 import { useLocation } from './router.jsx'
 import { API_URL } from '../lib/urls.js'
@@ -24,5 +25,5 @@ export default function MarketingEffects() {
       window.gtag('config', gaId, { anonymize_ip: true })
     }
   }, [pathname])
-  return <RetireServiceWorker />
+  return <><RetireServiceWorker /><AnalyticsView path={pathname}/></>
 }

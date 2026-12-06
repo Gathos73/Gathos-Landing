@@ -4,7 +4,8 @@ import Markdown from "react-markdown";
 import remarkBreaks from "remark-breaks";
 import remarkGfm from "remark-gfm";
 import "./plan-description.css";
-import { getCurrentUser } from "@/dashboard/lib/server-user";
+import { AppAnalytics } from "@/shared/app-analytics";
+import { getCurrentUser, isDemoMode } from "@/dashboard/lib/server-user";
 import { getPublicPlanCatalog } from "@/dashboard/lib/server-plan-catalog";
 import { findPlanOffer } from "@/dashboard/lib/plan-catalog";
 import { creatorCoupon, planReviewPath, selectedPlan } from "@/dashboard/lib/purchase";
@@ -33,11 +34,14 @@ export default async function PlanPage({ params, searchParams }: { params: Promi
       </div>
     </main>;
   }
-  return <PlanDetails plan={match.plan} selectedPriority={priority} coupon={coupon} windowSeconds={catalog.window_seconds}
-    trialDays={catalog.subscription_trial_days ?? 7}
-    trialEligible={user ? Boolean(user.subscription_trial_eligible) : null} siteUrl={site}>
-    <Markdown remarkPlugins={[remarkGfm, remarkBreaks]} skipHtml>
-      {match.plan.description || "Everything your next idea needs. Generate, experiment, and build with one unified API."}
-    </Markdown>
-  </PlanDetails>;
+  return <>
+    {!isDemoMode() && <AppAnalytics userId={user?.userId ?? null} />}
+    <PlanDetails plan={match.plan} selectedPriority={priority} coupon={coupon} windowSeconds={catalog.window_seconds}
+      trialDays={catalog.subscription_trial_days ?? 7}
+      trialEligible={user ? Boolean(user.subscription_trial_eligible) : null} siteUrl={site}>
+      <Markdown remarkPlugins={[remarkGfm, remarkBreaks]} skipHtml>
+        {match.plan.description || "Everything your next idea needs. Generate, experiment, and build with one unified API."}
+      </Markdown>
+    </PlanDetails>
+  </>;
 }

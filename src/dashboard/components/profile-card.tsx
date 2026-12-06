@@ -1,5 +1,6 @@
 "use client";
 
+import { syncIdentity } from "@/shared/analytics";
 import { dashboardPath } from "@/dashboard/lib/paths";
 
 import { useState } from "react";
@@ -31,6 +32,7 @@ export function ProfileCard({ demo, user: initialUser }: { demo: boolean; user: 
         return;
       }
       const result = await dashboardRequest<{ ok: boolean; logoutUrl?: string | null }>("/api/auth/logout", { method: "POST" });
+      syncIdentity(null);
       window.location.replace(result.logoutUrl || dashboardPath("/login?logged_out=1"));
     } catch (requestError) {
       setError(requestError instanceof Error ? requestError.message : "You could not be signed out. Please try again.");

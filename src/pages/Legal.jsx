@@ -1,4 +1,5 @@
 import { HOMEPAGE_FAQS } from '../content/home-faqs'
+import { AnalyticsSettings } from '../shared/analytics-view'
 import { SITE_HOST } from '../lib/urls.js'
 import { useState, useEffect } from 'react'
 import { useSearchParams } from '../marketing/router.jsx'
@@ -35,6 +36,7 @@ function PrivacyPolicy() {
         <li>Profile picture (if provided via Google OAuth)</li>
       </ul>
 
+      <AnalyticsSettings />
       <h4>Usage Data</h4>
       <ul>
         <li>API call logs (timestamps, endpoints, response codes)</li>

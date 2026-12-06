@@ -1,3 +1,4 @@
+import { AppAnalytics } from "@/shared/app-analytics";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Instrument_Serif, Plus_Jakarta_Sans, Space_Mono } from "next/font/google";
@@ -17,6 +18,7 @@ export const metadata: Metadata = {
 
 export default function Layout({ children }: { children: ReactNode }) {
   return <html lang="en" className={`${sans.variable} ${serif.variable} ${mono.variable}`}><body>
+    <AppAnalytics />
     <a className="skip-link" href="#public-docs-main">Skip to main content</a>
     <header className="public-docs-header">
       <Link className="public-docs-brand" href="/">Gathos</Link>

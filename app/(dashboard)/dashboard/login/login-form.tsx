@@ -1,5 +1,6 @@
 "use client";
 
+import { track } from "@/shared/analytics";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { useRouter } from "@/dashboard/components/navigation";
 import { ArrowLeft, Check, CircleAlert, Eye, EyeOff, Sparkles } from "lucide-react";
@@ -175,6 +176,7 @@ export function LoginForm({ destination = "/", purchasing = false, redeemingOffe
         setStep("complete");
         setIsSubmitting(false);
       } else {
+        track("Email Signup Completed");
         router.replace(destination);
         router.refresh();
       }

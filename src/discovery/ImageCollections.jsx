@@ -1,3 +1,4 @@
+import { track } from '../shared/analytics'
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { flushSync } from 'react-dom'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
@@ -78,6 +79,7 @@ export function ImageGallery() {
     setLimit(pageSize)
   }
   function showMore() {
+    track("Gallery Expanded")
     // A browser may anchor to the focused button or to content below it.
     // Commit the new batch and correct that adjustment before the next paint.
     const top = window.scrollY

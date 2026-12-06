@@ -121,15 +121,11 @@ checkout creation. Signed-out cancellation returns retain `cancelled=1` and
 priority selection through login. These tests make no Dodo requests and do not
 claim to verify a payment-provider webhook.
 
-A read-only check on December 5, 2026 found dev-api.gathos.com healthy, with
-checkout/status endpoints, an isolated `gathos_dev` database and `dev_` cookies.
-Its deployed backend was revision `1837063` from November 29. The active service
-had no DODO_API_KEY or explicit DODO_ENVIRONMENT; its code defaults to live mode.
-Do not use it for sandbox checkout until Dodo test credentials, test catalog
-products, and test webhook signing/configuration are supplied. Its configured
-DASHBOARD_URL is https://dev-dashboard.gathos.com, so return URLs must also be
-aligned with the chosen unified test deployment before testing the full loop.
-Production configuration and the Cloudflare Worker were not changed.
+The dev backend uses the isolated `gathos_dev` database, `dev_` cookies and
+Dodo test mode. Dashboard and affiliate return URLs point to the unified dev
+app below. A complete payment/webhook test still requires the Dodo test key to
+have the permissions used by the backend; a success email alone does not prove
+that webhook processing completed.
 
 ## Dev server deployment
 
@@ -154,21 +150,97 @@ Install an isolated Node 24 runtime once with
 `npm install --prefix /opt/gathos-dev/node-runtime node@24`. This leaves the
 system Node and other dev services unchanged.
 
-To update from the existing server Git checkout:
+To deploy the latest committed `dev` branch from your computer:
 
 ```sh
+ssh gathos-dev
+cd /root/gathos-dev/dev-landing
+git status --short                    # stop if this checkout has local edits
 git fetch origin dev
+git switch dev
+git merge --ff-only origin/dev
 bash deploy/dev-web.sh origin/dev
 ```
 
-For the initial migration, run the script from a checkout containing `deploy/`.
-It builds a standalone release, runs unit and service-worker tests, switches the
-`/srv/gathos-dev/web/current` symlink, and checks the running service. It restores
-the previous symlink if that health check fails. Caddy's `dev.gathos.com` block
-must reverse proxy to `127.0.0.1:3102`, overwrite `X-Gathos-Edge-IP` with
-`{client_ip}`, retain its robots disallow response and noindex header, and serve
-all other paths through Next.js. Validate Caddy before reloading it.
+Push or merge the desired frontend changes to `dev` before running these steps.
+The script deploys that exact Git revision, not uncommitted files. GitHub Actions
+verifies pushes; it does not automatically deploy this server. Production's
+`main` branch and Vercel deployment are independent.
+
+The script installs dependencies, runs unit and service-worker tests, builds a
+standalone release, copies `public/` and `.next/static/`, switches
+`/srv/gathos-dev/web/current` atomically, restarts `gathos-dev-web`, and checks
+`/dashboard/login`. A failed health check restores the previous release. Node 24
+is isolated under `/opt/gathos-dev/node-runtime`; build downloads use IPv4 because
+the server's automatic IPv4/IPv6 connection selection is unreliable.
+
+Verify the release after deploying:
+
+```sh
+systemctl is-active gathos-dev-web gathos-dev-backend caddy
+readlink -f /srv/gathos-dev/web/current
+curl --fail --silent --output /dev/null https://dev.gathos.com/
+curl --fail --silent --output /dev/null https://dev.gathos.com/dashboard/login
+curl --fail --silent --output /dev/null https://dev.gathos.com/affiliate
+curl --fail --silent --output /dev/null https://dev.gathos.com/docs
+curl --fail --silent --output /dev/null https://dev.gathos.com/api/public/plans
+curl --fail --silent --output /dev/null https://dev-api.gathos.com/api/health
+curl --silent --head https://dev.gathos.com/  # X-Robots-Tag: noindex, nofollow
+curl --silent https://dev.gathos.com/robots.txt  # Disallow: /
+journalctl -u gathos-dev-web -n 50 --no-pager
+```
+
+In a browser, check landing navigation, dashboard login, affiliate login, docs,
+and that JavaScript/CSS/font requests return 200. Signed-out dashboard and
+checkout return pages must send the user to login. Authenticated checkout and
+webhook tests use the dev backend and test products only. Google/SSO requires
+WorkOS credentials on the dev backend; without them it returns
+`auth_not_configured`, independently of frontend deployment.
+
+For the initial migration, Caddy's `dev.gathos.com` block reverse proxies all app
+paths to `127.0.0.1:3102`, overwrites `X-Gathos-Edge-IP` with `{client_ip}`, and
+retains its robots disallow response and noindex header. The old static-file
+fallback and special `/api/*` and `/sitemap.xml` upstreams are replaced by this
+app proxy. Validate `/etc/caddy/Caddyfile` with
+`caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile` before
+`systemctl reload caddy`. Normal frontend releases do not change Caddy or restart
+the backend. If backend return URLs need changing, preserve `.env` ownership
+and permissions so the `gathos-dev` service can still read it; its health endpoint
+is `/api/health`.
 
 Previous releases and the original static files are retained. To roll back a
-later frontend release, repoint `current` to the previous release and restart
-`gathos-dev-web`; to undo the initial migration, restore the saved Caddyfile.
+frontend release, choose the previous directory under
+`/srv/gathos-dev/web/releases`, then run as root:
+
+```sh
+# Set this to the exact previous release directory before running.
+previous_release=/srv/gathos-dev/web/releases/REPLACE_WITH_PREVIOUS_RELEASE
+test -f "$previous_release/.next/standalone/server.js"
+ln -s "$previous_release" /srv/gathos-dev/web/current.rollback
+mv -Tf /srv/gathos-dev/web/current.rollback /srv/gathos-dev/web/current
+systemctl restart gathos-dev-web
+curl --fail --silent --output /dev/null https://dev.gathos.com/dashboard/login
+```
+
+Initial-migration Caddy and backend backups are recorded in
+`/root/gathos-dev/backups/unified-web-latest`. Restoring that Caddy backup returns
+the site to its original static hosting. The existing
+`/root/gathos-dev/build-frontends.sh` builds the separate admin frontend and
+then deploys the unified app. The legacy dashboard service, port 3100 listener,
+and `dev-dashboard.gathos.com` Caddy block have been removed. No separate
+affiliate service was present. Use `/dashboard` and `/affiliate` on
+`dev.gathos.com`; no legacy-host redirects are configured. Retired dashboard
+files and service/configuration copies remain in a root-only
+`/root/gathos-dev/backups/retired-frontends-*` rollback archive. Operational
+install/build scripts no longer include the retired deployment, and the frontend
+integration check targets dashboard APIs on the unified app's port 3102.
+
+### Mixpanel product analytics
+
+Set `NEXT_PUBLIC_MIXPANEL_TOKEN` to the public Project Token and `NEXT_PUBLIC_MIXPANEL_REGION` to the project's data residency (`US`, `EU` or `IN`) before the Next.js build. Use a separate project for development and production. Leaving either value empty disables the integration. A runtime-only environment change requires rebuilding the frontend. For a custom CSP, allow the corresponding Mixpanel ingestion host in `connect-src`.
+
+Visitors can allow or decline Mixpanel in Privacy settings at `/legal?tab=privacy`. The choice applies to the merged origin. Tracking starts after opt-in and respects Do Not Track, Global Privacy Control and the existing analytics opt-out cookie. Anonymous visits use a browser ID. Authenticated dashboard and affiliate sessions use the same backend user ID with Simplified ID Merge. Logout resets the browser identity.
+
+In Mixpanel Events, filter by `surface` (landing, dashboard, affiliate) or normalized `page`. A referral URL marks the page view as `referred`; the existing affiliate backend remains the source of commission attribution. Build funnels from `Page Viewed`, `Signup CTA Clicked`, `Email Signup Completed`, `Plan Selected`, `Checkout Opened` and `Playground Request Accepted`. The gallery and affiliate portal also emit `Gallery Expanded`, `Affiliate Tab Viewed` and `Referral Link Copied`. Checkout and playground events measure browser actions, not settled revenue or completed jobs.
+
+To smoke-test a dev build, open a fresh browser profile, allow analytics at `/legal?tab=privacy`, visit the landing page, then sign in and open the affiliate portal using the same account. Verify the event sequence and shared identity in the dev project's Events view. Decline analytics in privacy settings and verify that further actions produce no new events.

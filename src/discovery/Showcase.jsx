@@ -1,11 +1,12 @@
+import { track } from '../shared/analytics'
 import { useRef, useState } from 'react'
 import { assetUrl } from '../lib/assets'
 import { DASHBOARD_URL } from '../lib/urls'
 import { VOICE_RESULTS } from '../showcase/data'
-import { art, skills, videoConcepts, videoUrl } from './catalog'
+import { art, signup, skills, videoConcepts, videoUrl } from './catalog'
 
-export function Action({ href, children }) {
-  return <a className="dc-action" href={href}>{children}<span aria-hidden="true">↗</span></a>
+export function Action({ href, children, onClick }) {
+  return <a className="dc-action" href={href} onClick={onClick || (href === signup ? () => track("Signup CTA Clicked") : undefined)}>{children}<span aria-hidden="true">↗</span></a>
 }
 
 export function Heading({ title, cover }) {

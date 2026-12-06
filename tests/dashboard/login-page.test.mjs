@@ -17,6 +17,7 @@ const priority = { code: 'pro', display_name: 'Pro · High priority', priority_p
 const plan = { code: 'pro', display_name: 'Pro', priority_option: priority };
 function loadPage(user = null) {
   const dependencies = {
+    '@/shared/app-analytics': { AppAnalytics: 'AppAnalytics' },
     '@/dashboard/components/link': { default: 'Link' },
     '@/dashboard/lib/redirect': { redirect(destination) { throw new Error(`redirect:${destination}`); } },
     '@/dashboard/components/icons': Object.fromEntries(['ArrowLeftIcon', 'AnalyticsIcon', 'CheckIcon', 'KeyIcon', 'SparklesIcon'].map(name => [name, name])),
