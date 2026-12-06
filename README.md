@@ -225,6 +225,12 @@ curl --fail --silent --output /dev/null https://dev.gathos.com/dashboard/login
 Initial-migration Caddy and backend backups are recorded in
 `/root/gathos-dev/backups/unified-web-latest`. Restoring that Caddy backup returns
 the site to its original static hosting. The existing
-`/root/gathos-dev/build-frontends.sh` also calls the unified deployment script for
-landing after building the separate old dashboard/admin frontends; use the
-focused command above when only updating the unified app.
+`/root/gathos-dev/build-frontends.sh` builds the separate admin frontend and
+then deploys the unified app. The legacy dashboard service, port 3100 listener,
+and `dev-dashboard.gathos.com` Caddy block have been removed. No separate
+affiliate service was present. Use `/dashboard` and `/affiliate` on
+`dev.gathos.com`; no legacy-host redirects are configured. Retired dashboard
+files and service/configuration copies remain in a root-only
+`/root/gathos-dev/backups/retired-frontends-*` rollback archive. Operational
+install/build scripts no longer include the retired deployment, and the frontend
+integration check targets dashboard APIs on the unified app's port 3102.
