@@ -83,3 +83,10 @@ test('polls and auth checks remain fresh while generation navigation uses cached
   assert.notDeepEqual(polled, initial);
   assert.deepEqual(await api.dashboardRequest(path), polled);
 });
+
+test('stale checkout responses expose the retry code returned by the backend', async (t) => {
+  const message = 'The selected discount changed. Start a fresh checkout.';
+  t.mock.method(globalThis, 'fetch', async () => Response.json({ code: 'checkout_stale', message }, { status: 409 }));
+  await assert.rejects(api.dashboardRequest('/api/auth/checkout', { method: 'POST' }), error =>
+    error instanceof api.DashboardApiError && error.code === 'checkout_stale' && error.message === message);
+});
