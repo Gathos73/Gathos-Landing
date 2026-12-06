@@ -1,4 +1,6 @@
 import dynamic from 'next/dynamic'
+import { hasCurrentPlan } from '../dashboard/lib/purchase'
+import { readSessionUser } from '../dashboard/lib/session-user-request'
 import { CreatorOfferBanner } from '../shared/creator-offer-banner'
 import Landing from '../pages/Landing.jsx'
 import { ContentProvider } from '../content/store.jsx'
@@ -28,7 +30,7 @@ const DataDeletionStatus = dynamic(() => import('../pages/DataDeletion.jsx').the
 const detailPages = { blog: BlogPost, compare: ComparePage, skills: SkillPage, for: AgentPage, alternatives: AlternativesPage, industry: IndustryPage, voice: VoicePage }
 const kinds = { blog: 'blog', compare: 'compare', skills: 'skill', for: 'agent', alternatives: 'alternatives', industry: 'industry', voice: 'voice' }
 
-export default function MarketingPage({ path, seed, status, meta }) {
+export default function MarketingPage({ path, seed, status, meta, showOffer }) {
   const pathname = new URL(path, 'https://gathos.com').pathname
   const parts = pathname.split('/').filter(Boolean)
   let content = <NotFound />
@@ -46,7 +48,6 @@ export default function MarketingPage({ path, seed, status, meta }) {
     else if (pathname === '/data-deletion') content = <DataDeletion />
     else if (pathname === '/data-deletion/status') content = <DataDeletionStatus />
   }
-  const showOffer = pathname === '/' || Boolean(kinds[parts[0]]) || parts[0] === 'tools'
   return <>
     <MarketingHead meta={meta} item={seed.item} />
     {showOffer && status === 200 && <CreatorOfferBanner />}
@@ -54,7 +55,7 @@ export default function MarketingPage({ path, seed, status, meta }) {
   </>
 }
 
-export async function getServerSideProps({ resolvedUrl, res }) {
+export async function getServerSideProps({ resolvedUrl, req, res }) {
   const url = new URL(resolvedUrl, 'https://gathos.com')
   const path = url.pathname + url.search
   if (url.pathname === '/desktop-login') {
@@ -72,10 +73,24 @@ export async function getServerSideProps({ resolvedUrl, res }) {
   const meta = metadataFor(path, seed, status)
   if (process.env.VERCEL_ENV === 'preview') meta.robots = 'noindex, nofollow'
   res.statusCode = status
-  res.setHeader('Cache-Control', preview || status !== 200 ? 'private, no-store' : 'public, max-age=0, s-maxage=60, must-revalidate')
+  const section = url.pathname.split('/')[1]
+  let showOffer = status === 200 && (url.pathname === '/' || Boolean(kinds[section]) || section === 'tools')
+  const name = `${process.env.COOKIE_PREFIX || ''}gathos_session`
+  const token = req.cookies[name]
+  if (showOffer) {
+    res.appendHeader('Vary', 'Cookie')
+    if (token) {
+      try {
+        showOffer = !hasCurrentPlan(await readSessionUser(name, token), 'creator')
+      } catch {
+        showOffer = false
+      }
+    }
+  }
+  res.setHeader('Cache-Control', token || preview || status !== 200 ? 'private, no-store' : 'public, max-age=0, s-maxage=60, must-revalidate')
   res.setHeader('Referrer-Policy', preview ? 'no-referrer' : 'strict-origin-when-cross-origin')
   if (preview || status !== 200 || process.env.VERCEL_ENV === 'preview') res.setHeader('X-Robots-Tag', 'noindex, nofollow')
   if (status === 503) res.setHeader('Retry-After', '60')
   // Ensure optional backend fields remain valid Next.js page props.
-  return { props: JSON.parse(JSON.stringify({ path, seed, status, meta })) }
+  return { props: JSON.parse(JSON.stringify({ path, seed, status, meta, showOffer })) }
 }

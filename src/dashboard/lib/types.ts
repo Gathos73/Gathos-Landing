@@ -39,6 +39,7 @@ export type DashboardUser = {
   access_active?: boolean;
   entitlement_status?: string | null;
   plan_details?: {
+    retired?: boolean;
     display_name: string;
     price_minor: number;
     currency: string;

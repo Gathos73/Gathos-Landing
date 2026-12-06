@@ -9,11 +9,8 @@ import { DEMO_USER } from "@/dashboard/lib/demo-data";
 import { verifySession } from "@/dashboard/lib/session-token";
 import type { DashboardUser } from "@/dashboard/lib/types";
 
-type MeResponse = { user?: DashboardUser | null };
-
-export function getBackendUrl(): string {
-  return (process.env.BACKEND_URL || "http://localhost:8000").replace(/\/+$/, "");
-}
+import { getBackendUrl, readSessionUser } from "./session-user-request";
+export { getBackendUrl };
 
 export function isDemoMode(): boolean {
   return process.env.NODE_ENV === "development" && process.env.DASHBOARD_DEMO_MODE === "true";
@@ -46,25 +43,7 @@ export const getCurrentUser = cache(async (): Promise<DashboardUser | null> => {
   if (secret && !identity) return null;
   // A valid signature does not prove current access. React cache deduplicates
   // this check only within the current server render, never across requests.
-  return (async () => {
-    try {
-      const response = await fetch(`${getBackendUrl()}/api/auth/me`, {
-        cache: "no-store",
-        headers: { cookie: `${cookieName("gathos_session")}=${encodeURIComponent(token)}` },
-        signal: AbortSignal.timeout(5_000),
-      });
-      if (response.status === 401) return null;
-      if (!response.ok) throw new Error(`Dashboard API returned ${response.status}`);
-      const payload = (await response.json()) as MeResponse;
-      if (!payload.user?.email || !payload.user.userId) return null;
-      return {
-        ...payload.user,
-        name: payload.user.name?.trim() || payload.user.email.split("@")[0] || "Gathos user",
-      };
-    } catch (error) {
-      throw new Error("Account details are temporarily unavailable. Please retry.", { cause: error });
-    }
-  })();
+  return readSessionUser(cookieName("gathos_session"), token);
 });
 
 // Layouts must observe revocation just like data APIs.

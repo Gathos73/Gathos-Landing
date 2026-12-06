@@ -1,3 +1,4 @@
+import { redirect } from "@/dashboard/lib/redirect";
 import { dashboardPath } from "@/dashboard/lib/paths";
 import type { Metadata } from "next";
 import Markdown from "react-markdown";
@@ -8,7 +9,7 @@ import { AppAnalytics } from "@/shared/app-analytics";
 import { getCurrentUser, isDemoMode } from "@/dashboard/lib/server-user";
 import { getPublicPlanCatalog } from "@/dashboard/lib/server-plan-catalog";
 import { findPlanOffer } from "@/dashboard/lib/plan-catalog";
-import { creatorCoupon, planReviewPath, selectedPlan } from "@/dashboard/lib/purchase";
+import { creatorCoupon, hasCurrentPlan, planReviewPath, selectedPlan } from "@/dashboard/lib/purchase";
 import { PlanDetails } from "./plan-details";
 
 export const dynamic = "force-dynamic";
@@ -20,6 +21,7 @@ export default async function PlanPage({ params, searchParams }: { params: Promi
   const code = selectedPlan((await params).plan);
   const coupon = creatorCoupon(code, priority, parameters.coupon);
   const [catalog, user] = await Promise.all([getPublicPlanCatalog(), getCurrentUser()]);
+  if (coupon && hasCurrentPlan(user, "creator")) redirect("/subscription");
   const match = catalog && code ? findPlanOffer(catalog, code, priority) : null;
   const site = process.env.NEXT_PUBLIC_SITE_URL || "https://gathos.com";
   if (!catalog || !match) {
@@ -37,6 +39,8 @@ export default async function PlanPage({ params, searchParams }: { params: Promi
   return <>
     {!isDemoMode() && <AppAnalytics userId={user?.userId ?? null} />}
     <PlanDetails plan={match.plan} selectedPriority={priority} coupon={coupon} windowSeconds={catalog.window_seconds}
+      replacingSubscription={Boolean(code === "creator" && user?.subscription?.billing_provider === "dodo"
+        && user.subscription.provider_subscription_id && !hasCurrentPlan(user, "creator"))}
       trialDays={catalog.subscription_trial_days ?? 7}
       trialEligible={user ? Boolean(user.subscription_trial_eligible) : null} siteUrl={site}>
       <Markdown remarkPlugins={[remarkGfm, remarkBreaks]} skipHtml>
