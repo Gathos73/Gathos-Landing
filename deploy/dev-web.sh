@@ -12,7 +12,7 @@ mkdir -p "$release"
 git archive "$revision" | tar -x -C "$release"
 cd "$release"
 npm ci
-npm run test:unit
+NODE_OPTIONS=--experimental-strip-types npm run test:unit
 npm run test:service-worker
 set -a
 source "$env_file"
