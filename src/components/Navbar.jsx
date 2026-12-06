@@ -39,7 +39,7 @@ export default function Navbar() {
 
   return (
     <nav
-      className={`fixed top-0 inset-x-0 z-[100] transition-all duration-200 ${
+      className={`sticky top-0 -mb-16 z-[100] transition-all duration-200 ${
         scrolled
           ? 'bg-cream/85 backdrop-blur-md border-b border-oat'
           : 'bg-cream/70 backdrop-blur border-b border-transparent'
@@ -101,7 +101,7 @@ export default function Navbar() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -4 }}
             transition={{ duration: 0.15 }}
-            className="md:hidden bg-cream border-b border-oat px-6 py-4"
+            className="absolute inset-x-0 top-full md:hidden bg-cream border-b border-oat px-6 py-4"
           >
             <div className="flex flex-col gap-1">
               {links.map((l) => (

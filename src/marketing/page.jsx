@@ -1,4 +1,5 @@
 import dynamic from 'next/dynamic'
+import { CreatorOfferBanner } from '../shared/creator-offer-banner'
 import Landing from '../pages/Landing.jsx'
 import { ContentProvider } from '../content/store.jsx'
 import { metadataFor } from '../content/metadata.js'
@@ -45,7 +46,12 @@ export default function MarketingPage({ path, seed, status, meta }) {
     else if (pathname === '/data-deletion') content = <DataDeletion />
     else if (pathname === '/data-deletion/status') content = <DataDeletionStatus />
   }
-  return <><MarketingHead meta={meta} item={seed.item} /><ContentProvider value={seed}>{content}</ContentProvider></>
+  const showOffer = pathname === '/' || Boolean(kinds[parts[0]]) || parts[0] === 'tools'
+  return <>
+    <MarketingHead meta={meta} item={seed.item} />
+    {showOffer && status === 200 && <CreatorOfferBanner />}
+    <ContentProvider value={seed}>{content}</ContentProvider>
+  </>
 }
 
 export async function getServerSideProps({ resolvedUrl, res }) {

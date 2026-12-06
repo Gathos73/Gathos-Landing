@@ -20,7 +20,7 @@ body {
   color: #0a0a0a;
   line-height: 1.5;
   letter-spacing: -0.01em;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 ::selection {
@@ -192,7 +192,7 @@ body {
 }
 
 @media (max-width: 768px) {
-  html, body { overflow-x: hidden; max-width: 100vw; }
+  html, body { overflow-x: clip; max-width: 100vw; }
   button, a, input, select, textarea { min-height: 40px; }
   pre { overflow-x: auto; -webkit-overflow-scrolling: touch; font-size: 0.78rem; }
 }

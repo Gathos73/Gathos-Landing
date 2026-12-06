@@ -1,0 +1,29 @@
+.banner {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 10px 16px;
+  background: #123e2e;
+  color: #fff;
+  font-size: 14px;
+  line-height: 1.5;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.banner a {
+  color: #c2f5d8;
+  font-weight: 700;
+  white-space: nowrap;
+  text-decoration: underline dashed currentColor;
+  text-underline-offset: 0.22em;
+}
+
+.banner a:hover,
+.banner a:focus-visible {
+  color: #fff;
+}
+
+.banner a:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
