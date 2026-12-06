@@ -13,6 +13,10 @@ function BusinessCard() {
   const [status, setStatus] = useState('idle')
   const [error, setError] = useState('')
 
+  const [showForm, setShowForm] = useState(false)
+  // Autofill tools can insert extra DOM beside the email input before hydration.
+  useEffect(() => { setShowForm(true) }, [])
+
   const onChange = (e) => setForm((f) => ({ ...f, [e.target.name]: e.target.value }))
 
   const onSubmit = async (e) => {
@@ -67,7 +71,7 @@ function BusinessCard() {
           <p className="text-matcha-800 font-semibold mb-1">Message sent</p>
           <p className="text-sm text-warm-charcoal">We'll reply within 24 hours.</p>
         </div>
-      ) : (
+      ) : showForm ? (
         <form onSubmit={onSubmit} className="space-y-3 mt-auto">
           <input type="text" name="website" value={form.website} onChange={onChange} tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ position: 'absolute', left: '-9999px', opacity: 0, pointerEvents: 'none' }} />
           <div className="grid sm:grid-cols-2 gap-3">
@@ -81,6 +85,8 @@ function BusinessCard() {
             {status === 'sending' ? 'Sending…' : 'Send enquiry'}
           </Button>
         </form>
+      ) : (
+        <p className="mt-auto text-sm">For business enquiries, email <a className="underline" href="mailto:support@gathos.com">support@gathos.com</a>.</p>
       )}
     </div>
   )

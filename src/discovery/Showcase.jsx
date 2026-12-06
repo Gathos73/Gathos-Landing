@@ -61,7 +61,7 @@ export function Speech() {
     <div><small>Speech / Find your sound</small><h2>A voice for every<br/>world you build.</h2><h3>600+ languages &amp; dialects.</h3><p>Start with six presets. Or create a custom voice with a 5–30-second consented sample using zero-shot cloning.</p><Action href={DASHBOARD_URL + '/voices/'}>Explore speech &amp; voices</Action></div>
     <div><div className="dc-voice-grid">{VOICE_RESULTS.map((item, i) => <button className="dc-voice" key={item.id} onClick={() => toggle(item)} aria-label={(active === item.id ? 'Pause ' : 'Play ') + item.voice} aria-pressed={active === item.id}>
       <strong><em/>{item.voice.split(' · ')[0]}<i>{active === item.id ? 'Ⅱ' : '▷'}</i></strong>
-      <span className="dc-wave" aria-hidden="true">{Array.from({ length: 38 }, (_, j) => <s key={j} style={{height: (18 + Math.abs(Math.sin(j*2.3+i)*Math.cos(j*.3))*80) + '%'}}/>)}</span>
+      <span className="dc-wave" aria-hidden="true">{Array.from({ length: 38 }, (_, j) => <s key={j} style={{height: Math.round(18 + Math.abs(Math.sin(j * 2.3 + i) * Math.cos(j * 0.3)) * 80) + '%'}}/>)}</span>
       <small>{item.kind === 'preset' ? 'Preset voice' : 'Voice clone'} · {item.language}</small></button>)}</div>
       <audio ref={player} onEnded={() => setActive(null)}/><p className="dc-fine">Clone only a voice you own or have explicit permission to use.</p>{error && <p role="alert">{error}</p>}
     </div></div></section>
