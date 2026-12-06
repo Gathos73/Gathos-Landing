@@ -2,6 +2,7 @@
 
 import type { ComponentType, ReactNode } from "react";
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
+import { hasCurrentPlan } from "@/dashboard/lib/purchase";
 import { CreatorOfferBanner } from "@/shared/creator-offer-banner";
 import Link from "@/dashboard/components/link";
 import { usePathname, useRouter } from "@/dashboard/components/navigation";
@@ -229,7 +230,7 @@ export function DashboardShell({ children, user: initialUser }: { children: Reac
         Skip to main content
       </a>
       <div className="dashboard-offer-row" ref={offerRow}>
-        <CreatorOfferBanner inert={mobileViewport && menuOpen} />
+        {!hasCurrentPlan(user, "creator") && <CreatorOfferBanner inert={mobileViewport && menuOpen} />}
       </div>
       {menuOpen ? (
         <button

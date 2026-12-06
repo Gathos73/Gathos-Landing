@@ -6,6 +6,7 @@ import Link from "@/dashboard/components/link";
 import { CardIcon, CheckIcon, SparklesIcon, VoiceIcon, WarningIcon } from "@/dashboard/components/icons";
 import { PageHeader } from "@/dashboard/components/page-header";
 import { SubscriptionDetails } from "@/dashboard/components/subscription-details";
+import { CREATOR_COUPON, hasCurrentPlan, planReviewPath } from "@/dashboard/lib/purchase";
 import { dashboardRequest } from "@/dashboard/lib/client-api";
 import { useDashboardAccount } from "./dashboard-account";
 import type { DashboardUser } from "@/dashboard/lib/types";
@@ -100,7 +101,7 @@ export function SubscriptionClient({
 
   async function choosePlan(target: string) {
     const selectedPlan = availablePlans?.find((plan) => plan.code === target);
-    if (!selectedPlan || selectedPlan.is_downgrade || target === user.plan || loadingPlan !== null) return;
+    if (!selectedPlan || selectedPlan.is_downgrade || hasCurrentPlan(user, target) || loadingPlan !== null) return;
     setLoadingPlan(target);
     setError("");
     setMessage("");
@@ -193,20 +194,25 @@ export function SubscriptionClient({
         <p>{user.subscription_trial_eligible ? "Your first subscription includes 7 days free. Add a payment method at checkout; billing starts after the trial." : "Access activates after payment. Applicable taxes are shown at checkout."}</p>
       </div>
       <div className="plan-grid">
-        {availablePlans === null ? <p>Loading plans…</p> : availablePlans.length === 0 ? <p>No public plans are available for checkout right now.</p> : availablePlans.map((plan) => (
-          <article key={plan.code} className={`plan-card ${user.plan === plan.code ? "is-current" : ""}`}>
-            <div className="plan-card-top"><span className="service-icon service-icon--violet"><SparklesIcon /></span></div>
-            <h3>{plan.display_name}</h3>
-            <p>{plan.description}</p>
-            <div className="plan-price"><strong>{formatPlanPrice(plan.price_minor, plan.currency)}</strong><span>{plan.billing_interval === "none" ? "one time" : `/ ${plan.billing_interval}`}</span></div>
-            <ul className="feature-list">{plan.products.map((product) => <li key={product}><CheckIcon /> {product}</li>)}</ul>
-            {user.plan !== plan.code && !plan.is_downgrade && !(plan.code === "pro_plus" && user.plan === "pro")
-              ? <Link className="button button-primary plan-button" href={`/plans/${encodeURIComponent(plan.code)}`}>Choose {plan.display_name}</Link>
-              : <button className="button button-primary plan-button" type="button" disabled={user.plan === plan.code || plan.is_downgrade || loadingPlan !== null} onClick={() => void choosePlan(plan.code)}>
-                {user.plan === plan.code ? "Your current plan" : plan.is_downgrade ? "Downgrade unavailable" : loadingPlan === plan.code ? "Opening checkout…" : `Choose ${plan.display_name}`}
-              </button>}
-          </article>
-        ))}
+        {availablePlans === null ? <p>Loading plans…</p> : availablePlans.length === 0 ? <p>No public plans are available for checkout right now.</p> : availablePlans.map((plan) => {
+          const currentPlan = hasCurrentPlan(user, plan.code);
+          const creator = plan.code === "creator";
+          const reviewPath = planReviewPath(plan.code, false, creator ? CREATOR_COUPON : undefined);
+          return (
+            <article key={plan.code} className={`plan-card ${currentPlan ? "is-current" : ""}`}>
+              <div className="plan-card-top"><span className="service-icon service-icon--violet"><SparklesIcon /></span></div>
+              <h3>{plan.display_name}</h3>
+              <p>{plan.description}</p>
+              <div className="plan-price"><strong>{formatPlanPrice(plan.price_minor, plan.currency)}</strong><span>{plan.billing_interval === "none" ? "one time" : `/ ${plan.billing_interval}`}</span></div>
+              <ul className="feature-list">{plan.products.map((product) => <li key={product}><CheckIcon /> {product}</li>)}</ul>
+              {!currentPlan && !plan.is_downgrade && !(plan.code === "pro_plus" && user.plan === "pro")
+                ? <Link className="button button-primary plan-button" href={reviewPath}>{user.access_active && creator ? "Upgrade to" : "Choose"} {plan.display_name}</Link>
+                : <button className="button button-primary plan-button" type="button" disabled={currentPlan || plan.is_downgrade || loadingPlan !== null} onClick={() => void choosePlan(plan.code)}>
+                  {currentPlan ? "Your current plan" : plan.is_downgrade ? "Downgrade unavailable" : loadingPlan === plan.code ? "Opening checkout…" : `Choose ${plan.display_name}`}
+                </button>}
+            </article>
+          );
+        })}
       </div>
 
       <section className="billing-note">
