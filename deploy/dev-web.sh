@@ -20,7 +20,7 @@ set -a
 source "$env_file"
 set +a
 export NEXT_OUTPUT=standalone NEXT_TELEMETRY_DISABLED=1
-export NODE_OPTIONS=--max-old-space-size=2048
+export NODE_OPTIONS="--max-old-space-size=2048 --dns-result-order=ipv4first --no-network-family-autoselection"
 npm run build -- --webpack
 cp -a .next/static .next/standalone/.next/static
 cp -a public .next/standalone/public
