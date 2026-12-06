@@ -150,6 +150,10 @@ Keep analytics IDs empty and keep Caddy's noindex header and robots disallow.
 The dev backend's `DASHBOARD_URL` and `AFFILIATE_URL` must point to the same
 unified paths so OAuth and payment return links reach this deployment.
 
+Install an isolated Node 24 runtime once with
+`npm install --prefix /opt/gathos-dev/node-runtime node@24`. This leaves the
+system Node and other dev services unchanged.
+
 To update from the existing server Git checkout:
 
 ```sh

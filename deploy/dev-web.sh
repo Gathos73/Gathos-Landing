@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Run as root from the server's frontend Git checkout. Does not change Caddy.
 set -euo pipefail
+export PATH="/opt/gathos-dev/node-runtime/node_modules/node/bin:$PATH"
+node -e 'if (Number(process.versions.node.split(".")[0]) !== 24) throw new Error("Install the isolated Node 24 runtime first")'
 ref=${1:-origin/dev}
 base=/srv/gathos-dev/web
 env_file=/etc/gathos-dev-web.env
@@ -12,7 +14,7 @@ mkdir -p "$release"
 git archive "$revision" | tar -x -C "$release"
 cd "$release"
 npm ci
-NODE_OPTIONS=--experimental-strip-types npm run test:unit
+npm run test:unit
 npm run test:service-worker
 set -a
 source "$env_file"

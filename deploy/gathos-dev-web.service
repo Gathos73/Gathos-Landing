@@ -9,7 +9,7 @@ Group=gathos-dev
 WorkingDirectory=/srv/gathos-dev/web/current/.next/standalone
 EnvironmentFile=/etc/gathos-dev-web.env
 Environment=NODE_ENV=production HOSTNAME=127.0.0.1 PORT=3102 NEXT_TELEMETRY_DISABLED=1
-ExecStart=/usr/bin/node /srv/gathos-dev/web/current/.next/standalone/server.js
+ExecStart=/opt/gathos-dev/node-runtime/node_modules/node/bin/node /srv/gathos-dev/web/current/.next/standalone/server.js
 Restart=on-failure
 RestartSec=5
 CacheDirectory=gathos-dev-web
