@@ -5,14 +5,17 @@ import { useState, type ReactNode } from "react";
 import { ArrowLeft, ArrowRight, AudioLines, Check, Code2, Image, KeyRound, Layers3, LockKeyhole, Mic, ShieldCheck, Sparkles, Video, Zap } from "lucide-react";
 import { formatPlanAmount, planCadence, type PublicPlan } from "@/dashboard/lib/plan-catalog";
 
+import { creatorCoupon, purchaseDestination } from "@/dashboard/lib/purchase";
+
 const productIcons = { image: Image, image2image: Layers3, tts: AudioLines, stt: Mic, video: Video };
 
-export function PlanDetails({ plan, selectedPriority, windowSeconds, trialDays, trialEligible, siteUrl, children }: {
-  plan: PublicPlan; selectedPriority: boolean; windowSeconds: number;
+export function PlanDetails({ plan, selectedPriority, coupon, windowSeconds, trialDays, trialEligible, siteUrl, children }: {
+  plan: PublicPlan; selectedPriority: boolean; coupon?: string; windowSeconds: number;
   trialDays: number; trialEligible: boolean | null; siteUrl: string; children: ReactNode;
 }) {
   const [priority, setPriority] = useState(Boolean(plan.priority_option && selectedPriority));
   const selected = priority && plan.priority_option ? plan.priority_option : plan;
+  const discount = creatorCoupon(plan.code, priority, coupon);
   const recurring = selected.billing_interval !== "none";
   const offerTrial = recurring && trialEligible !== false;
   const price = formatPlanAmount(selected.price_minor, selected.currency);
@@ -69,14 +72,15 @@ export function PlanDetails({ plan, selectedPriority, windowSeconds, trialDays, 
               <span className="plan-choice-body"><span className="plan-choice-heading"><Zap size={15} aria-hidden="true" /> High priority <span className="plan-choice-extra">+{extra}{cadence}</span></span><span className="plan-choice-price">{formatPlanAmount(plan.priority_option.price_minor, plan.currency)}<small>{cadence}</small></span><span className="plan-choice-note">Faster queue access. Same generation limits.</span></span>
             </label>}
           </fieldset>
+          {coupon && <div className="plan-trial-note" role="status"><span>{coupon}</span><p>{discount ? "Your 50% Black Friday discount will be applied automatically at checkout." : "Choose Standard to use the Black Friday discount."}</p></div>}
           {offerTrial && <div className="plan-trial-note"><span>{trialDays} days free</span><p>{trialEligible === true ? "Your first subscription trial starts after payment-method authorization." : "Included with your first subscription. Eligibility is confirmed after sign-in."}</p></div>}
           <div className="plan-order-summary" aria-live="polite" aria-atomic="true">
-            <div><span>{selected.display_name}</span><strong>{price}<small>{cadence}</small></strong></div>
+            <div><span>{selected.display_name}{discount ? " · Regular price" : ""}</span><strong>{price}<small>{cadence}</small></strong></div>
             {offerTrial && <div><span>{trialEligible === true ? "Due today, before tax" : "First subscription trial"}</span><strong>{trialEligible === true ? formatPlanAmount(0, selected.currency) : `${trialDays} days free`}</strong></div>}
           </div>
-          <Link className="button button-primary plan-review-continue" href={`/checkout?plan=${encodeURIComponent(selected.code)}${priority ? "&priority=1" : ""}`}>Continue <ArrowRight size={17} aria-hidden="true" /></Link>
+          <Link className="button button-primary plan-review-continue" href={purchaseDestination(selected.code, null, priority, false, discount)}>Continue <ArrowRight size={17} aria-hidden="true" /></Link>
           <p className="plan-review-secure"><LockKeyhole size={12} aria-hidden="true" /> Secure checkout with Dodo Payments</p>
-          <p className="plan-review-terms">{offerTrial ? `Payment method required. ${price}${cadence} after your ${trialDays}-day trial, unless cancelled. ` : recurring ? `${price}${cadence}, billed on a recurring basis. ` : `${price} as a one-time payment. `}Applicable taxes are calculated at checkout.</p>
+          <p className="plan-review-terms">{discount ? "Review your discounted total and renewal terms at checkout. " : offerTrial ? `Payment method required. ${price}${cadence} after your ${trialDays}-day trial, unless cancelled. ` : recurring ? `${price}${cadence}, billed on a recurring basis. ` : `${price} as a one-time payment. `}Applicable taxes are calculated at checkout.</p>
         </div>
       </aside>
     </div>

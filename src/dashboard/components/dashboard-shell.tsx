@@ -2,6 +2,7 @@
 
 import type { ComponentType, ReactNode } from "react";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { CREATOR_COUPON, planReviewPath } from "@/dashboard/lib/purchase";
 import Link from "@/dashboard/components/link";
 import { usePathname, useRouter } from "@/dashboard/components/navigation";
 
@@ -320,6 +321,16 @@ export function DashboardShell({ children, user: initialUser }: { children: Reac
         className="dashboard-workspace"
         inert={mobileViewport && menuOpen ? true : undefined}
       >
+        <aside aria-label="Black Friday offer" className="dashboard-sale-banner">
+          <p>
+            <span aria-hidden="true">⚡</span>{" "}
+            Create Images, Videos, Speech &amp; Transcriptions with the Creator Plan — <strong>Now 50% OFF!</strong>
+          </p>
+          <div className="dashboard-sale-actions">
+            <span>Code <code>{CREATOR_COUPON}</code></span>
+            <Link href={planReviewPath("creator", false, CREATOR_COUPON)}>Claim Offer</Link>
+          </div>
+        </aside>
         <header className="dashboard-topbar">
           <div className="topbar-title-group">
             <button

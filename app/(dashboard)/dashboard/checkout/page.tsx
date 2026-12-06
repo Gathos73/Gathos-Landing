@@ -1,8 +1,9 @@
+import Link from "@/dashboard/components/link";
 import type { Metadata } from "next";
 import { redirect } from "@/dashboard/lib/redirect";
 
-import { getCurrentUser } from "@/dashboard/lib/server-user";
-import { selectedPlan } from "@/dashboard/lib/purchase";
+import { getCurrentUser, isDemoMode } from "@/dashboard/lib/server-user";
+import { creatorCoupon, purchaseQuery, selectedPlan } from "@/dashboard/lib/purchase";
 import { CheckoutStart } from "./checkout-start";
 
 export const metadata: Metadata = { title: "Checkout" };
@@ -10,7 +11,7 @@ export const metadata: Metadata = { title: "Checkout" };
 export default async function CheckoutPage({
   searchParams,
 }: {
-  searchParams: Promise<{ plan?: string; cancelled?: string; priority?: string }>;
+  searchParams: Promise<{ plan?: string; cancelled?: string; priority?: string; coupon?: string }>;
 }) {
   const parameters = await searchParams;
   const priority = parameters.priority === "1";
@@ -23,7 +24,16 @@ export default async function CheckoutPage({
       </main>
     );
   }
+  const coupon = creatorCoupon(plan, priority, parameters.coupon);
   const user = await getCurrentUser();
-  if (!user) redirect("/login?plan=" + encodeURIComponent(plan) + (priority ? "&priority=1" : "") + (parameters.cancelled === "1" ? "&cancelled=1" : ""));
-  return <CheckoutStart priorityPlan={priority} plan={plan} userId={user.userId} cancelled={parameters.cancelled === "1"} />;
+  if (!user) redirect(`/login?${purchaseQuery(plan, priority, parameters.cancelled === "1", coupon)}`);
+  if (isDemoMode() && coupon) {
+    return <main className="purchase-page"><div className="purchase-content">
+      <p className="eyebrow">Local checkout preview</p>
+      <h1>Creator · 50% off</h1>
+      <p>The live checkout sends <strong>{coupon}</strong> to Dodo Payments automatically. This preview ends before payment.</p>
+      <Link className="purchase-secondary" href="/">Back to dashboard</Link>
+    </div></main>;
+  }
+  return <CheckoutStart key={`${plan}:${priority}:${coupon || ""}`} coupon={coupon} priorityPlan={priority} plan={plan} userId={user.userId} cancelled={parameters.cancelled === "1"} />;
 }

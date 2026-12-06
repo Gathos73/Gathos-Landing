@@ -2,13 +2,14 @@
 
 import { dashboardPath } from "@/dashboard/lib/paths";
 
+import { planReviewPath, purchaseQuery } from "@/dashboard/lib/purchase";
 import Link from "@/dashboard/components/link";
 import { useEffect, useRef, useState } from "react";
 import { DashboardApiError, dashboardRequest, jsonRequest } from "@/dashboard/lib/client-api";
 
-type CheckoutResponse = { url?: string; checkout_id: string; completed?: boolean };
+type CheckoutResponse = { url?: string; checkout_id: string; discount_code?: string; completed?: boolean };
 
-export function CheckoutStart({ plan, userId, cancelled, priorityPlan = false }: { priorityPlan?: boolean; plan: string; userId: string; cancelled: boolean }) {
+export function CheckoutStart({ plan, userId, cancelled, coupon, priorityPlan = false }: { coupon?: string; priorityPlan?: boolean; plan: string; userId: string; cancelled: boolean }) {
   const pending = useRef<Promise<CheckoutResponse> | null>(null);
   const requestId = useRef<string | null>(null);
   const refreshedStaleCheckout = useRef(false);
@@ -20,7 +21,7 @@ export function CheckoutStart({ plan, userId, cancelled, priorityPlan = false }:
   useEffect(() => {
     if (!shouldStart) return;
     let active = true;
-    const storageKey = `gathos-checkout:${userId}:${plan}:${priorityPlan ? "priority" : "standard"}`;
+    const storageKey = `gathos-checkout:${userId}:${plan}:${priorityPlan ? "priority" : "standard"}${coupon ? ":" + coupon : ""}`;
     if (!requestId.current) {
       try {
         const saved = JSON.parse(sessionStorage.getItem(storageKey) || "null");
@@ -41,7 +42,7 @@ export function CheckoutStart({ plan, userId, cancelled, priorityPlan = false }:
     }
     pending.current ||= dashboardRequest<CheckoutResponse>(
       "/api/auth/checkout",
-      jsonRequest({ plan, priority_plan: priorityPlan, request_id: requestId.current }, { method: "POST" }),
+      jsonRequest({ plan, priority_plan: priorityPlan, discount_code: coupon, request_id: requestId.current }, { method: "POST" }),
     );
     const request = pending.current;
     void request.then((result) => {
@@ -49,6 +50,9 @@ export function CheckoutStart({ plan, userId, cancelled, priorityPlan = false }:
       if (result.completed) {
         window.location.replace(dashboardPath("/checkout/success?checkout=" + encodeURIComponent(result.checkout_id)));
         return;
+      }
+      if (coupon && result.discount_code !== coupon) {
+        throw new Error("Your offer could not be confirmed. Please retry before continuing to payment.");
       }
       const target = new URL(result.url || "");
       if (target.protocol !== "https:" || !["checkout.dodopayments.com", "test.checkout.dodopayments.com"].includes(target.hostname) || target.username || target.password) {
@@ -58,7 +62,7 @@ export function CheckoutStart({ plan, userId, cancelled, priorityPlan = false }:
     }).catch((failure: unknown) => {
       if (!active) return;
       if (failure instanceof DashboardApiError && failure.status === 401) {
-        window.location.replace(dashboardPath("/login?plan=" + encodeURIComponent(plan) + (priorityPlan ? "&priority=1" : "")));
+        window.location.replace(dashboardPath(`/login?${purchaseQuery(plan, priorityPlan, false, coupon)}`));
         return;
       }
       pending.current = null;
@@ -73,7 +77,7 @@ export function CheckoutStart({ plan, userId, cancelled, priorityPlan = false }:
       setError(failure instanceof Error ? failure.message : "Checkout could not be opened. Please try again.");
     });
     return () => { active = false; };
-  }, [plan, userId, priorityPlan, shouldStart, attempt]);
+  }, [plan, userId, coupon, priorityPlan, shouldStart, attempt]);
 
   function retry() {
     setError("");
@@ -89,7 +93,7 @@ export function CheckoutStart({ plan, userId, cancelled, priorityPlan = false }:
         <h1>{loading ? "Opening Dodo Payments…" : cancelled ? "Payment wasn’t completed" : "Checkout needs your attention"}</h1>
         <p>{error || (loading ? "You’ll enter your payment details on Dodo Payments." : "You can return to checkout when you’re ready.")}</p>
         {!loading && <button className="button button-primary" type="button" onClick={retry}>Continue to Dodo Payments</button>}
-        <Link className="purchase-secondary" href={`/plans/${encodeURIComponent(plan)}${priorityPlan ? "?priority=1" : ""}`}>Review your plan</Link>
+        <Link className="purchase-secondary" href={planReviewPath(plan, priorityPlan, coupon)}>Review your plan</Link>
       </div>
     </main>
   );

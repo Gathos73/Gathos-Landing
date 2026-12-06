@@ -96,3 +96,15 @@ test('cancelled checkout survives login without becoming a fresh payment attempt
   assertOAuthReturnTo(tree,destination);
   await assert.rejects(loadPage({userId:'existing'})({searchParams:Promise.resolve(values)}),error=>error.message===`redirect:${destination}`);
 });
+
+test('Creator banner coupon survives sign-in only for the standard Creator offer', async () => {
+  for (const [params, path] of [
+    [{plan: 'creator'}, '/checkout?plan=creator&coupon=GATHOS50'],
+    [{plan: 'creator', priority: '1'}, '/checkout?plan=creator&priority=1'],
+    [{plan: 'pro'}, '/checkout?plan=pro'],
+  ]) {
+    const tree = await loadPage()({searchParams: Promise.resolve({...params, coupon: 'GATHOS50'})});
+    assert.equal(find(tree, node => node.type === 'LoginForm').props.destination, path);
+    assertOAuthReturnTo(tree, path);
+  }
+});

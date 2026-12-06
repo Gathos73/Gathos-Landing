@@ -5,7 +5,7 @@ import { redirect } from "@/dashboard/lib/redirect";
 
 import { ArrowLeftIcon, AnalyticsIcon, CheckIcon, KeyIcon, SparklesIcon } from "@/dashboard/components/icons";
 import { getCurrentUser } from "@/dashboard/lib/server-user";
-import { purchaseDestination, safeLoginDestination, selectedPlan, selectedCheckout } from "@/dashboard/lib/purchase";
+import { planReviewPath, purchaseDestination, safeLoginDestination, selectedPlan, selectedCheckout } from "@/dashboard/lib/purchase";
 import { trustedOAuthReturnTo } from "@/dashboard/lib/desktop-login";
 import { LoginForm } from "./login-form";
 import { getPublicPlanCatalog } from "@/dashboard/lib/server-plan-catalog";
@@ -13,7 +13,7 @@ import { findPlanOffer } from "@/dashboard/lib/plan-catalog";
 
 export const metadata: Metadata = { title: "Sign in" };
 
-type LoginPageProps = { searchParams: Promise<{ error?: string; logged_out?: string; plan?: string; checkout?: string; returnTo?: string | string[]; signup?: string; cancelled?: string; priority?: string }> };
+type LoginPageProps = { searchParams: Promise<{ error?: string; logged_out?: string; plan?: string; checkout?: string; returnTo?: string | string[]; signup?: string; cancelled?: string; priority?: string; coupon?: string }> };
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://gathos.com";
 
@@ -35,13 +35,13 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
   const [user, parameters] = await Promise.all([getCurrentUser(), searchParams]);
   const plan = selectedPlan(parameters.plan);
   const checkout = selectedCheckout(parameters.checkout);
-  const destination = safeLoginDestination(parameters.returnTo, plan, checkout, parameters.priority === "1", parameters.cancelled === "1");
+  const destination = safeLoginDestination(parameters.returnTo, plan, checkout, parameters.priority === "1", parameters.cancelled === "1", parameters.coupon);
   if (user) redirect(destination);
   const redeemingOffer = destination.startsWith("/redeem/");
   const catalog = plan ? await getPublicPlanCatalog() : null;
   const chosenOffer = plan && catalog ? findPlanOffer(catalog, plan, parameters.priority === "1")?.selected : null;
   const dashboardOrigin = process.env.APP_ORIGIN || process.env.NEXT_PUBLIC_DASHBOARD_URL || "https://gathos.com";
-  const purchasePath = purchaseDestination(plan, checkout, parameters.priority === "1", parameters.cancelled === "1");
+  const purchasePath = purchaseDestination(plan, checkout, parameters.priority === "1", parameters.cancelled === "1", parameters.coupon);
   const oauthReturnTo = destination !== "/" && (destination === purchasePath || destination.startsWith("/redeem/"))
     ? dashboardUrl(destination, dashboardOrigin)
     : trustedOAuthReturnTo(destination, dashboardUrl("/", dashboardOrigin));
@@ -57,7 +57,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
           {parameters.logged_out === "1" ? <div className="inline-notice inline-notice--success"><CheckIcon /> You have been signed out.</div> : null}
           {error ? <div className="inline-notice inline-notice--danger" role="alert">{error}</div> : null}
           {redeemingOffer && <div className="login-plan-context">Sign in or create an account with the email address that received your offer.</div>}
-          {plan && <div className="login-plan-context"><span>Selected: <strong>{chosenOffer?.display_name || "Your plan"}</strong></span><Link href={`/plans/${encodeURIComponent(plan)}${parameters.priority === "1" ? "?priority=1" : ""}`}>Review plan</Link></div>}
+          {plan && <div className="login-plan-context"><span>Selected: <strong>{chosenOffer?.display_name || "Your plan"}</strong></span><Link href={planReviewPath(plan, parameters.priority === "1", parameters.coupon)}>Review plan</Link></div>}
           <LoginForm destination={destination} redeemingOffer={redeemingOffer} purchasing={Boolean(plan)} startWithSignup={parameters.signup === "1"}>
             <div className="login-divider"><span>or</span></div>
             <Link className="workos-button" href={`/api/auth/google${authQuery}`} prefetch={false}>
