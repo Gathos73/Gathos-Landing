@@ -50,6 +50,7 @@ async function uncachedRequest<T>(url: string, options: RequestInit): Promise<T>
       error?: string;
       message?: string;
       retry_after_seconds?: number;
+      code?: string;
     };
     const detail = typeof body.detail === "string" ? body.detail : body.detail?.message;
     const retryAfter = body.retry_after_seconds || Number(response.headers.get("retry-after")) || undefined;
@@ -62,7 +63,7 @@ async function uncachedRequest<T>(url: string, options: RequestInit): Promise<T>
       body.message || detail || body.error || gatewayMessage,
       response.status,
       retryAfter,
-      typeof body.detail === "object" ? body.detail?.code : undefined,
+      body.code ?? (typeof body.detail === "object" ? body.detail?.code : undefined),
     );
   }
   return payload as T;
