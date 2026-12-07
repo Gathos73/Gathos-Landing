@@ -1,4 +1,5 @@
 import dynamic from 'next/dynamic'
+import { SignedInContext } from './session'
 import { hasCurrentPlan } from '../dashboard/lib/purchase'
 import { readSessionUser } from '../dashboard/lib/session-user-request'
 import { CreatorOfferBanner } from '../shared/creator-offer-banner'
@@ -30,7 +31,7 @@ const DataDeletionStatus = dynamic(() => import('../pages/DataDeletion.jsx').the
 const detailPages = { blog: BlogPost, compare: ComparePage, skills: SkillPage, for: AgentPage, alternatives: AlternativesPage, industry: IndustryPage, voice: VoicePage }
 const kinds = { blog: 'blog', compare: 'compare', skills: 'skill', for: 'agent', alternatives: 'alternatives', industry: 'industry', voice: 'voice' }
 
-export default function MarketingPage({ path, seed, status, meta, showOffer }) {
+export default function MarketingPage({ path, seed, status, meta, showOffer, signedIn }) {
   const pathname = new URL(path, 'https://gathos.com').pathname
   const parts = pathname.split('/').filter(Boolean)
   let content = <NotFound />
@@ -51,7 +52,9 @@ export default function MarketingPage({ path, seed, status, meta, showOffer }) {
   return <>
     <MarketingHead meta={meta} item={seed.item} />
     {showOffer && status === 200 && <CreatorOfferBanner />}
-    <ContentProvider value={seed}>{content}</ContentProvider>
+    <SignedInContext.Provider value={signedIn}>
+      <ContentProvider value={seed}>{content}</ContentProvider>
+    </SignedInContext.Provider>
   </>
 }
 
@@ -77,14 +80,15 @@ export async function getServerSideProps({ resolvedUrl, req, res }) {
   let showOffer = status === 200 && (url.pathname === '/' || Boolean(kinds[section]) || section === 'tools')
   const name = `${process.env.COOKIE_PREFIX || ''}gathos_session`
   const token = req.cookies[name]
-  if (showOffer) {
-    res.appendHeader('Vary', 'Cookie')
-    if (token) {
-      try {
-        showOffer = !hasCurrentPlan(await readSessionUser(name, token), 'creator')
-      } catch {
-        showOffer = false
-      }
+  let signedIn = false
+  res.appendHeader('Vary', 'Cookie')
+  if (token) {
+    try {
+      const user = await readSessionUser(name, token)
+      signedIn = Boolean(user)
+      showOffer = showOffer && !hasCurrentPlan(user, 'creator')
+    } catch {
+      showOffer = false
     }
   }
   res.setHeader('Cache-Control', token || preview || status !== 200 ? 'private, no-store' : 'public, max-age=0, s-maxage=60, must-revalidate')
@@ -92,5 +96,5 @@ export async function getServerSideProps({ resolvedUrl, req, res }) {
   if (preview || status !== 200 || process.env.VERCEL_ENV === 'preview') res.setHeader('X-Robots-Tag', 'noindex, nofollow')
   if (status === 503) res.setHeader('Retry-After', '60')
   // Ensure optional backend fields remain valid Next.js page props.
-  return { props: JSON.parse(JSON.stringify({ path, seed, status, meta, showOffer })) }
+  return { props: JSON.parse(JSON.stringify({ path, seed, status, meta, showOffer, signedIn })) }
 }
