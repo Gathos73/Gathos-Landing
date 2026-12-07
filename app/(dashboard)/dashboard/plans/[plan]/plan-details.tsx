@@ -19,7 +19,8 @@ export function PlanDetails({ plan, selectedPriority, coupon, windowSeconds, tri
   const recurring = selected.billing_interval !== "none";
   const offerTrial = recurring && trialEligible !== false;
   const price = formatPlanAmount(selected.price_minor, selected.currency);
-  const firstPrice = coupon ? formatPlanAmount(Math.round(plan.price_minor / 2), plan.currency) : null;
+  const standardPrice = formatPlanAmount(plan.price_minor, plan.currency);
+  const firstPrice = creatorCoupon(plan.code, false, coupon) ? formatPlanAmount(Math.round(plan.price_minor / 2), plan.currency) : null;
   const firstPeriod = plan.billing_interval === "month" ? "first paid month" : "first paid billing cycle";
   const extra = plan.priority_option ? formatPlanAmount(plan.priority_option.price_minor - plan.price_minor, plan.currency) : null;
   const cadence = planCadence(selected.billing_interval);
@@ -67,7 +68,18 @@ export function PlanDetails({ plan, selectedPriority, coupon, windowSeconds, tri
           <fieldset className="plan-choice-list"><legend className="sr-only">Processing priority</legend>
             <label className={`plan-choice ${!priority ? "is-selected" : ""}`}>
               <input type="radio" name="plan-priority" checked={!priority} onChange={() => setPriority(false)} />
-              <span className="plan-choice-body"><span className="plan-choice-heading">Standard</span><span className="plan-choice-price">{firstPrice ?? formatPlanAmount(plan.price_minor, plan.currency)}<small>{firstPrice ? ` / ${firstPeriod}` : planCadence(plan.billing_interval)}</small></span><span className="plan-choice-note">Included queue priority</span></span>
+              <span className="plan-choice-body">
+                <span className="plan-choice-heading">
+                  Standard
+                  {firstPrice && <span className="plan-choice-discount">Flat 50% off</span>}
+                </span>
+                <span className={firstPrice ? "plan-choice-price plan-choice-price--offer" : "plan-choice-price"}>
+                  {firstPrice && <s><span className="sr-only">Regular price </span>{standardPrice}</s>}
+                  <span>{firstPrice && <span className="sr-only">Offer price </span>}{firstPrice ?? standardPrice}</span>
+                  <small>{firstPrice ? ` / ${firstPeriod}` : planCadence(plan.billing_interval)}</small>
+                </span>
+                <span className="plan-choice-note">Included queue priority</span>
+              </span>
             </label>
             {plan.priority_option && <label className={`plan-choice plan-choice-priority ${priority ? "is-selected" : ""}`}>
               <input type="radio" name="plan-priority" checked={priority} onChange={() => setPriority(true)} />
