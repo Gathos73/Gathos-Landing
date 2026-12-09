@@ -3,8 +3,6 @@ import { SITE_URL } from '../lib/urls'
 import { Brand } from './Header'
 import { columns } from '../lib/footer-links'
 import { HOMEPAGE_FAQS } from '../content/home-faqs'
-import { Action } from './Showcase'
-import { signup } from './catalog'
 
 export function AgentSetup() {
   const [status, setStatus] = useState('Copy')
@@ -29,7 +27,7 @@ export function FAQ() {
     </div></section>
 }
 export function EndPage() {
-  return <footer className="dc-footer"><div className="dc-inner"><div className="dc-end"><div><small>Imagination is the starting point.</small><h2>Now make<br/>something Gathos.</h2></div><div><Action href={signup}>Start creating free</Action><p>Five generations per product.<br/>No credit card required.</p></div></div>
+  return <footer className="dc-footer"><div className="dc-inner"><div className="dc-end"><div><small>Imagination is the starting point.</small><h2>Now make<br/>something Gathos.</h2></div></div>
     <div className="dc-footer-links"><div><Brand/><p>A creative platform for images,<br/>voices and stories in motion.</p></div>{[columns[0], columns[5], columns[6], columns[7]].map(group => <div key={group.title}><strong>{group.title}</strong>{group.links.filter(link => link.href !== '/tools/ai-watermark-remover').map(link => <a href={link.href} key={link.href}>{link.label}</a>)}</div>)}</div>
     <details><summary>More ways to explore Gathos</summary><div className="dc-more">{columns.slice(1,5).map(group => <div key={group.title}>{group.links.map(link => <a key={link.href} href={link.href}>{link.label}</a>)}</div>)}</div></details>
     <div className="dc-meta"><p>© {new Date().getFullYear()} Gathos. All rights reserved.</p><p>Showcase imagery presents illustrative concepts.</p><a href="#explore">Back to top ↑</a></div></div></footer>

@@ -1,5 +1,6 @@
 import { DASHBOARD_URL } from '../lib/urls.js'
-import { useState, useEffect } from 'react'
+import { SignedInContext } from '../marketing/session'
+import { useContext, useState, useEffect } from 'react'
 import { motion, AnimatePresence } from 'motion/react'
 import Button from './Button'
 
@@ -28,6 +29,8 @@ function handleNavClick(e, link) {
 }
 
 export default function Navbar() {
+  const signedIn = useContext(SignedInContext)
+  const dashboardLink = <a href={DASHBOARD_URL} className="dc-action">Dashboard <span aria-hidden="true">↗</span></a>
   const [scrolled, setScrolled] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
 
@@ -73,6 +76,7 @@ export default function Navbar() {
           ))}
 
           <div className="flex items-center gap-3">
+            {signedIn ? dashboardLink : <>
               <a href={(DASHBOARD_URL + "/login/")} className="text-[0.92rem] text-warm-charcoal hover:text-black transition-colors font-medium">
                 Sign in
               </a>
@@ -80,7 +84,8 @@ export default function Navbar() {
                 Start free
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 5l7 7-7 7" /></svg>
               </Button>
-            </div>
+            </>}
+          </div>
         </div>
 
         <button
@@ -115,10 +120,12 @@ export default function Navbar() {
                 </a>
               ))}
               <div className="flex items-center gap-2 pt-3 mt-2 border-t border-oat-50">
-                <a href={(DASHBOARD_URL + "/login/")} className="py-2.5 text-warm-charcoal hover:text-black">Sign in</a>
-                <Button href={(DASHBOARD_URL + "/login/")} size="sm" className="ml-auto">
-                  Start free
-                </Button>
+                {signedIn ? dashboardLink : <>
+                  <a href={(DASHBOARD_URL + "/login/")} className="py-2.5 text-warm-charcoal hover:text-black">Sign in</a>
+                  <Button href={(DASHBOARD_URL + "/login/")} size="sm" className="ml-auto">
+                    Start free
+                  </Button>
+                </>}
               </div>
             </div>
           </motion.div>

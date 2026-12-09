@@ -1,4 +1,6 @@
-import { useEffect, useRef, useState } from 'react'
+import { Sun, Moon } from 'lucide-react'
+import { SignedInContext } from '../marketing/session'
+import { useContext, useEffect, useRef, useState } from 'react'
 import { DASHBOARD_URL } from '../lib/urls'
 import { Action } from './Showcase'
 import { signup } from './catalog'
@@ -19,6 +21,7 @@ export function Brand({ onClick }) {
 }
 
 export default function Header({ theme, select }) {
+  const signedIn = useContext(SignedInContext)
   const [selected, setSelected] = useState('explore')
   const [mobileOpen, setMobileOpen] = useState(false)
   const [catalog, setCatalog] = useState(null)
@@ -103,10 +106,13 @@ export default function Header({ theme, select }) {
           </nav>
           <div className="dc-controls">
             <div className="dc-switch" aria-label="Color theme" role="group">
-              {['light','dark'].map(mode => <button key={mode} aria-pressed={theme === mode} onClick={() => select(mode)}>{mode}</button>)}
+              <button type="button" aria-label="Light theme" aria-pressed={theme === 'light'} onClick={() => select('light')}><Sun size={17} aria-hidden="true" /></button>
+              <button type="button" aria-label="Dark theme" aria-pressed={theme === 'dark'} onClick={() => select('dark')}><Moon size={17} aria-hidden="true" /></button>
             </div>
-            <a className="dc-login" href={DASHBOARD_URL + '/login/'}>Sign in</a>
-            <Action href={signup}>Start free</Action>
+            {signedIn ? <Action href={DASHBOARD_URL}>Dashboard</Action> : <>
+              <a className="dc-login" href={DASHBOARD_URL + '/login/'}>Sign in</a>
+              <Action href={signup}>Start free</Action>
+            </>}
           </div>
         </div>
       </div>
