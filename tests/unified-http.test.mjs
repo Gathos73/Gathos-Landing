@@ -57,6 +57,11 @@ test('single production build preserves marketing SEO and isolated dashboard and
   assert.equal(response.status, 308, path)
   assert.equal(response.headers.get('location'), destination, path)
  }
+ const consent = await request('/api/analytics/consent', { headers: { 'x-vercel-ip-country': 'IN', 'cookie': 'gathos_session=not-needed' } })
+ assert.equal(consent.status, 200)
+ assert.match(consent.headers.get('cache-control'), /private.*no-store/)
+ assert.equal(consent.headers.get('set-cookie'), null)
+ assert.deepEqual(await consent.json(), { requires_consent: true }) // Untrusted spoofed geo headers are ignored outside Vercel.
  let r=await request('/api/public/plans',{headers:{cookie:'gathos_session=must-not-reach-public-pricing'}});assert.equal(r.status,200);assert.equal((await r.json()).window_seconds,14400);assert.match(r.headers.get('cache-control'),/no-store/);assert.equal(r.headers.get('set-cookie'),null)
  r=await request('/');assert.equal(r.status,200,output);assert.match(await r.text(),/<h1[ >]/)
  for(const {kind,data} of catalog){

@@ -1,6 +1,6 @@
 "use client";
 
-import { track } from "@/shared/analytics";
+import { trackEmailSignup } from "@/shared/analytics";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { useRouter } from "@/dashboard/components/navigation";
 import { ArrowLeft, Check, CircleAlert, Eye, EyeOff, Sparkles } from "lucide-react";
@@ -176,7 +176,10 @@ export function LoginForm({ destination = "/", purchasing = false, redeemingOffe
         setStep("complete");
         setIsSubmitting(false);
       } else {
-        track("Email Signup Completed");
+        void trackEmailSignup(async () => {
+          const result = await dashboardRequest<{ user?: { userId: string } }>("/api/auth/me", { signal: AbortSignal.timeout(1500) });
+          return result.user?.userId;
+        });
         router.replace(destination);
         router.refresh();
       }

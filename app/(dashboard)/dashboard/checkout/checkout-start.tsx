@@ -46,7 +46,7 @@ export function CheckoutStart({ plan, userId, cancelled, coupon, priorityPlan = 
       jsonRequest({ plan, priority_plan: priorityPlan, discount_code: coupon, request_id: requestId.current }, { method: "POST" }),
     );
     const request = pending.current;
-    void request.then((result) => {
+    void request.then(async (result) => {
       if (!active) return;
       if (result.completed) {
         window.location.replace(dashboardPath("/checkout/success?checkout=" + encodeURIComponent(result.checkout_id)));
@@ -59,8 +59,11 @@ export function CheckoutStart({ plan, userId, cancelled, coupon, priorityPlan = 
       if (target.protocol !== "https:" || !["checkout.dodopayments.com", "test.checkout.dodopayments.com"].includes(target.hostname) || target.username || target.password) {
         throw new Error("The payment link could not be verified. Please try again.");
       }
-      track("Checkout Opened", { plan, priority: priorityPlan });
-      window.location.assign(target.toString());
+      await Promise.race([
+        track("Checkout Opened", { plan, priority: priorityPlan }),
+        new Promise<void>(resolve => window.setTimeout(resolve, 250)),
+      ]);
+      if (active) window.location.assign(target.toString());
     }).catch((failure: unknown) => {
       if (!active) return;
       if (failure instanceof DashboardApiError && failure.status === 401) {

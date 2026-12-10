@@ -10,7 +10,10 @@ const host = hosts[(process.env.NEXT_PUBLIC_MIXPANEL_REGION || "").toUpperCase()
 export const analyticsConfigured = Boolean(token && host);
 const preferenceKey = "gathos:product-analytics";
 const preferenceEvent = "gathos:analytics-preference";
-type Preference = "allow" | "decline" | "undecided" | "disabled";
+type Preference = "allow" | "decline" | "undecided" | "disabled" | "loading";
+let regionRequiresConsent: boolean | undefined;
+let policyRequest: Promise<void> | undefined;
+let consentVersion = 0;
 let client: Mixpanel | undefined;
 let loading: Promise<void> | undefined;
 
@@ -20,7 +23,9 @@ export function preference(): Preference {
       || document.cookie.split("; ").includes("ga-optout=1")) return "disabled";
   try {
     const value = localStorage.getItem(preferenceKey);
-    return value === "allow" || value === "decline" ? value : "undecided";
+    if (value === "allow" || value === "decline") return value;
+    if (regionRequiresConsent === undefined) return "loading";
+    return regionRequiresConsent ? "undecided" : "allow";
   } catch { return "disabled"; }
 }
 
@@ -30,17 +35,34 @@ function stopTracking() {
 
 export function choosePreference(value: "allow" | "decline") {
   try { localStorage.setItem(preferenceKey, value); } catch { return; }
-  if (value === "decline") stopTracking();
+  consentVersion++;
+  if (value === "decline") {
+    stopTracking();
+    try { sessionStorage.removeItem("gathos:analytics-page"); } catch { /* Optional journey context. */ }
+  }
   window.dispatchEvent(new Event(preferenceEvent));
 }
 
+export function resolveConsentPolicy() {
+  if (typeof window === "undefined" || !analyticsConfigured) return Promise.resolve();
+  policyRequest ??= fetch("/api/analytics/consent", { cache: "no-store", signal: AbortSignal.timeout(4000) })
+    .then(async response => {
+      if (!response.ok) throw new Error("Consent policy unavailable");
+      const policy = await response.json();
+      regionRequiresConsent = policy.requires_consent !== false;
+    }).catch(() => { regionRequiresConsent = true; })
+    .then(() => { window.dispatchEvent(new Event(preferenceEvent)); });
+  return policyRequest;
+}
+
 export function subscribePreference(listener: () => void) {
+  void resolveConsentPolicy();
   function refresh() {
     if (preference() !== "allow") stopTracking();
     listener();
   }
   function onStorage(event: StorageEvent) {
-    if (!event.key || event.key === preferenceKey) refresh();
+    if (!event.key || event.key === preferenceKey) { consentVersion++; refresh(); }
   }
   window.addEventListener("storage", onStorage);
   window.addEventListener(preferenceEvent, refresh);
@@ -50,24 +72,32 @@ export function subscribePreference(listener: () => void) {
   };
 }
 
-function withClient(run: (sdk: Mixpanel) => void) {
-  if (preference() !== "allow") return;
+function withClient(run: (sdk: Mixpanel) => void): Promise<void> {
+  if (preference() !== "allow") return Promise.resolve();
+  const version = consentVersion;
+  const execute = () => {
+    if (!client || preference() !== "allow" || version !== consentVersion) return;
+    if (client.has_opted_out_tracking()) client.opt_in_tracking({ track: () => {} });
+    run(client);
+  };
+  // Synchronous when warm, particularly for logout and redirect-bound events.
+  if (client) {
+    try { execute(); } catch { /* Analytics must not break product actions. */ }
+    return Promise.resolve();
+  }
   loading ??= import("mixpanel-browser/dist/mixpanel-core.cjs.js").then(({ default: sdk }) => {
     if (preference() !== "allow") { loading = undefined; return; }
     const config = {
       api_host: host, persistence: "localStorage" as const, cross_subdomain_cookie: false,
       ip: false, autocapture: false, track_pageview: false, record_sessions_percent: 0,
+      batch_requests: false,
       save_referrer: false, store_google: false, skip_first_touch_marketing: true, track_marketing: false,
       property_blacklist: ["$current_url", "$referrer", "$referring_domain", "$initial_referrer", "$initial_referring_domain", "mp_keyword"],
     };
     sdk.init(token!, config);
     client = sdk;
   });
-  void loading.then(() => {
-    if (!client || preference() !== "allow") return;
-    if (client.has_opted_out_tracking()) client.opt_in_tracking({ track: () => {} });
-    run(client);
-  }).catch(() => { loading = undefined; });
+  return loading.then(execute).catch(() => { loading = undefined; });
 }
 
 const fixedPages = new Set([
@@ -86,30 +116,47 @@ export function pageName(pathname: string) {
 }
 
 type Events = {
-  "Page Viewed": { referred: boolean };
+  "Page Viewed": { referred: boolean; previous_page?: string };
   "Signup CTA Clicked": undefined;
-  "Email Signup Completed": undefined;
+  "Email Signup Completed": { sign_up_method: "email" };
   "Gallery Expanded": undefined;
   "Plan Selected": { plan: string };
   "Checkout Opened": { plan: string; priority: boolean };
   "Playground Request Accepted": { product: string };
   "Affiliate Tab Viewed": { tab: string };
   "Referral Link Copied": undefined;
+  "page_scroll_depth_reached": { depth_percent: number };
+  "showcase_sample_played": { media_type: "audio" | "video"; sample_id: string };
 };
 export function track<E extends keyof Events>(event: E, properties?: Events[E]) {
   if (typeof window === "undefined") return;
   const page = pageName(window.location.pathname);
   if (!page) return;
   const surface = page.startsWith("/dashboard") ? "dashboard" : page === "/affiliate" ? "affiliate" : "landing";
-  withClient(sdk => sdk.track(event, { ...properties, page, surface }));
+  return withClient(sdk => sdk.track(event, { ...properties, page, surface, platform: "web" }, {
+    send_immediately: true,
+    ...(event === "Checkout Opened" || event === "Plan Selected" || event === "Signup CTA Clicked" || event === "Email Signup Completed" ? { transport: "sendBeacon" } : {}),
+  }));
 }
 
 // Undefined on public pages preserves the shared browser identity. Null means the server verified a signed-out session.
 export function syncIdentity(userId?: string | null) {
   if (userId === undefined) return;
-  withClient(sdk => {
+  return withClient(sdk => {
     const previous = sdk.get_property("$user_id");
     if (previous && previous !== userId) sdk.reset();
     if (userId && previous !== userId) sdk.identify(userId);
   });
+}
+
+// Resolve the authoritative account only after registration succeeds. Do not affect auth UI on failure.
+export async function trackEmailSignup(resolveUserId: () => Promise<string | undefined>) {
+  if (preference() !== "allow") return;
+  const version = consentVersion;
+  try {
+    const userId = await resolveUserId();
+    if (!userId || version !== consentVersion || preference() !== "allow") return;
+    await syncIdentity(userId);
+    await track("Email Signup Completed", { sign_up_method: "email" });
+  } catch { /* Registration succeeded even if analytics/session lookup failed. */ }
 }

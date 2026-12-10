@@ -1,7 +1,7 @@
 "use client";
 
 import { AppAnalytics } from "@/shared/app-analytics";
-import { syncIdentity, track } from "@/shared/analytics";
+import { syncIdentity, track, trackEmailSignup } from "@/shared/analytics";
 import { BarChart3, CreditCard, LayoutDashboard, Link2, LogOut, Settings, Users } from "lucide-react";
 import { FormEvent, useCallback, useEffect, useState } from "react";
 import { api, ApiError, json } from "@/affiliate/lib/api";
@@ -26,7 +26,10 @@ function Login({ onLogin }: { onLogin: (value?: Affiliate) => void }) {
   async function signIn(event: FormEvent) { event.preventDefault(); setBusy(true); setError(""); try { await request("/session/login", { email: email.trim(), password }); onLogin(); } catch (reason) { setError(reason instanceof Error ? reason.message : "Could not sign in."); } finally { setBusy(false); } }
   async function startRegistration(event: FormEvent) { event.preventDefault(); setBusy(true); setError(""); try { await request("/session/send", { email: email.trim(), name: name.trim(), purpose: "verify" }); setStep("verify"); } catch (reason) { setError(reason instanceof Error ? reason.message : "Could not send the verification code."); } finally { setBusy(false); } }
   async function verifyRegistration(event: FormEvent) { event.preventDefault(); setBusy(true); setError(""); try { await request("/session/verify", { email: email.trim(), code, purpose: "verify" }); setStep("password"); } catch (reason) { setError(reason instanceof Error ? reason.message : "Could not verify the code."); } finally { setBusy(false); } }
-  async function register(event: FormEvent) { event.preventDefault(); setBusy(true); setError(""); try { await request("/session/register", { email: email.trim(), name: name.trim(), password }); track("Email Signup Completed"); onLogin(); } catch (reason) { setError(reason instanceof Error ? reason.message : "Could not create your account."); } finally { setBusy(false); } }
+  async function register(event: FormEvent) { event.preventDefault(); setBusy(true); setError(""); try { await request("/session/register", { email: email.trim(), name: name.trim(), password }); void trackEmailSignup(async () => {
+      const result = await api<{ affiliate?: { id: string } }>("/auth/me", { signal: AbortSignal.timeout(1500) });
+      return result.affiliate?.id;
+    }); onLogin(); } catch (reason) { setError(reason instanceof Error ? reason.message : "Could not create your account."); } finally { setBusy(false); } }
   const switchMode = (next: "signin" | "register") => { setMode(next); setStep("details"); setPassword(""); setCode(""); setError(""); };
   const socialReturn = encodeURIComponent(process.env.NEXT_PUBLIC_AFFILIATE_URL || "https://gathos.com/affiliate");
   return <main className="login-page"><section className="login-panel"><div className="brand"><span>G</span><div><strong>Gathos</strong><small>Affiliate programme</small></div></div>
