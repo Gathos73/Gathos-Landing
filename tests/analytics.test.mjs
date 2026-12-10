@@ -55,7 +55,7 @@ async function browser({ required = true, policyFails = false } = {}) {
   globalThis.window = Object.assign(target, { location: { pathname: '/' } });
   Object.defineProperty(globalThis, 'navigator', { configurable: true, value: { doNotTrack: '0' } });
   globalThis.document = { cookie: '' };
-  globalThis.localStorage = { getItem: key => saved.get(key) ?? null, setItem: (key, value) => saved.set(key, value) };
+  globalThis.localStorage = { getItem: key => saved.get(key) ?? null, setItem: (key, value) => saved.set(key, value), removeItem: key => saved.delete(key), key: i => [...saved.keys()][i], get length() { return saved.size; } };
   globalThis.fetch = async () => {
     if (policyFails) throw new Error('Offline');
     return Response.json({ requires_consent: required });
@@ -110,12 +110,12 @@ test('failed location resolution requires opt-in and does not queue pre-consent 
   assert.deepEqual(calls.filter(c => c[0] === 'track').map(c => c[1]), ['Gallery Expanded']);
 });
 
-test('signup identifies first; logout/account switching reset; checkout uses immediate beacon', async () => {
+test('successful signup identifies then tracks; failed identity lookup still records the confirmed signup', async () => {
   const { analytics: a, calls } = await browser({ required: false });
   await a.trackEmailSignup(async () => 'user-1');
   assert.deepEqual(calls.map(c => c[0]), ['init', 'identify', 'track']);
-  assert.equal(calls[2][1], 'Email Signup Completed');
-  assert.equal(calls[2][2].sign_up_method, 'email');
+  assert.equal(calls[2][1], 'account_created');
+  assert.equal(calls[2][2].signup_method, 'email');
   await a.syncIdentity('user-2');
   assert.deepEqual(calls.slice(-2).map(c => c[0]), ['reset', 'identify']);
   await a.syncIdentity(null);
@@ -126,7 +126,8 @@ test('signup identifies first; logout/account switching reset; checkout uses imm
   assert.equal(calls.at(-1)[2].surface, 'dashboard');
   const count = calls.length;
   await a.trackEmailSignup(async () => { throw new Error('Session unavailable'); });
-  assert.equal(calls.length, count);
+  assert.equal(calls.length, count + 1);
+  assert.equal(calls.at(-1)[1], 'account_created');
 });
 
 test('withdrawal while signup identity is pending discards that conversion; route normalization omits secrets', async () => {
@@ -141,4 +142,19 @@ test('withdrawal while signup identity is pending discards that conversion; rout
   assert.equal(a.pageName('/dashboard/generations/private-id?token=secret'), '/dashboard/generations/:id');
   assert.equal(a.pageName('/preview/private-id'), null);
   assert.equal(a.pageName('/dashboard/redeem/secret'), null);
+});
+
+test('lifecycle delivery deduplicates polls and clears consented metadata on decline', async () => {
+  const { analytics: a, calls, saved } = await browser({ required: false });
+  const item = { event: 'usage_event_recorded', properties: { job_modality: 'image_generate', usage_source: 'dashboard', event_time: '2026-12-10T00:00:00Z' } };
+  await Promise.all([a.trackLifecycle('user-1', item, 'job-1'), a.trackLifecycle('user-1', item, 'job-1')]);
+  assert.equal(calls.filter(c => c[0] === 'track').length, 1);
+  assert.equal(calls.at(-1)[2].$insert_id, 'user-1:usage_event_recorded:job-1');
+  await a.trackLifecycle('user-1', item, 'job-1');
+  assert.equal(calls.filter(c => c[0] === 'track').length, 1);
+  saved.set('gathos:analytics-subscription:user-1', '{}');
+  a.choosePreference('decline');
+  assert.ok(![...saved.keys()].some(key => key.startsWith('gathos:analytics-')));
+  await a.trackLifecycle('user-1', item, 'job-2');
+  assert.equal(calls.filter(c => c[0] === 'track').length, 1);
 });

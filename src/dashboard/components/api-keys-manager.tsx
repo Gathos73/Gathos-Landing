@@ -1,5 +1,7 @@
 "use client";
 
+import { trackApiKeyCreated } from "@/shared/analytics-lifecycle";
+
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 
 import {
@@ -235,6 +237,7 @@ export function ApiKeysManager({ demo, user: initialUser, initialKeys }: { demo:
         );
       }
       const { full_key: secret, ...safeCreated } = created;
+      if (!demo) trackApiKeyCreated(user, safeCreated);
       const normalized = normalizeKey({ ...safeCreated, can_reveal: true } as ApiKeyRecord);
       if (demo && secret) demoSecrets.current.set(normalized.id, secret);
       setKeys((current) => [normalized, ...current]);

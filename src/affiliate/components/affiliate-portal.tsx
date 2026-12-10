@@ -29,7 +29,7 @@ function Login({ onLogin }: { onLogin: (value?: Affiliate) => void }) {
   async function register(event: FormEvent) { event.preventDefault(); setBusy(true); setError(""); try { await request("/session/register", { email: email.trim(), name: name.trim(), password }); void trackEmailSignup(async () => {
       const result = await api<{ affiliate?: { id: string } }>("/auth/me", { signal: AbortSignal.timeout(1500) });
       return result.affiliate?.id;
-    }); onLogin(); } catch (reason) { setError(reason instanceof Error ? reason.message : "Could not create your account."); } finally { setBusy(false); } }
+    }, "affiliate"); onLogin(); } catch (reason) { setError(reason instanceof Error ? reason.message : "Could not create your account."); } finally { setBusy(false); } }
   const switchMode = (next: "signin" | "register") => { setMode(next); setStep("details"); setPassword(""); setCode(""); setError(""); };
   const socialReturn = encodeURIComponent(process.env.NEXT_PUBLIC_AFFILIATE_URL || "https://gathos.com/affiliate");
   return <main className="login-page"><section className="login-panel"><div className="brand"><span>G</span><div><strong>Gathos</strong><small>Affiliate programme</small></div></div>

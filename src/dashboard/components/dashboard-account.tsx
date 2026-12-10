@@ -4,6 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState, ty
 import { useRouter } from "@/dashboard/components/navigation";
 import { dashboardRequest, DashboardApiError } from "@/dashboard/lib/client-api";
 import type { DashboardUser } from "@/dashboard/lib/types";
+import { SubscriptionAnalytics } from "@/shared/subscription-analytics";
 
 type AccountContext = {
   user: DashboardUser;
@@ -63,6 +64,7 @@ export function DashboardAccountProvider({ initialUser, demo, children }: {
     };
   }, [refresh]);
   return <Context.Provider value={{ user, refresh, update }}>
+    {!demo && <SubscriptionAnalytics user={user} />}
     {error ? <div className="inline-notice inline-notice--danger" role="status">{error} <button className="text-button" onClick={() => void refresh()}>Retry</button></div> : null}
     {children}
   </Context.Provider>;

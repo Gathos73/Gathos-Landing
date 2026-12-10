@@ -38,7 +38,7 @@ export default async function CheckoutPage({
     </div></main>;
   }
   return <>
-    {!isDemoMode() && <AppAnalytics userId={user.userId} />}
+    {!isDemoMode() && <AppAnalytics userId={user.userId} user={user} />}
     <CheckoutStart key={`${plan}:${priority}:${coupon || ""}`} coupon={coupon} priorityPlan={priority} plan={plan} userId={user.userId} cancelled={parameters.cancelled === "1"} />
   </>;
 }

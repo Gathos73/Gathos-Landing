@@ -1,3 +1,4 @@
+import type { LifecycleEvent, LifecycleEvents } from "./analytics-events";
 import type { Mixpanel } from "mixpanel-browser";
 
 const token = process.env.NEXT_PUBLIC_MIXPANEL_TOKEN?.trim();
@@ -38,6 +39,13 @@ export function choosePreference(value: "allow" | "decline") {
   consentVersion++;
   if (value === "decline") {
     stopTracking();
+    lifecycleSent.clear();
+    try {
+      for (let i = localStorage.length - 1; i >= 0; i--) {
+        const key = localStorage.key(i);
+        if (key?.startsWith("gathos:analytics-")) localStorage.removeItem(key);
+      }
+    } catch { /* Optional event/snapshot persistence. */ }
     try { sessionStorage.removeItem("gathos:analytics-page"); } catch { /* Optional journey context. */ }
   }
   window.dispatchEvent(new Event(preferenceEvent));
@@ -115,14 +123,12 @@ export function pageName(pathname: string) {
   return match ? "/" + match[1] + (match[2] ? "/:article" : "") : null;
 }
 
-type Events = {
+type Events = LifecycleEvents & {
   "Page Viewed": { referred: boolean; previous_page?: string };
   "Signup CTA Clicked": undefined;
-  "Email Signup Completed": { sign_up_method: "email" };
   "Gallery Expanded": undefined;
   "Plan Selected": { plan: string };
   "Checkout Opened": { plan: string; priority: boolean };
-  "Playground Request Accepted": { product: string };
   "Affiliate Tab Viewed": { tab: string };
   "Referral Link Copied": undefined;
   "page_scroll_depth_reached": { depth_percent: number };
@@ -135,7 +141,7 @@ export function track<E extends keyof Events>(event: E, properties?: Events[E]) 
   const surface = page.startsWith("/dashboard") ? "dashboard" : page === "/affiliate" ? "affiliate" : "landing";
   return withClient(sdk => sdk.track(event, { ...properties, page, surface, platform: "web" }, {
     send_immediately: true,
-    ...(event === "Checkout Opened" || event === "Plan Selected" || event === "Signup CTA Clicked" || event === "Email Signup Completed" ? { transport: "sendBeacon" } : {}),
+    ...(event === "Checkout Opened" || event === "Plan Selected" || event === "Signup CTA Clicked" || event === "account_created" ? { transport: "sendBeacon" } : {}),
   }));
 }
 
@@ -149,14 +155,46 @@ export function syncIdentity(userId?: string | null) {
   });
 }
 
-// Resolve the authoritative account only after registration succeeds. Do not affect auth UI on failure.
-export async function trackEmailSignup(resolveUserId: () => Promise<string | undefined>) {
-  if (preference() !== "allow") return;
-  const version = consentVersion;
-  try {
-    const userId = await resolveUserId();
-    if (!userId || version !== consentVersion || preference() !== "allow") return;
-    await syncIdentity(userId);
-    await track("Email Signup Completed", { sign_up_method: "email" });
-  } catch { /* Registration succeeded even if analytics/session lookup failed. */ }
+// Capture permission before asynchronous identity/confirmation reads; never replay a revoked action.
+export function captureTrackingConsent() {
+  return preference() === "allow" ? consentVersion : null;
 }
+
+export async function trackEmailSignup(resolveUserId: () => Promise<string | undefined>, signupMethod: "email" | "affiliate" = "email") {
+  const version = captureTrackingConsent();
+  if (version === null) return;
+  let userId: string | undefined;
+  try { userId = await resolveUserId(); } catch { /* Registration already succeeded. */ }
+  if (captureTrackingConsent() !== version) return;
+  if (userId) await trackLifecycle(userId, { event: "account_created", properties: { signup_method: signupMethod } }, userId);
+  else await track("account_created", { signup_method: signupMethod });
+}
+
+// Fixed insert IDs plus a bounded browser ledger deduplicate polling, remounts and reloads.
+export function trackLifecycle(userId: string, item: LifecycleEvent, identity: string) {
+  if (typeof window === "undefined" || preference() !== "allow") return;
+  const page = pageName(window.location.pathname);
+  if (!page) return;
+  const key = `${item.event}:${identity}`;
+  const storageKey = `gathos:analytics-events:${userId}`;
+  return withClient(sdk => {
+    let sent: string[] = [];
+    try {
+      const saved: unknown = JSON.parse(localStorage.getItem(storageKey) || "[]");
+      if (Array.isArray(saved)) sent = saved.filter((value): value is string => typeof value === "string");
+    } catch { /* In-memory fallback still prevents duplicate live polls. */ }
+    const memoryKey = `${userId}:${key}`;
+    if (sent.includes(key) || lifecycleSent.has(memoryKey)) return;
+    const previous = sdk.get_property("$user_id");
+    if (previous && previous !== userId) sdk.reset();
+    if (previous !== userId) sdk.identify(userId);
+    sdk.track(item.event, { ...item.properties, page,
+      surface: page.startsWith("/dashboard") ? "dashboard" : page === "/affiliate" ? "affiliate" : "landing",
+      platform: "web", $insert_id: `${userId}:${key}`,
+    }, { send_immediately: true, transport: "sendBeacon" });
+    lifecycleSent.add(memoryKey);
+    if (lifecycleSent.size > 500) lifecycleSent.delete(lifecycleSent.values().next().value!);
+    try { localStorage.setItem(storageKey, JSON.stringify([...sent, key].slice(-250))); } catch { /* Optional dedup persistence. */ }
+  });
+}
+const lifecycleSent = new Set<string>();

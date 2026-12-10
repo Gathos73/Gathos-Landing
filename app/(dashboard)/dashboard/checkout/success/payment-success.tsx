@@ -1,6 +1,8 @@
 "use client";
 
 import { dashboardPath } from "@/dashboard/lib/paths";
+import { trackCheckoutConfirmation } from "@/shared/analytics-lifecycle";
+import type { DashboardUser } from "@/dashboard/lib/types";
 
 import Link from "@/dashboard/components/link";
 import { useEffect, useState, type CSSProperties } from "react";
@@ -25,7 +27,7 @@ function Confetti() {
   );
 }
 
-export function PaymentSuccess({ checkout, returnHome = false }: { checkout: string; returnHome?: boolean }) {
+export function PaymentSuccess({ checkout, returnHome = false, demo = false }: { checkout: string; returnHome?: boolean; demo?: boolean }) {
   const [payment, setPayment] = useState<PaymentStatus | null>(null);
   const [message, setMessage] = useState("");
   const [attempt, setAttempt] = useState(0);
@@ -40,6 +42,10 @@ export function PaymentSuccess({ checkout, returnHome = false }: { checkout: str
         const result = await dashboardRequest<PaymentStatus>("/api/auth/checkout/" + encodeURIComponent(checkout), { cache: "no-store" });
         if (!active) return;
         setPayment(result);
+        if (!demo) void trackCheckoutConfirmation(checkout, result, async () => {
+          const account = await dashboardRequest<{ user?: DashboardUser }>("/api/auth/me", { signal: AbortSignal.timeout(1500) });
+          return account.user;
+        });
         if ((returnHome || result.offer_redemption) && result.status === "confirmed") { window.location.replace(dashboardPath("/")); return; }
         if (result.status !== "pending") return;
       } catch (failure) {
@@ -62,7 +68,7 @@ export function PaymentSuccess({ checkout, returnHome = false }: { checkout: str
     }
     void check();
     return () => { active = false; clearTimeout(timer); };
-  }, [checkout, attempt, returnHome]);
+  }, [checkout, attempt, returnHome, demo]);
 
   const trialActive = payment?.status === "trial_active";
   const confirmed = payment?.status === "confirmed" || trialActive;

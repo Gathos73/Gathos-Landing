@@ -20,6 +20,6 @@ export default async function PaymentSuccessPage({
   if (!user) redirect("/login?checkout=" + encodeURIComponent(checkout));
   return <>
     {!isDemoMode() && <AppAnalytics userId={user.userId} />}
-    <PaymentSuccess checkout={checkout} returnHome={parameters.offer === "1"} />
+    <PaymentSuccess checkout={checkout} returnHome={parameters.offer === "1"} demo={isDemoMode()} />
   </>;
 }

@@ -37,7 +37,7 @@ export default async function PlanPage({ params, searchParams }: { params: Promi
     </main>;
   }
   return <>
-    {!isDemoMode() && <AppAnalytics userId={user?.userId ?? null} />}
+    {!isDemoMode() && <AppAnalytics userId={user?.userId ?? null} user={user ?? undefined} />}
     <PlanDetails plan={match.plan} selectedPriority={priority} coupon={coupon} windowSeconds={catalog.window_seconds}
       replacingSubscription={Boolean(code === "creator" && user?.subscription?.billing_provider === "dodo"
         && user.subscription.provider_subscription_id && !hasCurrentPlan(user, "creator"))}

@@ -1,11 +1,11 @@
 "use client";
 
-import { track } from "@/shared/analytics";
+import { trackPlaygroundSubmitted, trackPlaygroundCompleted, trackPlaygroundThrottled } from "@/shared/analytics-lifecycle";
 import { dashboardPath } from "@/dashboard/lib/paths";
 
 import { useDashboardAccount } from "./dashboard-account";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "@/dashboard/components/link";
 
@@ -205,28 +205,11 @@ export function PlaygroundClient({ demo, user: initialUser, initialKeys }: { dem
   const pollController = useRef<AbortController | null>(null);
   const submissionIdentity = useRef<{ fingerprint: string; key: string } | null>(null);
   const [connectionError, setConnectionError] = useState("");
+  const requestStartedAt = useRef<number | undefined>(undefined);
   const storageKey = `gathos:playground:${user.userId}:${service}`;
 
-  useEffect(() => {
-    if (demo) return;
-    const controller = new AbortController();
-    const resume = window.setTimeout(() => {
-      try {
-        const saved = JSON.parse(sessionStorage.getItem(storageKey) || "null");
-        if (saved?.generationId && !controller.signal.aborted) {
-          pollController.current?.abort();
-          pollController.current = controller;
-          setGenerationId(saved.generationId);
-          setRunState("queued");
-          void pollGeneration(saved.generationId, controller, storageKey);
-        }
-      } catch { /* Storage can be disabled; live tracking still works. */ }
-    }, 0);
-    return () => { window.clearTimeout(resume); controller.abort(); };
-  }, [storageKey, demo]);
-
-  async function pollGeneration(id: string, controller: AbortController, trackingKey: string) {
-    type Update = { status: string; progress: number; phase?: string; download_path?: string; latest_error_message?: string };
+  const pollGeneration = useCallback(async (id: string, controller: AbortController, trackingKey: string) => {
+    type Update = { status: string; progress: number; phase?: string; download_path?: string; output_count?: number; latest_error_message?: string };
     let failures = 0, done = false, pushLive = false;
     function apply(update: Update) {
       if (controller.signal.aborted || done) return;
@@ -235,6 +218,7 @@ export function PlaygroundClient({ demo, user: initialUser, initialKeys }: { dem
       setJob({ generation_id: id, status: update.phase === "archival" ? "archiving" : update.status, progress: update.progress });
       if (update.status === "succeeded") {
         setOutput(update.download_path ? dashboardPath(update.download_path) : null);
+        if (!demo) trackPlaygroundCompleted(user.userId, service, id, Boolean(update.download_path), requestStartedAt.current, update.output_count);
         setRunState("completed");
         done = true;
       } else if (["failed", "cancelled", "expired"].includes(update.status)) {
@@ -271,7 +255,27 @@ export function PlaygroundClient({ demo, user: initialUser, initialKeys }: { dem
       events.close();
       controller.signal.removeEventListener("abort", close);
     }
-  }
+  }, [demo, service, user.userId]);
+
+  useEffect(() => {
+    if (demo) return;
+    const controller = new AbortController();
+    const resume = window.setTimeout(() => {
+      try {
+        const saved = JSON.parse(sessionStorage.getItem(storageKey) || "null");
+        if (saved?.generationId && !controller.signal.aborted) {
+          pollController.current?.abort();
+          pollController.current = controller;
+          setGenerationId(saved.generationId);
+          requestStartedAt.current = undefined; // Original submission timing is unknown after resume.
+          setRunState("queued");
+          void pollGeneration(saved.generationId, controller, storageKey);
+        }
+      } catch { /* Storage can be disabled; live tracking still works. */ }
+    }, 0);
+    return () => { window.clearTimeout(resume); controller.abort(); };
+  }, [storageKey, demo, pollGeneration]);
+
   const hasVoiceAccess = canUseProduct(user, "tts");
 
   useEffect(() => {
@@ -373,7 +377,9 @@ export function PlaygroundClient({ demo, user: initialUser, initialKeys }: { dem
         setJob(update);
         if (!terminalStatus(update.status)) continue;
         if (["completed", "done", "succeeded"].includes(update.status || "")) {
-          setOutput(outputFromJob(service, update));
+          const resultOutput = outputFromJob(service, update);
+          setOutput(resultOutput);
+          if (!demo) trackPlaygroundCompleted(user.userId, service, jobId, Boolean(resultOutput), requestStartedAt.current);
           setRunState("completed");
         } else {
           setError(update.error || "The generation did not complete.");
@@ -438,8 +444,11 @@ export function PlaygroundClient({ demo, user: initialUser, initialKeys }: { dem
       submissionIdentity.current = { fingerprint, key: identity };
       try { sessionStorage.setItem(storageKey, JSON.stringify({ fingerprint, key: identity })); } catch { /* optional persistence */ }
       options.headers = { ...options.headers, "Idempotency-Key": identity };
+      requestStartedAt.current = saved.key === identity ? requestStartedAt.current : Date.now();
       const accepted = await dashboardRequest<PlaygroundJob>(SERVICE_META[service].endpoint, options);
-      if (accepted.generation_id || (accepted.job_id && accepted.poll_token)) track("Playground Request Accepted", { product: service });
+      if (accepted.generation_id || (accepted.job_id && accepted.poll_token)) {
+        trackPlaygroundSubmitted(user.userId, service, accepted.generation_id || accepted.job_id!, identity);
+      }
       if (accepted.generation_id) {
         setGenerationId(accepted.generation_id);
         setJob(accepted);
@@ -455,6 +464,9 @@ export function PlaygroundClient({ demo, user: initialUser, initialKeys }: { dem
       setRunState("queued");
       await pollJob(accepted.job_id, accepted.poll_token, controller);
     } catch (requestError) {
+      if (requestError instanceof DashboardApiError && requestError.status === 429 && !demo) {
+        trackPlaygroundThrottled(user.userId, service, requestError.retryAfterSeconds);
+      }
       if (requestError instanceof Error && requestError.name === "AbortError") return;
       setError(requestError instanceof Error ? requestError.message : "The request could not be submitted.");
       setRunState(requestError instanceof DashboardApiError && requestError.status < 500 ? "failed" : "disconnected");
