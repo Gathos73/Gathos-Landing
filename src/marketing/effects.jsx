@@ -4,7 +4,7 @@ import { useLocation } from './router.jsx'
 import { API_URL } from '../lib/urls.js'
 import { RetireServiceWorker } from '../shared/retire-service-worker'
 
-export default function MarketingEffects() {
+export default function MarketingEffects({ userId, profile }) {
   const { search, pathname } = useLocation()
   useEffect(() => {
     const code = new URLSearchParams(search).get('ref')?.trim().toUpperCase()
@@ -25,5 +25,5 @@ export default function MarketingEffects() {
       window.gtag('config', gaId, { anonymize_ip: true })
     }
   }, [pathname])
-  return <><RetireServiceWorker /><AnalyticsView path={pathname}/></>
+  return <><RetireServiceWorker /><AnalyticsView path={pathname} userId={userId} profile={profile}/></>
 }

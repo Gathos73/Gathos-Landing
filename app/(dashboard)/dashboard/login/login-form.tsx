@@ -177,8 +177,8 @@ export function LoginForm({ destination = "/", purchasing = false, redeemingOffe
         setIsSubmitting(false);
       } else {
         void trackEmailSignup(async () => {
-          const result = await dashboardRequest<{ user?: { userId: string } }>("/api/auth/me", { signal: AbortSignal.timeout(1500) });
-          return result.user?.userId;
+          const result = await dashboardRequest<{ user?: { userId: string; name: string; email: string } }>("/api/auth/me", { signal: AbortSignal.timeout(1500) });
+          return result.user;
         });
         router.replace(destination);
         router.refresh();

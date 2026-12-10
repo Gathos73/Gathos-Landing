@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useSyncExternalStore } from "react";
-import { choosePreference, pageName, preference, subscribePreference, syncIdentity, track } from "./analytics";
+import { choosePreference, pageName, preference, subscribePreference, syncIdentity, track, type AnalyticsUserProfile } from "./analytics";
 import styles from "./analytics-view.module.css";
 
 const serverPreference = () => "disabled" as const;
@@ -13,21 +13,21 @@ function usePreference() {
 export function AnalyticsSettings() {
   const choice = usePreference();
   if (choice === "disabled" || choice === "loading") return null;
-  return <div><h4>Product analytics</h4><p>Allow Mixpanel to measure how you use the Gathos website, dashboard and affiliate portal. You can change this choice on this browser.</p>
+  return <div><h4>Product analytics</h4><p>Allow Mixpanel to measure your activity and approximate city, region and country across Gathos. When signed in, your name and email are linked to your analytics profile. You can change this choice on this browser.</p>
     <div className={styles.actions}>
       <button type="button" aria-pressed={choice === "allow"} onClick={() => choosePreference("allow")}>Allow analytics</button>
       <button type="button" aria-pressed={choice === "decline"} onClick={() => choosePreference("decline")}>Decline analytics</button>
     </div></div>;
 }
 
-export function AnalyticsView({ path, userId }: { path: string; userId?: string | null }) {
+export function AnalyticsView({ path, userId, profile }: { path: string; userId?: string | null; profile?: AnalyticsUserProfile }) {
   const choice = usePreference();
   const lastView = useRef<string | null>(null);
   const previousPage = useRef<string | undefined>(undefined);
   const eligible = Boolean(pageName(path));
   useEffect(() => {
     if (choice !== "allow" || !eligible) { lastView.current = null; return; }
-    syncIdentity(userId);
+    syncIdentity(userId, profile);
     if (lastView.current === path) return;
     lastView.current = path;
     const referral = new URLSearchParams(window.location.search).get("ref") || "";
@@ -36,7 +36,7 @@ export function AnalyticsView({ path, userId }: { path: string; userId?: string 
     const page = pageName(path)!;
     track("Page Viewed", { referred: /^[a-z0-9_-]{2,80}$/i.test(referral), ...(previousPage.current ? { previous_page: previousPage.current } : {}) });
     try { sessionStorage.setItem("gathos:analytics-page", page); } catch { /* Optional journey context. */ }
-  }, [choice, eligible, path, userId]);
+  }, [choice, eligible, path, userId, profile]);
   useEffect(() => {
     if (choice !== "allow" || !eligible || path.startsWith("/dashboard") || path === "/affiliate") return;
     const reached = new Set<number>();
@@ -47,7 +47,7 @@ export function AnalyticsView({ path, userId }: { path: string; userId?: string 
       for (const milestone of [25, 50, 75, 100]) {
         if (depth >= milestone && !reached.has(milestone)) {
           reached.add(milestone);
-          track("page_scroll_depth_reached", { depth_percent: milestone });
+          track("Page Scroll Depth Reached", { depth_percent: milestone });
         }
       }
     }
@@ -57,7 +57,7 @@ export function AnalyticsView({ path, userId }: { path: string; userId?: string 
   if (choice !== "undecided" || !eligible) return null;
   return <aside className={styles.banner} aria-label="Analytics privacy choice">
     <strong>Help us improve Gathos</strong>
-    <p>Allow optional analytics to help us understand how people use Gathos. You can change your choice in <Link href="/legal?tab=privacy">privacy settings</Link>.</p>
+    <p>Allow optional analytics for your activity and approximate location. When signed in, this includes your name and email. You can change your choice in <Link href="/legal?tab=privacy">privacy settings</Link>.</p>
     <div className={styles.actions}>
       <button type="button" onClick={() => choosePreference("allow")}>Allow analytics</button>
       <button type="button" onClick={() => choosePreference("decline")}>Decline analytics</button>

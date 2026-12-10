@@ -8,7 +8,7 @@ import '../src/components/plan-description.css'
 export default function App({ Component, pageProps }) {
   const router = useRouter()
   return <MarketingRouter path={pageProps.path || router.asPath}>
-    <MarketingEffects />
+    <MarketingEffects userId={pageProps.analyticsUserId} profile={pageProps.analyticsProfile ?? undefined} />
     <Component {...pageProps} />
   </MarketingRouter>
 }

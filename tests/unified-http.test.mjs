@@ -32,6 +32,8 @@ test('single production build preserves marketing SEO and isolated dashboard and
   }else if(u.pathname==='/api/dashboard-auth/login'){
    assert.equal(req.headers.origin,'https://gathos.com')
    res.setHeader('Set-Cookie',['session=fixture; Path=/; HttpOnly; SameSite=Lax','secondary=fixture; Path=/; HttpOnly']);data={ok:true}
+  }else if(u.pathname==='/api/auth/me' && req.headers.cookie==='gathos_session=analytics-identity-fixture') {
+   data={user:{userId:'fixture-analytics-user',email:'private-fixture@example.com',name:'Private fixture',plan:'free_preview'}}
   }else if(['/api/affiliate/auth/me','/api/auth/me'].includes(u.pathname)){res.statusCode=401;data={error:'unauthorized'}}
   else data={items:[],plans:[]}
   res.end(JSON.stringify(data||{}))
@@ -64,6 +66,19 @@ test('single production build preserves marketing SEO and isolated dashboard and
  assert.deepEqual(await consent.json(), { requires_consent: true }) // Untrusted spoofed geo headers are ignored outside Vercel.
  let r=await request('/api/public/plans',{headers:{cookie:'gathos_session=must-not-reach-public-pricing'}});assert.equal(r.status,200);assert.equal((await r.json()).window_seconds,14400);assert.match(r.headers.get('cache-control'),/no-store/);assert.equal(r.headers.get('set-cookie'),null)
  r=await request('/');assert.equal(r.status,200,output);assert.match(await r.text(),/<h1[ >]/)
+ const knownVisitor=await request('/',{headers:{cookie:'gathos_session=analytics-identity-fixture'}})
+ assert.equal(knownVisitor.status,200)
+ assert.match(knownVisitor.headers.get('cache-control'),/private.*no-store/)
+ const knownHtml=await knownVisitor.text()
+ const knownProps=JSON.parse(knownHtml.match(/<script id="__NEXT_DATA__"[^>]*>(.*?)<\/script>/s)[1]).props.pageProps
+ assert.equal(knownProps.analyticsUserId,'fixture-analytics-user')
+ assert.deepEqual(knownProps.analyticsProfile,{name:'Private fixture',email:'private-fixture@example.com'})
+ const guestVisitor=await request('/')
+ const guestHtml=await guestVisitor.text()
+ const guestProps=JSON.parse(guestHtml.match(/<script id="__NEXT_DATA__"[^>]*>(.*?)<\/script>/s)[1]).props.pageProps
+ assert.equal(guestProps.analyticsUserId,null)
+ assert.equal(guestProps.analyticsProfile,null)
+ assert.doesNotMatch(guestHtml,/private-fixture@example.com|Private fixture/)
  for(const {kind,data} of catalog){
   const path=`/${prefixes[kind]}/${data.slug}`;r=await request(path);const html=await r.text()
   assert.equal(r.status,200,path+' '+html.slice(0,100));assert.match(html,/<h1[ >]/,path); if(kind==='blog')assert.match(html,/<article[ >]/,path)

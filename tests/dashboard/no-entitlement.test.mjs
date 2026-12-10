@@ -42,10 +42,20 @@ for (const access_active of [false, undefined]) {
 }
 
 test('Creator offer summary distinguishes the first paid month, renewal and trial', async () => {
+  const summaryAnalytics = await load('../../src/shared/use-plan-summary-analytics.ts', {
+    './analytics': {
+      preference: () => 'disabled', captureTrackingConsent: () => null,
+      subscribePreference() { assert.fail('SSR must not subscribe to browser analytics'); },
+      syncIdentity() { assert.fail('SSR must not identify browser users'); },
+      track() { assert.fail('SSR must not emit browser events'); },
+    },
+    './plan-summary-session': await import('../../src/shared/plan-summary-session.ts'),
+  });
   const { PlanDetails } = await load('../../app/(dashboard)/dashboard/plans/[plan]/plan-details.tsx', {
     '@/dashboard/components/link': { default: 'a' },
     '@/dashboard/lib/purchase': purchase,
     '@/dashboard/lib/plan-catalog': await import('../../src/dashboard/lib/plan-catalog.ts'),
+    '@/shared/use-plan-summary-analytics': summaryAnalytics,
   });
   const { createElement } = await import('react');
   const plan = { code: 'creator', display_name: 'Creator', price_minor: 4900, currency: 'USD',

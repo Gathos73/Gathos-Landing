@@ -11,18 +11,18 @@ test('trial starts only after provider-confirmed trial activation; pending, fail
   assert.deepEqual(checkoutEvents({ status: 'confirmed', offer_redemption: true }, paid), []);
   assert.deepEqual(checkoutEvents({ status: 'trial_active', trial_ends_at: '2026-12-17T00:00:00Z' }, free), []);
   const events = checkoutEvents({ status: 'trial_active', trial_ends_at: '2026-12-17T00:00:00Z' }, paid);
-  assert.deepEqual(events.map(item => item.event), ['subscription_started', 'trial_started']);
+  assert.deepEqual(events.map(item => item.event), ['Subscription Started', 'Trial Started']);
   assert.deepEqual(events[1].properties, { plan: 'pro', trial_days: 7, trial_start_date: start, credit_card_required: true });
-  assert.deepEqual(checkoutEvents({ status: 'confirmed' }, paid).map(item => item.event), ['subscription_started']);
+  assert.deepEqual(checkoutEvents({ status: 'confirmed' }, paid).map(item => item.event), ['Subscription Started']);
   assert.equal(checkoutEvents({ status: 'trial_active', trial_ends_at: 'invalid' }, paid).length, 1);
 });
 
 test('initial subscription load is a baseline; real changes distinguish start, upgrade, cancellation and expiry', () => {
   assert.deepEqual(subscriptionChanges(null, paid), []);
   assert.deepEqual(subscriptionChanges(paid, paid), []);
-  assert.deepEqual(subscriptionChanges(free, paid).map(item => item.event), ['subscription_started']);
+  assert.deepEqual(subscriptionChanges(free, paid).map(item => item.event), ['Subscription Started']);
   const creator = { ...paid, plan: 'creator', id: 'subscription-2', monthly_price_usd: 49 };
-  assert.deepEqual(subscriptionChanges(paid, creator), [{ event: 'subscription_upgraded', properties: {
+  assert.deepEqual(subscriptionChanges(paid, creator), [{ event: 'Subscription Upgraded', properties: {
     from_plan: 'pro', to_plan: 'creator', effective_date: start, monthly_price_usd: 49,
   } }]);
   assert.deepEqual(subscriptionChanges(creator, paid), []);
@@ -30,7 +30,7 @@ test('initial subscription load is a baseline; real changes distinguish start, u
   assert.deepEqual(subscriptionChanges(paid, { ...paid, status: 'expired' }), []);
   assert.deepEqual(subscriptionChanges(paid, { ...free, id: null, status: null }), []);
   const cancellation = { ...paid, plan: 'free', status: 'cancelled', cancelled_at: '2026-12-11T00:00:00Z' };
-  assert.deepEqual(subscriptionChanges(paid, cancellation), [{ event: 'subscription_canceled', properties: {
+  assert.deepEqual(subscriptionChanges(paid, cancellation), [{ event: 'Subscription Canceled', properties: {
     plan_at_cancellation: 'pro', cancellation_date: cancellation.cancelled_at,
   } }]);
   assert.deepEqual(subscriptionChanges(cancellation, cancellation), []);
@@ -48,9 +48,9 @@ test('subscription metadata retains only reporting fields and omits custom/forei
 
 test('checkout confirmation merges transitions once and does not recast an upgrade as a new subscription on reload', () => {
   const creator = { ...paid, plan: 'creator', id: 'subscription-2' };
-  assert.deepEqual(checkoutTransitionEvents(paid, creator, { status: 'confirmed' }).map(item => item.event), ['subscription_upgraded']);
+  assert.deepEqual(checkoutTransitionEvents(paid, creator, { status: 'confirmed' }).map(item => item.event), ['Subscription Upgraded']);
   assert.deepEqual(checkoutTransitionEvents(creator, creator, { status: 'confirmed' }), []);
-  assert.deepEqual(checkoutTransitionEvents(free, paid, { status: 'confirmed' }).map(item => item.event), ['subscription_started']);
+  assert.deepEqual(checkoutTransitionEvents(free, paid, { status: 'confirmed' }).map(item => item.event), ['Subscription Started']);
   assert.deepEqual(checkoutTransitionEvents(free, paid, { status: 'pending' }), []);
   assert.deepEqual(checkoutTransitionEvents(free, paid, { status: 'confirmed', offer_redemption: true }), []);
 });
@@ -59,7 +59,7 @@ test('playground success requires usable output, keeps actual counts, and omits 
   assert.deepEqual(playgroundCompletion('image', false), []);
   assert.deepEqual(playgroundCompletion('unsupported', true), []);
   const events = playgroundCompletion('image2image', true, undefined, 2);
-  assert.deepEqual(events.map(item => item.event), ['async_job_succeeded', 'usage_event_recorded']);
+  assert.deepEqual(events.map(item => item.event), ['Async Job Succeeded', 'Usage Event Recorded']);
   assert.equal(events[0].properties.job_modality, 'image_edit');
   assert.equal(events[0].properties.output_asset_count, 2);
   assert.equal(events[1].properties.assets_shipped_count, 2);

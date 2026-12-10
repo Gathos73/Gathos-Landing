@@ -37,7 +37,7 @@ export function VideoGallery() {
   return <section className="dc-video-section" id="video"><Heading title={<>Ideas that <em>move you</em></>} cover={videoUrl('minecraft-rain-citadel', true)}/>
     <Filters items={['All concepts', ...new Set(videoConcepts.map(item => item.style))]} active={filter} select={name => {setFilter(name); setActive(null)}}/>
     <div className="dc-three" id="user-videos">{videoConcepts.filter(item => filter === 'All concepts' || item.style === filter).map(({ id: key, style: label, title }) =>
-      <div key={key} className="dc-video">{active === key ? <video aria-label={title + ' sample clip'} src={videoUrl(key)} playsInline controls autoPlay onPlay={() => track('showcase_sample_played', { media_type: 'video', sample_id: key })} onEnded={() => setActive(null)}/> :
+      <div key={key} className="dc-video">{active === key ? <video aria-label={title + ' sample clip'} src={videoUrl(key)} playsInline controls autoPlay onPlay={() => track('Showcase Sample Played', { media_type: 'video', sample_id: key })} onEnded={() => setActive(null)}/> :
         <button className="dc-tile" aria-label={'Play sample for ' + title} onClick={() => setActive(key)}><img loading="lazy" src={videoUrl(key, true)} alt=""/><b className="dc-badge">{label}</b><span className="dc-play">▶</span><span className="dc-caption">{title}</span></button>}</div>)}</div>
     <div className="dc-meta"><p>Text → video + generated audio → MP4</p><p>Optional styles · Asynchronous generation with status polling · Creator plan</p></div>
   </section>
@@ -55,7 +55,7 @@ export function Speech() {
     audio.src = assetUrl(item.src)
     setActive(item.id)
     audio.play().then(() => {
-      track('showcase_sample_played', { media_type: 'audio', sample_id: item.id })
+      track('Showcase Sample Played', { media_type: 'audio', sample_id: item.id })
     }).catch(e => {
       if (e.name !== 'AbortError') { setActive(null); setError('Could not play this sample. Please try again.') }
     })

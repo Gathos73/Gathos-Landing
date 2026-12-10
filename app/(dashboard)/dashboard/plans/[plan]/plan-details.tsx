@@ -6,12 +6,14 @@ import { ArrowLeft, ArrowRight, AudioLines, Check, Code2, Image, KeyRound, Layer
 import { formatPlanAmount, planCadence, type PublicPlan } from "@/dashboard/lib/plan-catalog";
 
 import { creatorCoupon, purchaseDestination } from "@/dashboard/lib/purchase";
+import { usePlanSummaryAnalytics } from "@/shared/use-plan-summary-analytics";
 
 const productIcons = { image: Image, image2image: Layers3, tts: AudioLines, stt: Mic, video: Video };
 
-export function PlanDetails({ plan, selectedPriority, coupon, windowSeconds, trialDays, trialEligible, replacingSubscription, siteUrl, children }: {
+export function PlanDetails({ plan, selectedPriority, coupon, windowSeconds, trialDays, trialEligible, replacingSubscription, siteUrl, children, userId = null, analyticsEnabled = true }: {
   plan: PublicPlan; selectedPriority: boolean; coupon?: string; windowSeconds: number;
   trialDays: number; trialEligible: boolean | null; replacingSubscription: boolean; siteUrl: string; children: ReactNode;
+  userId?: string | null; analyticsEnabled?: boolean;
 }) {
   const [priority, setPriority] = useState(Boolean(plan.priority_option && selectedPriority));
   const selected = priority && plan.priority_option ? plan.priority_option : plan;
@@ -26,6 +28,12 @@ export function PlanDetails({ plan, selectedPriority, coupon, windowSeconds, tri
   const cadence = planCadence(selected.billing_interval);
   const hours = windowSeconds / 3600;
   const number = new Intl.NumberFormat("en-US");
+  const trackContinue = usePlanSummaryAnalytics({
+    plan: plan.code, plan_name: plan.display_name, priority,
+    coupon_applied: Boolean(discount), ...(discount ? { coupon_code: discount } : {}),
+    price_minor: selected.price_minor, ...(discount ? { discounted_price_minor: Math.round(plan.price_minor / 2) } : {}),
+    currency: selected.currency, billing_interval: selected.billing_interval,
+  }, userId, analyticsEnabled);
 
   return <main className="plan-review-page">
     <header className="plan-review-header">
@@ -93,7 +101,7 @@ export function PlanDetails({ plan, selectedPriority, coupon, windowSeconds, tri
             {offerTrial && <div><span>{trialEligible === true ? "Due today, before tax" : "First subscription trial"}</span><strong>{trialEligible === true ? formatPlanAmount(0, selected.currency) : `${trialDays} days free`}</strong></div>}
           </div>
           {replacingSubscription && <p className="plan-review-terms">When Creator activates, your previous subscription will stop renewing.</p>}
-          <Link className="button button-primary plan-review-continue" href={purchaseDestination(selected.code, null, priority, false, discount)}>Continue <ArrowRight size={17} aria-hidden="true" /></Link>
+          <Link className="button button-primary plan-review-continue" href={purchaseDestination(selected.code, null, priority, false, discount)} onClick={trackContinue}>Continue <ArrowRight size={17} aria-hidden="true" /></Link>
           <p className="plan-review-secure"><LockKeyhole size={12} aria-hidden="true" /> Secure checkout with Dodo Payments</p>
           <p className="plan-review-terms">{discount ? `Renews at ${price}${cadence} after the ${firstPeriod}, unless cancelled. ` : offerTrial ? `Payment method required. ${price}${cadence} after your ${trialDays}-day trial, unless cancelled. ` : recurring ? `${price}${cadence}, billed on a recurring basis. ` : `${price} as a one-time payment. `}Applicable taxes are calculated at checkout.</p>
         </div>

@@ -81,11 +81,15 @@ export async function getServerSideProps({ resolvedUrl, req, res }) {
   const name = `${process.env.COOKIE_PREFIX || ''}gathos_session`
   const token = req.cookies[name]
   let signedIn = false
+  let analyticsUserId = null
+  let analyticsProfile = null
   res.appendHeader('Vary', 'Cookie')
   if (token) {
     try {
       const user = await readSessionUser(name, token)
       signedIn = Boolean(user)
+      analyticsUserId = user?.userId ?? null
+      analyticsProfile = user ? { name: user.name, email: user.email } : null
       showOffer = showOffer && !hasCurrentPlan(user, 'creator')
     } catch {
       showOffer = false
@@ -96,5 +100,5 @@ export async function getServerSideProps({ resolvedUrl, req, res }) {
   if (preview || status !== 200 || process.env.VERCEL_ENV === 'preview') res.setHeader('X-Robots-Tag', 'noindex, nofollow')
   if (status === 503) res.setHeader('Retry-After', '60')
   // Ensure optional backend fields remain valid Next.js page props.
-  return { props: JSON.parse(JSON.stringify({ path, seed, status, meta, showOffer, signedIn })) }
+  return { props: JSON.parse(JSON.stringify({ path, seed, status, meta, showOffer, signedIn, analyticsUserId, analyticsProfile })) }
 }

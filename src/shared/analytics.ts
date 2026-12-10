@@ -17,6 +17,9 @@ let policyRequest: Promise<void> | undefined;
 let consentVersion = 0;
 let client: Mixpanel | undefined;
 let loading: Promise<void> | undefined;
+export type AnalyticsUserProfile = { name?: string | null; email?: string | null };
+let lastProfile: string | undefined;
+let identifiedUserId: string | undefined;
 
 export function preference(): Preference {
   if (!analyticsConfigured || typeof window === "undefined") return "disabled";
@@ -31,6 +34,8 @@ export function preference(): Preference {
 }
 
 function stopTracking() {
+  lastProfile = undefined;
+  identifiedUserId = undefined;
   if (client && !client.has_opted_out_tracking()) client.opt_out_tracking({ delete_user: false });
 }
 
@@ -97,7 +102,8 @@ function withClient(run: (sdk: Mixpanel) => void): Promise<void> {
     if (preference() !== "allow") { loading = undefined; return; }
     const config = {
       api_host: host, persistence: "localStorage" as const, cross_subdomain_cookie: false,
-      ip: false, autocapture: false, track_pageview: false, record_sessions_percent: 0,
+      // User-approved approximate City/Region/Country enrichment; SDK loads only after permission.
+      ip: true, autocapture: false, track_pageview: false, record_sessions_percent: 0,
       batch_requests: false,
       save_referrer: false, store_google: false, skip_first_touch_marketing: true, track_marketing: false,
       property_blacklist: ["$current_url", "$referrer", "$referring_domain", "$initial_referrer", "$initial_referring_domain", "mp_keyword"],
@@ -123,7 +129,15 @@ export function pageName(pathname: string) {
   return match ? "/" + match[1] + (match[2] ? "/:article" : "") : null;
 }
 
+export type PlanSummaryProperties = {
+  plan: string; plan_name: string; priority: boolean; coupon_applied: boolean; coupon_code?: string;
+  price_minor: number; discounted_price_minor?: number; currency: string; billing_interval: string;
+};
+export type PlanSummaryVisitProperties = PlanSummaryProperties & { plan_summary_visit_id: string };
 type Events = LifecycleEvents & {
+  "Plan Summary Viewed": PlanSummaryVisitProperties;
+  "Plan Summary Continue Clicked": PlanSummaryVisitProperties & { duration_seconds: number };
+  "Plan Summary Abandoned": PlanSummaryVisitProperties & { duration_seconds: number; exit_reason: "navigation" | "page_exit" | "inactivity" };
   "Page Viewed": { referred: boolean; previous_page?: string };
   "Signup CTA Clicked": undefined;
   "Gallery Expanded": undefined;
@@ -131,27 +145,57 @@ type Events = LifecycleEvents & {
   "Checkout Opened": { plan: string; priority: boolean };
   "Affiliate Tab Viewed": { tab: string };
   "Referral Link Copied": undefined;
-  "page_scroll_depth_reached": { depth_percent: number };
-  "showcase_sample_played": { media_type: "audio" | "video"; sample_id: string };
+  "Page Scroll Depth Reached": { depth_percent: number };
+  "Showcase Sample Played": { media_type: "audio" | "video"; sample_id: string };
 };
 export function track<E extends keyof Events>(event: E, properties?: Events[E]) {
   if (typeof window === "undefined") return;
   const page = pageName(window.location.pathname);
   if (!page) return;
   const surface = page.startsWith("/dashboard") ? "dashboard" : page === "/affiliate" ? "affiliate" : "landing";
-  return withClient(sdk => sdk.track(event, { ...properties, page, surface, platform: "web" }, {
+  return withClient(sdk => sdk.track(event, { ...properties, page, surface, platform: "web", ...userContext(sdk) }, {
     send_immediately: true,
-    ...(event === "Checkout Opened" || event === "Plan Selected" || event === "Signup CTA Clicked" || event === "account_created" ? { transport: "sendBeacon" } : {}),
+    ...(event === "Checkout Opened" || event === "Plan Selected" || event === "Signup CTA Clicked" || event === "Account Created" || event.startsWith("Plan Summary ") ? { transport: "sendBeacon" } : {}),
   }));
 }
 
+function userContext(sdk: Mixpanel) {
+  const id = sdk.get_property("$user_id");
+  const identified = typeof id === "string" && id.length > 0;
+  return { logged_in: identified, ...(identified ? { user_id: id } : {}) };
+}
+
+function applyIdentity(sdk: Mixpanel, userId: string | null) {
+  const previous = sdk.get_property("$user_id");
+  if (previous && previous !== userId) {
+    sdk.reset();
+    identifiedUserId = undefined;
+    lastProfile = undefined;
+  }
+  // Persisted IDs still need identify() once per SDK boot to flush People profile updates.
+  if (userId && (previous !== userId || identifiedUserId !== userId)) {
+    sdk.identify(userId);
+    identifiedUserId = userId;
+  }
+  if (!userId) identifiedUserId = undefined;
+}
+
 // Undefined on public pages preserves the shared browser identity. Null means the server verified a signed-out session.
-export function syncIdentity(userId?: string | null) {
+export function syncIdentity(userId?: string | null, profile?: AnalyticsUserProfile) {
+  if (userId === null) lastProfile = undefined;
   if (userId === undefined) return;
   return withClient(sdk => {
-    const previous = sdk.get_property("$user_id");
-    if (previous && previous !== userId) sdk.reset();
-    if (userId && previous !== userId) sdk.identify(userId);
+    applyIdentity(sdk, userId);
+    if (userId && profile) {
+      const name = typeof profile.name === "string" ? profile.name.trim() : "";
+      const email = typeof profile.email === "string" ? profile.email.trim() : "";
+      const fields = { ...(name ? { $name: name } : {}), ...(email ? { $email: email } : {}) };
+      const signature = JSON.stringify([userId, fields]);
+      if (Object.keys(fields).length && signature !== lastProfile) {
+        sdk.people.set(fields);
+        lastProfile = signature;
+      }
+    }
   });
 }
 
@@ -160,14 +204,18 @@ export function captureTrackingConsent() {
   return preference() === "allow" ? consentVersion : null;
 }
 
-export async function trackEmailSignup(resolveUserId: () => Promise<string | undefined>, signupMethod: "email" | "affiliate" = "email") {
+export async function trackEmailSignup(resolveUserId: () => Promise<string | ({ userId: string } & AnalyticsUserProfile) | undefined>, signupMethod: "email" | "affiliate" = "email") {
   const version = captureTrackingConsent();
   if (version === null) return;
-  let userId: string | undefined;
-  try { userId = await resolveUserId(); } catch { /* Registration already succeeded. */ }
+  let user: string | ({ userId: string } & AnalyticsUserProfile) | undefined;
+  try { user = await resolveUserId(); } catch { /* Registration already succeeded. */ }
   if (captureTrackingConsent() !== version) return;
-  if (userId) await trackLifecycle(userId, { event: "account_created", properties: { signup_method: signupMethod } }, userId);
-  else await track("account_created", { signup_method: signupMethod });
+  const userId = typeof user === "string" ? user : user?.userId;
+  if (userId) {
+    await syncIdentity(userId, typeof user === "object" ? user : undefined);
+    await trackLifecycle(userId, { event: "Account Created", properties: { signup_method: signupMethod } }, userId);
+  }
+  else await track("Account Created", { signup_method: signupMethod });
 }
 
 // Fixed insert IDs plus a bounded browser ledger deduplicate polling, remounts and reloads.
@@ -175,7 +223,7 @@ export function trackLifecycle(userId: string, item: LifecycleEvent, identity: s
   if (typeof window === "undefined" || preference() !== "allow") return;
   const page = pageName(window.location.pathname);
   if (!page) return;
-  const key = `${item.event}:${identity}`;
+  const key = `${item.event.toLowerCase().replaceAll(" ", "_")}:${identity}`;
   const storageKey = `gathos:analytics-events:${userId}`;
   return withClient(sdk => {
     let sent: string[] = [];
@@ -185,12 +233,10 @@ export function trackLifecycle(userId: string, item: LifecycleEvent, identity: s
     } catch { /* In-memory fallback still prevents duplicate live polls. */ }
     const memoryKey = `${userId}:${key}`;
     if (sent.includes(key) || lifecycleSent.has(memoryKey)) return;
-    const previous = sdk.get_property("$user_id");
-    if (previous && previous !== userId) sdk.reset();
-    if (previous !== userId) sdk.identify(userId);
+    applyIdentity(sdk, userId);
     sdk.track(item.event, { ...item.properties, page,
       surface: page.startsWith("/dashboard") ? "dashboard" : page === "/affiliate" ? "affiliate" : "landing",
-      platform: "web", $insert_id: `${userId}:${key}`,
+      platform: "web", ...userContext(sdk), $insert_id: `${userId}:${key}`,
     }, { send_immediately: true, transport: "sendBeacon" });
     lifecycleSent.add(memoryKey);
     if (lifecycleSent.size > 500) lifecycleSent.delete(lifecycleSent.values().next().value!);
