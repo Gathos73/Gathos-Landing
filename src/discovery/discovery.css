@@ -35,10 +35,10 @@ html:has(.discovery)::-webkit-scrollbar {display:none}
 .dc-catalog-list a:is(:hover,:focus-visible,[aria-current]) {background:var(--wash)}
 .dc-nav-toggle {display:none}
 .dc-controls {gap:16px}
-.dc-switch {position:relative;padding:3px;border-radius:99px;background:var(--line);flex:none}
-.dc-switch::before {content:"";position:absolute;top:3px;left:3px;width:30px;height:30px;border-radius:50%;background:var(--surface);box-shadow:0 1px 3px #10251919;pointer-events:none}
+.dc-switch {--theme-target:30px;position:relative;padding:3px;border-radius:99px;background:var(--line);flex:none}
+.dc-switch::before {content:"";position:absolute;top:3px;left:3px;width:var(--theme-target);height:var(--theme-target);border-radius:50%;background:var(--surface);box-shadow:0 1px 3px #10251919;pointer-events:none}
 .discovery[data-theme=dark] .dc-switch::before {transform:translateX(100%)}
-.dc-switch button {position:relative;display:grid;place-items:center;width:30px;height:30px;border:0;border-radius:50%;color:var(--muted);background:transparent}
+.dc-switch button {position:relative;display:grid;place-items:center;width:var(--theme-target);height:var(--theme-target);border:0;border-radius:50%;color:var(--muted);background:transparent}
 .dc-switch button[aria-pressed=true] {color:var(--accent)}
 @media(prefers-reduced-motion:no-preference) {.dc-switch::before {transition:transform .18s ease-out}}
 .dc-three,.dc-voice-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
@@ -284,6 +284,7 @@ html:has(.discovery),body:has(.discovery) {overflow-x:clip}
 }
 
 @media(max-width:900px) {
+  .dc-switch {--theme-target:40px}
   .dc-header .dc-inner {padding-inline:24px}
   .dc-nav-toggle {display:grid;place-content:center;gap:4px;width:44px;height:44px;margin-right:-10px}
   .dc-nav-toggle span {width:20px;height:2px;border-radius:2px;background:currentColor;transition:transform .15s,opacity .15s}
@@ -301,8 +302,13 @@ html:has(.discovery),body:has(.discovery) {overflow-x:clip}
   .dc-controls .dc-login,.dc-switch + .dc-action {margin-left:auto}
 }
 @media(max-width:900px) and (prefers-reduced-motion:no-preference) {
-  .dc-nav-panel[data-open=true] {animation:dc-menu-enter .15s ease-out}
-  @keyframes dc-menu-enter {from {opacity:0;transform:translateY(-4px)} to {opacity:1;transform:translateY(0)}}
+  .dc-nav-panel[data-open=true] {transform-origin:top;animation:dc-menu-enter 360ms ease-out}
+  @keyframes dc-menu-enter {
+    0% {opacity:0;transform:scaleY(.94)}
+    52% {opacity:1;transform:scaleY(1.012)}
+    78% {transform:scaleY(.997)}
+    100% {transform:scaleY(1)}
+  }
 }
 @media(prefers-reduced-motion:reduce) {
   .dc-nav-toggle span {transition:none}
