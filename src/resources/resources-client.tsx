@@ -392,6 +392,7 @@ export function ResourcesClient({ initialTab }: { initialTab: ResourceTab }) {
       {tab === "docs" ? (
         <div className="docs-layout">
           <nav aria-label="Documentation sections" className="docs-nav">
+            <Link href="/docs/mcp">MCP server &amp; agent setup ↗</Link>
             <p className="sidebar-section-label">API reference</p>
             {filteredSections.map((item) => { const Icon = item.icon; return <button aria-current={section === item.id ? "page" : undefined} className={section === item.id ? "is-active" : ""} key={item.id} onClick={() => setSection(item.id)} type="button"><Icon /><span>{item.label}</span></button>; })}
             {!filteredSections.length ? <p className="docs-nav-empty">No sections found.</p> : null}

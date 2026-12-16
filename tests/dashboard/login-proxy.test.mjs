@@ -175,3 +175,33 @@ test('preview validates the browser before forwarding its canonical backend orig
   assert.equal((await route.POST(request('POST'), context)).status, 200);
   assert.equal(calls, 1);
 });
+
+test('MCP consent and revocation use the session-bound same-origin dashboard proxy', async t => {
+  const secret = 'x'.repeat(43);
+  const grant = '123e4567-e89b-42d3-a456-426614174000';
+  for (const [method, path, body] of [
+    ['GET', ['mcp', 'oauth', 'requests', secret], undefined],
+    ['POST', ['mcp', 'oauth', 'requests', secret], { approve: true, product_codes: ['image'] }],
+    ['GET', ['mcp', 'oauth', 'connections'], undefined],
+    ['DELETE', ['mcp', 'oauth', 'connections', grant], undefined],
+  ]) {
+    const req = new Request(`http://dashboard.test/dashboard/api/${path.join('/')}`, {
+      method, headers: { origin: 'http://dashboard.test', cookie: 'gathos_session=fixture-session', 'content-type': 'application/json' },
+      ...(body ? { body: JSON.stringify(body) } : {}),
+    });
+    req.nextUrl = new URL(req.url); req.cookies = { get: () => ({ value: 'fixture-session' }) };
+    const fetchMock = t.mock.method(globalThis, 'fetch', async (url, options) => {
+      assert.equal(url.href, `http://backend.test/api/${path.join('/')}`);
+      assert.equal(new Headers(options.headers).get('cookie'), 'gathos_session=fixture-session');
+      return Response.json({ ok: true });
+    });
+    assert.equal((await route[method](req, { params: Promise.resolve({ path }) })).status, 200);
+    fetchMock.mock.restore();
+  }
+  for (const method of ['POST', 'DELETE']) {
+    const path = method === 'POST' ? ['mcp', 'oauth', 'requests', secret] : ['mcp', 'oauth', 'connections', grant];
+    const req = new Request(`http://dashboard.test/dashboard/api/${path.join('/')}`, { method, headers: { origin: 'https://evil.test' } });
+    req.nextUrl = new URL(req.url); req.cookies = { get() {} };
+    assert.equal((await route[method](req, { params: Promise.resolve({ path }) })).status, 403);
+  }
+});

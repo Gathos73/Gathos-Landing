@@ -291,7 +291,7 @@ html:has(.discovery),body:has(.discovery) {overflow-x:clip}
   .dc-nav-toggle[aria-expanded=true] span:first-child {transform:translateY(6px) rotate(45deg)}
   .dc-nav-toggle[aria-expanded=true] span:nth-child(2) {opacity:0}
   .dc-nav-toggle[aria-expanded=true] span:last-child {transform:translateY(-6px) rotate(-45deg)}
-  .dc-nav-panel {display:none;position:absolute;inset:100% 0 auto;padding:12px 24px 18px;background:var(--bg);border-bottom:1px solid var(--line);max-height:calc(100dvh - 64px);overflow-y:auto;overscroll-behavior:contain}
+  .dc-nav-panel {display:none;position:absolute;inset:100% 0 auto;padding:12px 24px 18px;background:var(--bg);border-bottom:1px solid var(--line);max-height:max(0px,calc(100dvh - var(--dc-menu-top,64px)));overflow-y:auto;overscroll-behavior:contain}
   .dc-nav-panel[data-open=true] {display:block}
   .dc-header nav {display:flex;align-items:stretch;flex-direction:column;gap:0}
   .dc-header nav > a,.dc-catalog-menu > button {display:flex;align-items:center;width:100%;min-height:44px}
@@ -400,3 +400,26 @@ html:has(.discovery),body:has(.discovery) {overflow-x:clip}
   .dc-affiliate {grid-template-columns:1fr;gap:18px}
   .dc-affiliate-benefits li:last-child {padding-bottom:0}
 }
+
+/* MCP walkthrough follows the discovery page's light and dark palettes. */
+.dc-mcp {display:grid;grid-template-columns:minmax(0,.75fr) minmax(0,1.25fr);gap:clamp(24px,5vw,80px);align-items:start;padding-block:64px}
+.dc-mcp-intro {max-width:420px;padding-top:20px}
+.dc-mcp-intro h2 {margin-block:20px;font-size:clamp(32px,3.8vw,60px)}
+.dc-mcp-intro h2 em {font-family:Georgia,serif;font-weight:400;color:var(--accent)}
+.dc-mcp-intro p {margin-block:24px}
+.dc-mcp-intro .dc-mcp-label {font-size:12px;line-height:1.8}
+.dc-mcp-console {min-width:0;border:1px solid var(--line);border-radius:18px;background:var(--surface);overflow:hidden}
+.dc-mcp-bar {display:flex;justify-content:space-between;padding:16px 22px;border-bottom:1px solid var(--line);font:12px monospace;color:var(--muted)}
+.dc-mcp-bar span:last-child {color:var(--accent)}
+.dc-mcp-steps {display:flex;flex-wrap:wrap;gap:6px;padding:16px 20px;background:var(--soft)}
+.dc-mcp-steps button {border:1px solid var(--line);border-radius:6px;padding:8px 12px;font-size:12px}
+.dc-mcp-steps button[aria-pressed=true] {background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.dc-mcp-code {padding:24px;min-height:450px}
+.dc-mcp-console pre {overflow:auto;max-width:100%;font:12px/1.7 monospace;margin:12px 0 22px;tab-size:2}
+.dc-mcp-code p {margin-top:16px;font-size:13px}
+.dc-mcp-config {border-top:1px solid var(--line);padding:18px 24px;font-size:13px}
+.dc-mcp-config summary {cursor:pointer;font-weight:600}
+.dc-mcp-config p {margin-top:16px}
+.dc-mcp-config button {padding:8px 12px;background:var(--wash);color:var(--accent);border-radius:6px;margin-right:16px}
+.dc-mcp-config a {text-decoration:underline}
+@media(max-width:760px){.dc-mcp{grid-template-columns:1fr;gap:24px;padding-block:40px}.dc-mcp-intro{max-width:none}.dc-mcp-code{padding:18px;min-height:0}.dc-mcp-steps{padding:12px}.dc-mcp-config{padding:18px}}

@@ -63,6 +63,7 @@ export const columns = [
   {
     title: 'For Agents',
     links: [
+      { label: 'MCP documentation', href: '/docs/mcp' },
       { label: 'Claude Code', href: '/for/claude-code' },
       { label: 'Cursor', href: '/for/cursor' },
       { label: 'Windsurf', href: '/for/windsurf' },

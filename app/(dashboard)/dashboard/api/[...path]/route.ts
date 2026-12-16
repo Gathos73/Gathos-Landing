@@ -52,6 +52,9 @@ function methodIs(method: string, ...allowed: string[]): boolean {
 function isAllowedRoute(path: string[], method: string): boolean {
   const joined = path.join("/");
 
+  if (joined === "mcp/oauth/connections") return methodIs(method, "GET", "HEAD");
+  if (path.length === 4 && path.slice(0, 3).join("/") === "mcp/oauth/requests" && /^[A-Za-z0-9_-]{43}$/.test(path[3])) return methodIs(method, "GET", "HEAD", "POST");
+  if (path.length === 4 && path.slice(0, 3).join("/") === "mcp/oauth/connections" && UUID_PATTERN.test(path[3])) return method === "DELETE";
   if (joined === "generations" || joined === "generations/products") return methodIs(method, "GET", "HEAD");
   if (path[0] === "generations" && UUID_PATTERN.test(path[1] ?? "")) {
     if (path.length === 2) return methodIs(method, "GET", "HEAD");
@@ -325,7 +328,7 @@ async function forward(request: NextRequest, context: RouteContext): Promise<Res
     if (upstream.status >= 500) {
       console.error("[dashboard-api] upstream failure", {
         method: request.method,
-        route: path[0] === "offers" ? "offers/[token]" : path.join("/"),
+        route: path[0] === "offers" ? "offers/[token]" : path.slice(0, 3).join("/") === "mcp/oauth/requests" ? "mcp/oauth/requests/[request]" : path.join("/"),
         status: upstream.status,
         elapsedMs: Date.now() - startedAt,
         rayId: request.headers.get("cf-ray"),
@@ -346,7 +349,7 @@ async function forward(request: NextRequest, context: RouteContext): Promise<Res
     const cause = error instanceof Error ? error.cause as { code?: unknown } | undefined : undefined;
     console.error("[dashboard-api] forwarding failure", {
       method: request.method,
-      route: path[0] === "offers" ? "offers/[token]" : path.join("/"),
+      route: path[0] === "offers" ? "offers/[token]" : path.slice(0, 3).join("/") === "mcp/oauth/requests" ? "mcp/oauth/requests/[request]" : path.join("/"),
       elapsedMs: Date.now() - startedAt,
       rayId: request.headers.get("cf-ray"),
       errorName: error instanceof Error ? error.name : "UnknownError",

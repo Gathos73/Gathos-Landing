@@ -13,7 +13,8 @@ const catalogLinks = [
   ['Speech to text', 'speech-to-text'],
   ['Agent skills', 'skills'],
 ]
-const sectionLinks = [['Compare', 'compare'], ['API', 'apis'], ['Pricing', 'pricing'], ['Affiliate', 'affiliate']]
+const apiLinks = [['REST', 'apis'], ['MCP', 'mcp']]
+const sectionLinks = [['Pricing', 'pricing'], ['Affiliate', 'affiliate']]
 const mobileQuery = '(max-width:900px)'
 
 export function Brand({ onClick }) {
@@ -24,36 +25,54 @@ export default function Header({ theme, select }) {
   const signedIn = useContext(SignedInContext)
   const [selected, setSelected] = useState('explore')
   const [mobileOpen, setMobileOpen] = useState(false)
-  const [catalog, setCatalog] = useState(null)
+  const [menu, setMenu] = useState(null)
   const header = useRef(null)
   const menuButton = useRef(null)
   const catalogButton = useRef(null)
+  const apiButton = useRef(null)
 
   function closeMenus() {
     setMobileOpen(false)
-    setCatalog(null)
+    setMenu(null)
   }
 
   useEffect(() => {
     const observer = new IntersectionObserver(entries => {
       for (const entry of entries) if (entry.isIntersecting) setSelected(entry.target.id)
     }, { rootMargin: '-5% 0px -65% 0px' })
-    for (const id of ['explore', ...[...catalogLinks, ...sectionLinks].map(([, id]) => id)]) {
+    for (const id of ['explore', 'compare', ...[...catalogLinks, ...apiLinks, ...sectionLinks].map(([, id]) => id)]) {
       const target = document.getElementById(id)
       if (target) observer.observe(target)
     }
+    let previousBottom = 0
+    function updateMenuTop() {
+      const bottom = Math.ceil(header.current?.getBoundingClientRect().bottom ?? 64)
+      if (bottom !== previousBottom) {
+        header.current?.style.setProperty('--dc-menu-top', `${bottom}px`)
+        previousBottom = bottom
+      }
+    }
+    const resize = new ResizeObserver(updateMenuTop)
+    resize.observe(header.current)
+    resize.observe(document.body)
+    updateMenuTop()
+    window.addEventListener('resize', updateMenuTop)
+    window.addEventListener('scroll', updateMenuTop, { passive: true })
     const mobile = window.matchMedia(mobileQuery)
     function outside(event) {
       if (!header.current?.contains(event.target)) closeMenus()
     }
     function dismissHover(event) {
-      if (event.key === 'Escape' && !header.current?.contains(document.activeElement)) setCatalog(null)
+      if (event.key === 'Escape' && !header.current?.contains(document.activeElement)) setMenu(null)
     }
     document.addEventListener('keydown', dismissHover)
     mobile.addEventListener('change', closeMenus)
     document.addEventListener('pointerdown', outside)
     return () => {
       observer.disconnect()
+      resize.disconnect()
+      window.removeEventListener('resize', updateMenuTop)
+      window.removeEventListener('scroll', updateMenuTop)
       document.removeEventListener('keydown', dismissHover)
       mobile.removeEventListener('change', closeMenus)
       document.removeEventListener('pointerdown', outside)
@@ -65,11 +84,38 @@ export default function Header({ theme, select }) {
       onClick={() => { setSelected(id); closeMenus() }}>{name}</a>
   }
 
+  function dropdown(id, label, items, buttonRef) {
+    const expanded = menu?.startsWith(id + ':') ?? false
+    return <div className="dc-catalog-menu"
+      onPointerEnter={event => {
+        if (event.pointerType === 'mouse' && !window.matchMedia(mobileQuery).matches) {
+          setMenu(current => current?.startsWith(id + ':') ? current : id + ':hover')
+        }
+      }}
+      onPointerLeave={() => setMenu(current => current === id + ':hover' ? null : current)}
+      onBlur={event => {
+        if (!event.currentTarget.contains(event.relatedTarget)) {
+          setMenu(current => current?.startsWith(id + ':') ? null : current)
+        }
+      }}>
+      <button ref={buttonRef} type="button" aria-controls={id + '-links'} aria-expanded={expanded}
+        data-current={items.some(([, section]) => section === selected)}
+        onClick={() => setMenu(current => current === id + ':open' ? null : id + ':open')}>
+        {label} <span className="dc-nav-chevron" aria-hidden="true"/>
+      </button>
+      <div className="dc-catalog-list" id={id + '-links'} onFocus={() => setMenu(id + ':open')} hidden={!expanded}>
+        {items.map(link)}
+      </div>
+    </div>
+  }
+
   function escape(event) {
     if (event.key !== 'Escape') return
-    if (catalog) {
-      setCatalog(null)
-      catalogButton.current?.focus()
+    if (menu) {
+      event.preventDefault()
+      setMenu(null)
+      const trigger = menu.startsWith('api:') ? apiButton : catalogButton
+      trigger.current?.focus()
     } else if (mobileOpen) {
       closeMenus()
       menuButton.current?.focus()
@@ -83,25 +129,15 @@ export default function Header({ theme, select }) {
         <Brand onClick={closeMenus}/>
         <button type="button" ref={menuButton} className="dc-nav-toggle" aria-controls="discovery-navigation"
           aria-expanded={mobileOpen} aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
-          onClick={() => { setMobileOpen(!mobileOpen); setCatalog(null) }}>
+          onClick={() => { setMobileOpen(!mobileOpen); setMenu(null) }}>
           <span/><span/><span/>
         </button>
         <div id="discovery-navigation" className="dc-nav-panel" data-open={mobileOpen}>
           <nav aria-label="Main navigation">
             {link(['Explore', 'explore'])}
-            <div className="dc-catalog-menu"
-              onPointerEnter={event => {
-                if (event.pointerType === 'mouse' && !window.matchMedia(mobileQuery).matches) setCatalog(current => current || 'hover')
-              }}
-              onPointerLeave={() => setCatalog(current => current === 'hover' ? null : current)}
-              onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) setCatalog(null) }}>
-              <button ref={catalogButton} type="button" aria-controls="catalog-links" aria-expanded={Boolean(catalog)}
-                data-current={catalogLinks.some(([, id]) => id === selected)}
-                onClick={() => setCatalog(current => current === 'open' ? null : 'open')}>
-                Catalog <span className="dc-nav-chevron" aria-hidden="true"/>
-              </button>
-              <div className="dc-catalog-list" id="catalog-links" onFocus={() => setCatalog('open')} hidden={!catalog}>{catalogLinks.map(link)}</div>
-            </div>
+            {dropdown('catalog', 'Catalog', catalogLinks, catalogButton)}
+            {link(['Compare', 'compare'])}
+            {dropdown('api', 'API', apiLinks, apiButton)}
             {sectionLinks.map(link)}
           </nav>
           <div className="dc-controls">

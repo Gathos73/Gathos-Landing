@@ -23,7 +23,7 @@ export default function Layout({ children }: { children: ReactNode }) {
     <header className="public-docs-header">
       <Link className="public-docs-brand" href="/">Gathos</Link>
       <nav aria-label="Public site navigation">
-        <Link href="/docs">Documentation</Link><Link href="/docs/skills">Agent skills</Link><Link href="/#pricing">Pricing</Link><Link className="button button-primary" href="/dashboard">Open dashboard</Link>
+        <Link href="/docs">Documentation</Link><Link href="/docs/mcp">MCP</Link><Link href="/docs/skills">Agent skills</Link><Link href="/#pricing">Pricing</Link><Link className="button button-primary" href="/dashboard">Open dashboard</Link>
       </nav>
     </header>
     <main className="public-docs-main" id="public-docs-main">{children}</main>

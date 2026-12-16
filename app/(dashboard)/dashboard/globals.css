@@ -6616,3 +6616,14 @@ pre,
 .redeem-auth { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; }
 
 .redeem-plan input[type=radio] { flex: 0 0 18px; width: 18px; height: 18px; margin: 0; accent-color: #078a52; }
+
+.mcp-consent {max-width:600px;text-align:left}
+.mcp-consent p {line-height:1.7;margin-block:16px}
+.mcp-consent fieldset {border:1px solid var(--border);border-radius:12px;padding:16px;margin-block:20px}
+.mcp-consent legend {font-weight:600;padding-inline:6px}
+.mcp-consent-product {display:flex;gap:12px;align-items:center;padding:9px 0;cursor:pointer}
+.mcp-consent-product input {width:18px;height:18px;accent-color:#10744f}
+.mcp-consent-destination {display:grid;gap:8px;padding:16px;border:1px solid var(--border);border-radius:12px;margin-block:20px;overflow-wrap:anywhere}
+.mcp-consent-destination span,.mcp-consent-destination small {font-size:12px;color:var(--muted)}
+.mcp-consent-destination code {font-size:12px;word-break:break-all}
+.mcp-connection {padding:24px;margin-block:16px}.mcp-connection p {margin-block:12px}

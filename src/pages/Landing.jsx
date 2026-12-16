@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import MCPShowcase from '../discovery/MCPShowcase'
 import NewsletterPopup from '../components/NewsletterPopup'
 import TrustBar from '../components/TrustBar'
 import HowItWorks from '../components/HowItWorks'
@@ -71,7 +72,7 @@ export default function Landing() {
       <Platform/></div>
       <Speech/>
       <div className="dc-inner"><section id="skills" className="dc-section"><Heading title={<>One idea. <em>A whole creative workflow.</em></>} cover={art('agent-skills', 'summit')}/><WorkflowCards/></section>
-      <AgentSetup/><Pricing/><FAQ/>
+      <AgentSetup/><MCPShowcase/><Pricing/><FAQ/>
       <div className="dc-topics"><h3>More ways to make it yours</h3>{['Image generation','Readable typography','Product concepts','Cinematic worlds','600+ languages & dialects','Text-to-speech','Speech-to-text','Voice cloning','Custom voices','Video + audio','PNG output','MP4 stories','Presentation skills','Creative API','Agent workflows'].map(topic => <span key={topic}>{topic}</span>)}</div>
       <AffiliateSection/>
       </div></main><EndPage/><NewsletterPopup/>
