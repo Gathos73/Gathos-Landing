@@ -9,7 +9,7 @@ import { safeDownload, type GenerationDetail } from "@/dashboard/lib/generations
 export function PlaygroundDownload({ output, generationId, service }: {
   output: string;
   generationId: string | null;
-  service: "image" | "image2image" | "tts" | "video";
+  service: "image" | "image2image" | "tts" | "stt" | "video";
 }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -38,8 +38,9 @@ export function PlaygroundDownload({ output, generationId, service }: {
         "image/png": "png", "image/jpeg": "jpg", "image/webp": "webp",
         "image/svg+xml": "svg", "video/mp4": "mp4", "video/webm": "webm",
         "audio/wav": "wav", "audio/x-wav": "wav", "audio/mpeg": "mp3",
+        "text/plain": "txt", "application/json": "json", "text/csv": "csv", "application/x-subrip": "srt",
       } as Record<string, string>)[blob.type.split(";")[0]]
-        || (service === "video" ? "mp4" : service === "tts" ? "wav" : "png");
+        || (service === "video" ? "mp4" : service === "tts" ? "wav" : service === "stt" ? "txt" : "png");
       const url = URL.createObjectURL(blob);
       const anchor = document.createElement("a");
       anchor.href = url;
@@ -56,7 +57,7 @@ export function PlaygroundDownload({ output, generationId, service }: {
   }
 
   return <div className="generation-download">
-    <button type="button" className="button button-secondary" disabled={busy} onClick={download}>{busy ? "Downloading…" : "Download asset"}</button>
+    <button type="button" className="button button-secondary" disabled={busy} onClick={download}>{busy ? "Downloading…" : service === "stt" ? "Download transcript" : "Download asset"}</button>
     {error ? <p className="generation-download-error" role="alert">{error}</p> : null}
   </div>;
 }

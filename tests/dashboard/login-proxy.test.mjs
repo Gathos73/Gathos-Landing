@@ -29,6 +29,42 @@ function request(method, origin = 'http://dashboard.test') {
 }
 const context = { params: Promise.resolve({ path: ['otp', 'forgot-password'] }) };
 
+test('transcription submission forwards session, key context, and idempotency to the catalog API', async (t) => {
+  const body = {
+    product_code: 'stt', api_key_id: 'selected-stt-key',
+    input_payload: { audio_url: 'https://example.test/audio.wav', timestamps: true, formats: ['srt'] },
+  };
+  const req = new Request('http://dashboard.test/dashboard/api/generations', {
+    method: 'POST', headers: {
+      origin: 'http://dashboard.test', 'content-type': 'application/json',
+      cookie: 'gathos_session=fixture-session', 'idempotency-key': 'transcription-request',
+    }, body: JSON.stringify(body),
+  });
+  req.nextUrl = new URL(req.url);
+  req.cookies = { get: () => ({ value: 'fixture-session' }) };
+  t.mock.method(globalThis, 'fetch', async (url, options) => {
+    assert.equal(url.href, 'http://backend.test/api/generations');
+    assert.equal(options.headers.get('cookie'), 'gathos_session=fixture-session');
+    assert.equal(options.headers.get('idempotency-key'), 'transcription-request');
+    assert.deepEqual(JSON.parse(new TextDecoder().decode(options.body)), body);
+    return Response.json({ generation_id: 'queued-transcription', status: 'queued' }, { status: 202 });
+  });
+  const response = await route.POST(req, { params: Promise.resolve({ path: ['generations'] }) });
+  assert.equal(response.status, 202);
+  assert.equal((await response.json()).generation_id, 'queued-transcription');
+  assert.match(response.headers.get('cache-control'), /private.*no-store/);
+});
+
+test('catalog submissions reject cross-origin requests and keep product lists read-only', async (t) => {
+  t.mock.method(globalThis, 'fetch', () => { throw new Error('must not forward'); });
+  assert.equal((await route.POST(request('POST', 'https://untrusted.test'), {
+    params: Promise.resolve({ path: ['generations'] }),
+  })).status, 403);
+  assert.equal((await route.POST(request('POST'), {
+    params: Promise.resolve({ path: ['generations', 'products'] }),
+  })).status, 404);
+});
+
 test('password recovery forwards the verified reset body through the dashboard proxy', async (t) => {
   t.mock.method(globalThis, 'fetch', async (url, options) => {
     assert.equal(url.href, 'http://backend.test/api/otp/forgot-password');
@@ -174,4 +210,34 @@ test('preview validates the browser before forwarding its canonical backend orig
   assert.equal(calls, 0);
   assert.equal((await route.POST(request('POST'), context)).status, 200);
   assert.equal(calls, 1);
+});
+
+test('MCP consent and revocation use the session-bound same-origin dashboard proxy', async t => {
+  const secret = 'x'.repeat(43);
+  const grant = '123e4567-e89b-42d3-a456-426614174000';
+  for (const [method, path, body] of [
+    ['GET', ['mcp', 'oauth', 'requests', secret], undefined],
+    ['POST', ['mcp', 'oauth', 'requests', secret], { approve: true, product_codes: ['image'] }],
+    ['GET', ['mcp', 'oauth', 'connections'], undefined],
+    ['DELETE', ['mcp', 'oauth', 'connections', grant], undefined],
+  ]) {
+    const req = new Request(`http://dashboard.test/dashboard/api/${path.join('/')}`, {
+      method, headers: { origin: 'http://dashboard.test', cookie: 'gathos_session=fixture-session', 'content-type': 'application/json' },
+      ...(body ? { body: JSON.stringify(body) } : {}),
+    });
+    req.nextUrl = new URL(req.url); req.cookies = { get: () => ({ value: 'fixture-session' }) };
+    const fetchMock = t.mock.method(globalThis, 'fetch', async (url, options) => {
+      assert.equal(url.href, `http://backend.test/api/${path.join('/')}`);
+      assert.equal(new Headers(options.headers).get('cookie'), 'gathos_session=fixture-session');
+      return Response.json({ ok: true });
+    });
+    assert.equal((await route[method](req, { params: Promise.resolve({ path }) })).status, 200);
+    fetchMock.mock.restore();
+  }
+  for (const method of ['POST', 'DELETE']) {
+    const path = method === 'POST' ? ['mcp', 'oauth', 'requests', secret] : ['mcp', 'oauth', 'connections', grant];
+    const req = new Request(`http://dashboard.test/dashboard/api/${path.join('/')}`, { method, headers: { origin: 'https://evil.test' } });
+    req.nextUrl = new URL(req.url); req.cookies = { get() {} };
+    assert.equal((await route[method](req, { params: Promise.resolve({ path }) })).status, 403);
+  }
 });

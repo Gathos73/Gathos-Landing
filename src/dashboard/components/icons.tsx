@@ -13,6 +13,7 @@ import {
   CreditCard,
   ExternalLink,
   Eye,
+  FileAudio,
   Headset,
   Image,
   Key,
@@ -56,6 +57,7 @@ export const CloseIcon = createDashboardIcon(X);
 export const CopyIcon = createDashboardIcon(Copy);
 export const ExternalLinkIcon = createDashboardIcon(ExternalLink);
 export const EyeIcon = createDashboardIcon(Eye);
+export const TranscriptionIcon = createDashboardIcon(FileAudio);
 export const ImageIcon = createDashboardIcon(Image);
 export const KeyIcon = createDashboardIcon(Key);
 export const LogoutIcon = createDashboardIcon(LogOut);

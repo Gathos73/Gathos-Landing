@@ -109,3 +109,11 @@ test('Creator banner coupon survives sign-in only for the standard Creator offer
     assertOAuthReturnTo(tree, path);
   }
 });
+
+test('MCP consent returns survive email login, signup and all social sign-in links', async () => {
+  const destination = '/mcp/connect?request=' + 'a'.repeat(43);
+  const tree = await loadPage()({ searchParams: Promise.resolve({ returnTo: destination, signup: '1' }) });
+  assert.equal(find(tree, node => node.type === 'LoginForm').props.destination, destination);
+  assertOAuthReturnTo(tree, destination);
+  await assert.rejects(loadPage({ userId: 'existing' })({ searchParams: Promise.resolve({ returnTo: destination }) }), error => error.message === `redirect:${destination}`);
+});

@@ -5,6 +5,7 @@ import { Instrument_Serif, Plus_Jakarta_Sans, Space_Mono } from "next/font/googl
 import type { ReactNode } from "react";
 import "../(dashboard)/dashboard/globals.css";
 import "./public-docs.css";
+import "@/shared/page-scrollbars.css";
 
 const sans = Plus_Jakarta_Sans({ subsets: ["latin"], display: "swap", variable: "--font-plus-jakarta" });
 const serif = Instrument_Serif({ subsets: ["latin"], display: "swap", variable: "--font-instrument-serif", weight: "400", style: ["normal", "italic"] });
@@ -23,7 +24,7 @@ export default function Layout({ children }: { children: ReactNode }) {
     <header className="public-docs-header">
       <Link className="public-docs-brand" href="/">Gathos</Link>
       <nav aria-label="Public site navigation">
-        <Link href="/docs">Documentation</Link><Link href="/docs/skills">Agent skills</Link><Link href="/#pricing">Pricing</Link><Link className="button button-primary" href="/dashboard">Open dashboard</Link>
+        <Link href="/docs">Documentation</Link><Link href="/docs/mcp">MCP</Link><Link href="/docs/skills">Agent skills</Link><Link href="/#pricing">Pricing</Link><Link className="button button-primary" href="/dashboard">Open dashboard</Link>
       </nav>
     </header>
     <main className="public-docs-main" id="public-docs-main">{children}</main>

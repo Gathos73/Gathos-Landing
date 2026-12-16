@@ -4,6 +4,7 @@ import MarketingEffects from '../src/marketing/effects.jsx'
 import '../src/index.css'
 import '../src/discovery/discovery.css'
 import '../src/components/plan-description.css'
+import '../src/shared/page-scrollbars.css'
 
 export default function App({ Component, pageProps }) {
   const router = useRouter()

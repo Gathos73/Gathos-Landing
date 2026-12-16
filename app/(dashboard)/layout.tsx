@@ -5,6 +5,7 @@ import { Suspense, type ReactNode } from "react";
 import { ReferralAttribution } from "@/dashboard/components/referral-attribution";
 import { RetireServiceWorker } from "@/shared/retire-service-worker";
 import "./dashboard/globals.css";
+import "@/shared/page-scrollbars.css";
 
 const plusJakartaSans = Plus_Jakarta_Sans({
   display: "swap",

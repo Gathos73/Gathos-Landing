@@ -32,6 +32,7 @@ export function isDesktopResumeQuery(parameters: SearchParameters): boolean {
 
 export function safeDashboardReturnTo(value: SearchValue): string | null {
   if (typeof value !== "string") return null;
+  if (/^\/mcp\/connect\?request=[A-Za-z0-9_-]{43}$/.test(value)) return value;
   if (value === "/desktop-login" || value === DESKTOP_RESUME_PATH) return value;
   return null;
 }

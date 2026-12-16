@@ -20,6 +20,7 @@ export function planReviewPath(plan: string, priority = false, coupon?: string) 
 }
 
 export function safeLoginDestination(returnTo: string | string[] | undefined, plan: string | null, checkout: string | null, priority = false, cancelled = false, coupon?: string): string {
+  if (typeof returnTo === "string" && /^\/mcp\/connect\?request=[A-Za-z0-9_-]{43}$/.test(returnTo)) return returnTo;
   if (typeof returnTo === "string" && (returnTo === "/desktop-login" || returnTo === "/desktop-login?resume=1")) return returnTo;
   if (typeof returnTo === "string" && /^\/redeem\/[0-9a-f-]{36}\.[0-9a-f]{64}$/.test(returnTo)) return returnTo;
   return purchaseDestination(plan, checkout, priority, cancelled, coupon);

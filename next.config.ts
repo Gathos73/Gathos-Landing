@@ -33,6 +33,7 @@ const config: NextConfig = {
     ];
     return [
       ...["dashboard", "affiliate"].map((app) => ({ source: `/${app}/:path*`, headers: privateHeaders })),
+      { source: "/dashboard/mcp/:path*", headers: [{ key: "Referrer-Policy", value: "no-referrer" }] },
       { source: "/dashboard/redeem/:path*", headers: [{ key: "Referrer-Policy", value: "no-referrer" }] },
       ...(process.env.VERCEL_ENV === "preview" ? [{ source: "/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] }] : []),
     ];

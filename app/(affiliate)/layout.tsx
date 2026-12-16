@@ -4,6 +4,7 @@ import { RetireServiceWorker } from "@/shared/retire-service-worker";
 import "./affiliate/fonts.css";
 import "./affiliate/auth.css";
 import "./affiliate/globals.css";
+import "@/shared/page-scrollbars.css";
 
 export const metadata: Metadata = {
   title: "Affiliate Dashboard · Gathos",

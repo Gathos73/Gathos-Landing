@@ -36,6 +36,7 @@ type NavigationItem = {
 };
 
 const NAVIGATION: NavigationItem[] = [
+  { href: "/connections", label: "Connected apps", description: "MCP OAuth connections", icon: KeyIcon },
   {
     description: "Requests and service activity",
     href: "/",

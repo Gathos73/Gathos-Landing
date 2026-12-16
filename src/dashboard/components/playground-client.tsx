@@ -10,15 +10,19 @@ import Image from "next/image";
 import Link from "@/dashboard/components/link";
 
 import {
+    ArrowUpRightIcon,
   CheckIcon,
   ImageIcon,
   KeyIcon,
   PlaygroundIcon,
   SparklesIcon,
+  TranscriptionIcon,
   VideoIcon,
   VoiceIcon,
   WarningIcon,
 } from "@/dashboard/components/icons";
+import "./playground-products.css";
+
 import { PlaygroundDownload } from "@/dashboard/components/playground-download";
 import { PageHeader } from "@/dashboard/components/page-header";
 import { canUseProduct, keyMatchesProduct } from "@/dashboard/lib/access";
@@ -27,7 +31,7 @@ import { requestFingerprint, retainedIdentity } from "@/dashboard/lib/generation
 import { DEMO_KEYS, DEMO_VOICES } from "@/dashboard/lib/demo-data";
 import type { ApiKeyRecord, ApiKeyType, DashboardUser, PlaygroundJob, VoiceSample } from "@/dashboard/lib/types";
 
-type Service = "image" | "image2image" | "tts" | "video";
+type Service = "image" | "image2image" | "tts" | "stt" | "video";
 type RunState = "idle" | "submitting" | "queued" | "completed" | "failed" | "disconnected";
 type CatalogOption = { label: string; value: string };
 
@@ -41,6 +45,7 @@ const SERVICE_META: Record<Service, {
   image: { endpoint: "/api/playground/image", icon: ImageIcon, keyType: "image_gen", label: "Text to image", pollService: "image-generation" },
   image2image: { endpoint: "/api/playground/image2image", icon: ImageIcon, keyType: "image2image", label: "Image to image", pollService: "image2image" },
   tts: { endpoint: "/api/playground/tts", icon: VoiceIcon, keyType: "tts", label: "Text to speech", pollService: "tts" },
+  stt: { endpoint: "/api/generations", icon: TranscriptionIcon, keyType: "stt", label: "Speech to text", pollService: "stt" },
   video: { endpoint: "/api/playground/video", icon: VideoIcon, keyType: "video", label: "Video", pollService: "video-generation" },
 };
 
@@ -190,6 +195,9 @@ export function PlaygroundClient({ demo, user: initialUser, initialKeys }: { dem
   const imageSize = `${imageWidth}x${imageHeight}`;
   const dimensionLimits = service === "image2image" ? { min: 32, max: 4096, step: 1 } : { min: 512, max: 2048, step: 16 };
   const [ttsText, setTtsText] = useState("The tools that feel simplest often hide the most thoughtful systems.");
+  const [audioUrl, setAudioUrl] = useState("");
+  const [timestamps, setTimestamps] = useState(true);
+  const [transcriptFormat, setTranscriptFormat] = useState("txt");
   const [voiceOptions, setVoiceOptions] = useState<CatalogOption[]>(FALLBACK_VOICE_OPTIONS);
   const [customVoices, setCustomVoices] = useState<VoiceSample[]>(demo ? DEMO_VOICES : []);
   const [voiceError, setVoiceError] = useState("");
@@ -340,12 +348,13 @@ export function PlaygroundClient({ demo, user: initialUser, initialKeys }: { dem
   useEffect(() => () => pollController.current?.abort(), []);
 
   const requestPreview = useMemo(() => {
+    if (service === "stt") return { product_code: "stt", input_payload: { audio_url: audioUrl.trim(), timestamps, formats: [transcriptFormat] } };
     if (service === "tts") return { text: ttsText, voice, speed };
     if (service === "video") return { prompt, mode: videoImageFile || videoImage.trim() ? "ti2av" : "t2av", image: videoImageFile?.name, image_url: videoImageFile ? undefined : videoImage.trim() || undefined, style: videoStyle || undefined, generate_audio: generateAudio };
     const [width, height] = imageSize.split("x").map(Number);
     if (service === "image2image") return { prompt, width, height, image1: sourceImageFile?.name, image2: referenceImageFile?.name, image1_path: sourceImageFile ? undefined : sourceImage.trim(), image2_path: referenceImageFile ? undefined : referenceImage.trim() || undefined };
     return { prompt, width, height };
-  }, [generateAudio, imageSize, prompt, service, speed, ttsText, videoStyle, voice, sourceImage, referenceImage, sourceImageFile, referenceImageFile, videoImage, videoImageFile]);
+  }, [audioUrl, timestamps, transcriptFormat, generateAudio, imageSize, prompt, service, speed, ttsText, videoStyle, voice, sourceImage, referenceImage, sourceImageFile, referenceImageFile, videoImage, videoImageFile]);
 
   const productRequired = !canUseProduct(user, service);
 
@@ -493,30 +502,34 @@ export function PlaygroundClient({ demo, user: initialUser, initialKeys }: { dem
 
       {error ? <div className="inline-notice inline-notice--danger" role="alert"><WarningIcon /><span style={{ whiteSpace: "pre-line" }}>{error}</span></div> : null}
 
-      <div className="playground-layout">
-        <section className="panel playground-console">
-          <div className="playground-tabs" role="tablist" aria-label="Playground service">
-            {(Object.keys(SERVICE_META) as Service[]).map((item) => {
-              const Icon = SERVICE_META[item].icon;
-              return (
-                <button
-                  aria-selected={service === item}
-                  className={service === item ? "is-active" : ""}
-                  key={item}
-                  onClick={() => changeService(item)}
-                  role="tab"
-                  type="button"
-                >
-                  <Icon /> {SERVICE_META[item].label}
-                  {!canUseProduct(user, item) ? <span>Not included</span> : null}
-                </button>
-              );
-            })}
-          </div>
+      <div className="playground-workspace">
+        <nav className="playground-products" aria-label="Playground product">
+          {(Object.keys(SERVICE_META) as Service[]).map((item) => {
+            const Icon = SERVICE_META[item].icon;
+            const label = { image: "Image", image2image: "Image edit", tts: "Speech", stt: "Transcribe", video: "Video" }[item];
+            const included = canUseProduct(user, item);
+            return (
+              <button
+                aria-label={`${SERVICE_META[item].label}${included ? "" : " — not included in your plan"}`}
+                aria-pressed={service === item}
+                className={`playground-product${service === item ? " is-active" : ""}${included ? "" : " is-unavailable"}`}
+                key={item}
+                onClick={() => changeService(item)}
+                title={SERVICE_META[item].label}
+                type="button"
+              >
+                <Icon aria-hidden="true" />
+                <span className="playground-product-label">{label}</span>
+              </button>
+            );
+          })}
+        </nav>
 
+        <div className="playground-layout">
+          <section className="panel playground-console">
           <form className="playground-form" onSubmit={runRequest}>
             <div className="playground-form-heading">
-              <span className={`service-icon service-icon--${service === "tts" ? "blue" : service === "video" ? "green" : "violet"}`}><SelectedIcon /></span>
+              <span className={`service-icon service-icon--${service === "tts" || service === "stt" ? "blue" : service === "video" ? "green" : "violet"}`}><SelectedIcon /></span>
               <div><p className="panel-kicker">Request builder</p><h2>{SERVICE_META[service].label}</h2></div>
             </div>
 
@@ -571,6 +584,22 @@ export function PlaygroundClient({ demo, user: initialUser, initialKeys }: { dem
               </>
             ) : null}
 
+            {service === "stt" ? (
+              <>
+                <label className="field-label" htmlFor="stt-audio-url">Audio URL</label>
+                <input id="stt-audio-url" type="url" required maxLength={8192} placeholder="https://example.com/recording.mp3" value={audioUrl} onChange={(event) => setAudioUrl(event.target.value)} aria-describedby="stt-audio-help" />
+                <small id="stt-audio-help" className="muted">Use a direct, publicly accessible WAV, MP3, FLAC, M4A, OGG, AAC, or WebM audio URL.</small>
+                <label className="field-label" htmlFor="stt-format">Transcript format</label>
+                <select id="stt-format" value={transcriptFormat} onChange={(event) => setTranscriptFormat(event.target.value)}>
+                  <option value="txt">Plain text (.txt)</option>
+                  <option value="srt">Subtitles (.srt)</option>
+                  <option value="json">JSON (.json)</option>
+                  <option value="csv">CSV (.csv)</option>
+                </select>
+                <label className="checkbox-card"><input type="checkbox" checked={timestamps} onChange={(event) => setTimestamps(event.target.checked)} /><span><strong>Include timestamps</strong><small>Add timing information to supported transcript formats.</small></span></label>
+              </>
+            ) : null}
+
             {service === "video" ? (
               <>
                 <ReferenceImageInput id="video-image" label="Starting image (optional)" url={videoImage} file={videoImageFile} onUrlChange={setVideoImage} onFileChange={setVideoImageFile} />
@@ -584,8 +613,8 @@ export function PlaygroundClient({ demo, user: initialUser, initialKeys }: { dem
             ) : null}
 
 
-            {!serviceKeys.length ? <div className="inline-notice inline-notice--warning"><WarningIcon /> Create an active {SERVICE_META[service].label.toLowerCase()} key first. <Link href="/api-keys">Open API keys</Link></div> : null}
-            {productRequired ? <div className="inline-notice inline-notice--warning"><WarningIcon /> An active plan that includes this product is required. <Link href="/subscription">View plans</Link></div> : null}
+            {!serviceKeys.length ? <div className="inline-notice inline-notice--warning"><WarningIcon /> Create an active {SERVICE_META[service].label.toLowerCase()} key first. <Link href="/api-keys" target="_blank">Open API keys <ArrowUpRightIcon/></Link></div> : null}
+            {productRequired ? <div className="inline-notice inline-notice--warning"><WarningIcon /> An active plan that includes this product is required. <Link href="/subscription" target="_blank">View plans <ArrowUpRightIcon/></Link></div> : null}
 
             <button className="button button-primary run-button" disabled={!effectiveSelectedKey || productRequired || runState === "submitting" || runState === "queued"} type="submit">
               <SparklesIcon /> {runState === "submitting" || runState === "queued" ? "Running request…" : `Run ${SERVICE_META[service].label.toLowerCase()}`}
@@ -617,12 +646,14 @@ export function PlaygroundClient({ demo, user: initialUser, initialKeys }: { dem
             {runState === "completed" && output && (service === "image" || service === "image2image") ? <Image alt="Generated playground result" className="playground-image-result" height={1024} src={output} unoptimized width={1024} /> : null}
             {runState === "completed" && output && service === "tts" ? <audio className="playground-audio-result" controls src={output} /> : null}
             {runState === "completed" && output && service === "video" ? <video className="playground-video-result" controls src={output} /> : null}
+            {runState === "completed" && output && service === "stt" ? <div className="demo-output"><TranscriptionIcon /><strong>Your transcript is ready</strong><p>Download your transcript below. You can also find it in generation history.</p></div> : null}
             {runState === "completed" && output ? <PlaygroundDownload key={output} output={output} generationId={generationId} service={service} /> : null}
             {runState === "completed" && !output && !demo ? <div className="demo-output"><strong>Job completed</strong><p>The service completed without a previewable output URL.</p></div> : null}
             {connectionError ? <p role="status">{connectionError}</p> : null}
             {(runState === "failed" || runState === "disconnected") ? <div className="output-error"><WarningIcon /><p>{error || job?.error || "This request failed."}</p></div> : null}
           </section>
         </aside>
+        </div>
       </div>
     </div>
   );

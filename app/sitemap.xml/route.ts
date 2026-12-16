@@ -7,7 +7,7 @@ export async function GET() {
     if (!upstream.ok) throw new Error("Sitemap unavailable");
     let xml = await upstream.text();
     if (!xml.includes("</urlset>")) throw new Error("Invalid sitemap");
-    for (const path of ["/docs", "/docs/skills"]) {
+    for (const path of ["/docs", "/docs/skills", "/docs/mcp"]) {
       const url = `https://gathos.com${path}`;
       if (!xml.includes(`<loc>${url}</loc>`)) xml = xml.replace("</urlset>", `  <url><loc>${url}</loc></url>\n</urlset>`);
     }

@@ -58,6 +58,8 @@ test('checkout confirmation merges transitions once and does not recast an upgra
 test('playground success requires usable output, keeps actual counts, and omits unavailable measurements', () => {
   assert.deepEqual(playgroundCompletion('image', false), []);
   assert.deepEqual(playgroundCompletion('unsupported', true), []);
+  assert.deepEqual(playgroundCompletion('stt', false), []);
+  assert.equal(playgroundCompletion('stt', true)[0].properties.job_modality, 'stt');
   const events = playgroundCompletion('image2image', true, undefined, 2);
   assert.deepEqual(events.map(item => item.event), ['Async Job Succeeded', 'Usage Event Recorded']);
   assert.equal(events[0].properties.job_modality, 'image_edit');

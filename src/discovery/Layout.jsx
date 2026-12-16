@@ -3,6 +3,7 @@ import { SITE_URL } from '../lib/urls'
 import { Brand } from './Header'
 import { columns } from '../lib/footer-links'
 import { HOMEPAGE_FAQS } from '../content/home-faqs'
+import { CopyIcon, CheckIcon } from '../dashboard/components/icons'
 
 export function AgentSetup() {
   const [status, setStatus] = useState('Copy')
@@ -11,7 +12,7 @@ export function AgentSetup() {
     try { await navigator.clipboard.writeText(command); setStatus('Copied') } catch { setStatus('Select the command to copy') }
   }
   return <section id="agent-setup" className="dc-setup"><div><small>For developers / For your agent</small><h2>Your tools. More creative range.</h2><p>Bring image, speech and Creator video into your workflow. REST, Bearer tokens and JSON. <a href="/docs">Read the API docs ↗</a></p></div>
-    <div><small>Agent setup</small><div className="dc-command"><code>{command}</code><button onClick={copy} aria-live="polite">{status}</button></div><p>Sign in to your dashboard for setup instructions and API keys.</p></div>
+    <div><small>Agent setup</small><div className="dc-command"><code>{command}</code><button onClick={copy} aria-label={status} aria-live="polite">{status === 'Copied' ? <CheckIcon/> : <CopyIcon/>}<span className="sr-only">{status}</span></button></div><p>Sign in to your dashboard for setup instructions and API keys.</p></div>
     <div className="dc-agents">{['Claude Code','Cursor','Windsurf','Gemini CLI','OpenClaw','Aider','GitHub Copilot','ChatGPT Custom GPTs','Continue'].map(agent => <span key={agent}>{agent}</span>)}</div></section>
 }
 function Answer({ item, open = false }) {

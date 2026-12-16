@@ -46,11 +46,15 @@ test('single production build preserves marketing SEO and isolated dashboard and
  t.after(async()=>{child.kill('SIGTERM');backend.closeAllConnections();await new Promise(r=>backend.close(r))})
  for(let i=0;i<100;i++){if(child.exitCode!==null)assert.fail(output);try{await fetch(temporary);break}catch{await new Promise(r=>setTimeout(r,100))}}
  const request=(path,options={})=>fetch(temporary+path,{redirect:'manual',...options})
- for (const [path, title] of [['/docs', 'API documentation'], ['/docs/skills', 'Agent skills']]) {
+ for (const [path, title] of [['/docs', 'API documentation'], ['/docs/skills', 'Agent skills'], ['/docs/mcp', 'MCP server documentation']]) {
   const response = await request(path)
   assert.equal(response.status, 200, path)
   const html = await response.text()
   assert.ok(html.includes(title), path)
+  if (path === '/docs/mcp') {
+   assert.match(html, /MCP accepts OAuth access tokens only/)
+   assert.doesNotMatch(html, /YOUR_GATHOS_API_KEY|API-key quickstart/)
+  }
   assert.ok(html.includes(`href="https://gathos.com${path}"`), path)
   assert.doesNotMatch(html, /Search workspace|Loading partner workspace/)
  }
@@ -65,7 +69,7 @@ test('single production build preserves marketing SEO and isolated dashboard and
  assert.equal(consent.headers.get('set-cookie'), null)
  assert.deepEqual(await consent.json(), { requires_consent: true }) // Untrusted spoofed geo headers are ignored outside Vercel.
  let r=await request('/api/public/plans',{headers:{cookie:'gathos_session=must-not-reach-public-pricing'}});assert.equal(r.status,200);assert.equal((await r.json()).window_seconds,14400);assert.match(r.headers.get('cache-control'),/no-store/);assert.equal(r.headers.get('set-cookie'),null)
- r=await request('/');assert.equal(r.status,200,output);assert.match(await r.text(),/<h1[ >]/)
+ r=await request('/');assert.equal(r.status,200,output);const homepage=await r.text();assert.match(homepage,/<h1[ >]/);assert.match(homepage,/id="mcp"/);assert.match(homepage,/simulated responses/);assert.match(homepage,/href="\/docs\/mcp"/)
  const knownVisitor=await request('/',{headers:{cookie:'gathos_session=analytics-identity-fixture'}})
  assert.equal(knownVisitor.status,200)
  assert.match(knownVisitor.headers.get('cache-control'),/private.*no-store/)
@@ -98,9 +102,13 @@ test('single production build preserves marketing SEO and isolated dashboard and
  const sitemap=await r.text();assert.match(sitemap,/<urlset>/)
  assert.match(sitemap,/<loc>https:\/\/gathos.com\/docs<\/loc>/)
  assert.match(sitemap,/<loc>https:\/\/gathos.com\/docs\/skills<\/loc>/)
+ assert.match(sitemap,/<loc>https:\/\/gathos.com\/docs\/mcp<\/loc>/)
  r=await request('/dashboard/login');assert.equal(r.status,200);let html=await r.text();assert.match(html,/Sign in|Welcome back/);assert.match(r.headers.get('x-robots-tag'),/noindex/)
  const chunks=[...html.matchAll(/src="([^\"]+\/_next\/[^\"]+|\/_next\/[^\"]+)"/g)].map(x=>x[1]);assert.ok(chunks.length)
  r=await request(chunks[0]);assert.equal(r.status,200)
+ r=await request('/dashboard/mcp/connect?request='+'a'.repeat(43));assert.equal(r.status,200);assert.match(await r.text(),/Connect your creative tools/);assert.equal(r.headers.get('referrer-policy'),'no-referrer')
+ r=await request('/dashboard/mcp/connect?request=bad');assert.equal(r.status,200);assert.match(await r.text(),/connection request is invalid/)
+ r=await request('/dashboard/connections');assert.equal(r.status,307);assert.equal(r.headers.get('location'),'/dashboard/login')
  r=await request('/dashboard');assert.equal(r.status,307);assert.equal(r.headers.get('location'),'/dashboard/login')
  r=await request('/dashboard/api/auth/me');assert.equal(r.status,401);assert.match(r.headers.get('cache-control'),/no-store/)
  r=await request('/affiliate');assert.equal(r.status,200);html=await r.text();assert.ok(html.includes('Affiliate Dashboard'))

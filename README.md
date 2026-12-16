@@ -44,6 +44,12 @@ Dashboard navigation applies `/dashboard` through shared wrappers rather than
 a global Next `basePath`. Its BFF remains at `/dashboard/api/*`; the affiliate
 BFF is at `/affiliate/api/affiliate/*`.
 
+The playground includes Speech to text via the existing session-authenticated
+catalog submission API. Supply a direct public audio URL, choose TXT, SRT, JSON,
+or CSV output and optional timestamps, then download the completed transcript.
+It requires an active STT key and plan access; requests use the same durable
+generation tracking, idempotency, and history as the other playground products.
+
 ## SEO and content
 
 The backend content database remains authoritative. Initial HTML contains the

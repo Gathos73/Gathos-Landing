@@ -90,7 +90,7 @@ export function checkoutTransitionEvents(previous: SubscriptionSnapshot | null, 
 }
 
 export function jobModality(product: string) {
-  return ({ image: "image_generate", image2image: "image_edit", tts: "tts", video: "video_generate" } as Record<string, string>)[product];
+  return ({ image: "image_generate", image2image: "image_edit", tts: "tts", stt: "stt", video: "video_generate" } as Record<string, string>)[product];
 }
 
 export function playgroundCompletion(product: string, hasOutput: boolean, startedAt?: number, outputCount?: number): LifecycleEvent[] {
