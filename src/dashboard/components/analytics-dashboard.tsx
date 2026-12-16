@@ -16,6 +16,7 @@ const RANGES: Array<{ value: UsageRange; label: string }> = [
   { value: "7d", label: "7 days" },
 ];
 const numberFormatter = new Intl.NumberFormat("en-US");
+const rateFormatter = new Intl.NumberFormat("en-US", { maximumFractionDigits: 3 });
 
 function normalizeUsage(payload: UsageApiPayload): UsagePayload {
   const total = payload.summary.requests;
@@ -143,6 +144,7 @@ export function AnalyticsDashboard({
 
   const rangeLabel = RANGES.find((item) => item.value === range)!.label;
   const elapsedHours = data ? Math.max(1 / 3600, (new Date(data.sampled_at ?? data.period_end).getTime() - new Date(data.period_start).getTime()) / 3600000) : 1;
+  const hourlyRate = data ? data.total_requests / elapsedHours : 0;
 
   const busiestService = useMemo(
     () => data?.services.length
@@ -209,14 +211,14 @@ export function AnalyticsDashboard({
               <div>
                 <p>Active keys</p>
                 <strong>{data.active_keys}</strong>
-                <small>Across all services</small>
+                <small>Enabled API keys across all services</small>
               </div>
             </article>
             <article className="metric-card">
               <span className="metric-icon metric-icon--blue"><SparklesIcon /></span>
               <div>
                 <p>Hourly average</p>
-                <strong>{data.truncated ? "≥ " : ""}{numberFormatter.format(Number((data.total_requests / elapsedHours).toFixed(1)))}</strong>
+                <strong>{data.truncated ? "≥ " : ""}{hourlyRate > 0 && hourlyRate < 0.001 ? "< 0.001" : rateFormatter.format(hourlyRate)}</strong>
                 <small>{data.truncated ? "Recorded requests per elapsed hour" : "Requests per elapsed hour"}</small>
               </div>
             </article>
@@ -298,6 +300,12 @@ export function AnalyticsDashboard({
               <div><p className="panel-kicker">Current allowance</p><h2>Usage limits</h2></div>
             </div>
             <p className="analytics-period">{data.limits?.items.some((limit) => limit.kind === "lifetime") ? "5 free generations per product, with no expiry. Successful generations count as used; in-progress generations reserve a slot." : "Live plan and service limits, independent of the chart date range. All request allowances reset together at the next UTC window boundary. The overall cap covers combined usage across all services. Only successful generations count as used. Pending generations reserve capacity until they finish."}</p>
+            {data.limits?.window_starts_at && data.limits.window_ends_at ? (
+              <div>
+                <p className="analytics-period">Current quota window · Successful generations from MCP, API keys, and the dashboard share these limits. Earlier windows are excluded.</p>
+                <UsageWindow start={data.limits.window_starts_at} end={data.limits.window_ends_at} />
+              </div>
+            ) : null}
             {!data.limits ? <p className="empty-row">Limit information is unavailable. Refresh to try again.</p>
               : !data.limits.access_active ? <p className="empty-row">An active plan is required to generate content.</p>
               : !data.limits.items.some((limit) => (limit.kind === "requests" || limit.kind === "lifetime")) ? <p className="empty-row">No request caps are configured for your plan.</p>
@@ -321,6 +329,7 @@ export function AnalyticsDashboard({
                   <h2>Top API keys</h2>
                 </div>
               </div>
+              <p className="analytics-period">API-key requests in the selected period. MCP uses OAuth and contributes to total requests without using an API key.</p>
               <div className="table-scroll">
                 <table className="data-table">
                   <thead>

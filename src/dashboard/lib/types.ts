@@ -124,6 +124,8 @@ export type UsageActivity = {
 
 export type UsageLimits = {
   access_active: boolean;
+  window_starts_at?: string | null;
+  window_ends_at?: string | null;
   items: Array<{
     id: string;
     label: string;
