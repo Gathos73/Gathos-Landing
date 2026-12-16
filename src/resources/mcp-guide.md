@@ -127,6 +127,8 @@ Follow the response fields:
 
 Make at most four status calls per chat turn. If work remains pending, return `generation_id` and `dashboard_url` so the user can open the result or resume checking in a later turn. Client or agent timeouts do not mean the job failed; never submit a duplicate generation to recover a timed-out status check.
 
+The tool returns a Gathos download link that remains valid when a chat client adds tracking parameters. Gathos checks the connection and asset access again before redirecting to storage. Revoking the OAuth connection also invalidates its download links.
+
 Download URLs are temporary bearer capabilities: anyone with a valid link may be able to access that output. Keep them private and request a fresh URL if one expires. Asset IDs from another user or product are unavailable to this connection. Downloading does not require your Gathos key to be forwarded to the signed URL.
 
 ## Idempotency and retries
