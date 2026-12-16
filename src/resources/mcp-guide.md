@@ -73,7 +73,7 @@ All tools require authentication, including discovery. Tool arguments cannot sel
 | --- | --- | --- |
 | `list_products` | None | Products approved for this connection, with `code`, `name`, `contract_version` and `input_schema`. |
 | `create_generation` | `product_code`, `input_payload`, `identity_key`; optional `title` | Queues work and returns `generation_id`, `attempt_id`, `status`, `replayed` and `poll_after_seconds`. Uses your plan allowance. |
-| `get_generation` | `generation_id` (UUID) | Owned generation details, status, attempts and output asset IDs. Requires an authorized product scope. |
+| `get_generation` | `generation_id` (UUID), optional `wait_seconds` (0–20; default 20) | Owned generation details, status, attempts and output asset IDs. Requires an authorized product scope. |
 | `list_generations` | Optional `limit` (1–100, default 20), `offset` (0+, default 0) | Paginated user history for the connection's approved products, with `generations`, `total`, `limit` and `offset`. Includes jobs created through other interfaces. |
 | `get_asset_url` | `asset_id` (UUID) | Temporary URL for an owned output or thumbnail associated with an approved product, plus `expires_in_seconds` (3600). |
 | `retry_generation` | `generation_id` (UUID) | Appends a policy-checked retry attempt to an eligible failed generation and returns generation and attempt IDs. |
@@ -116,9 +116,16 @@ These IDs are illustrative. Use the actual IDs returned by your request.
 
 ## Poll and download
 
-Call `get_generation` with `{"generation_id":"YOUR_RETURNED_UUID"}` every three seconds or more. Continue for intermediate states such as `queued`, `running` or `retry_wait`. Terminal states are `succeeded`, `failed`, `cancelled` and `expired`.
+Call `get_generation` with `{"generation_id":"YOUR_RETURNED_UUID"}`. By default, each call waits up to 20 seconds for a fresh completion or output status, reducing client round trips. Set `wait_seconds` to `0` for an immediate snapshot. A status wait timing out simply returns the current state; it does not cancel the generation.
 
-After success, inspect `outputs`. Call `get_asset_url` with an output's `asset_id` to receive a temporary signed link. A successful provider job can still be archiving its output: if `output_ingest_pending` is true or outputs are not yet available, wait before trying again. A client timeout or disconnect does not cancel the generation. Save its ID and resume polling later.
+Follow the response fields:
+
+- `outputs_ready: true` and `next_action: "get_asset_url"`: stop checking completion. Call `get_asset_url` with `primary_asset_id` or an output's `asset_id`.
+- `terminal: true` and `next_action: "report_failure"`: stop polling and report the terminal state (`failed`, `cancelled`, or `expired`).
+- `next_action: "get_generation"`: work is still pending. Respect `poll_after_seconds` before the next bounded status call.
+- `next_action: "wait_for_outputs"`: generation succeeded and output archival is still pending. Wait for the output instead of treating it as failed.
+
+Make at most four status calls per chat turn. If work remains pending, return `generation_id` and `dashboard_url` so the user can open the result or resume checking in a later turn. Client or agent timeouts do not mean the job failed; never submit a duplicate generation to recover a timed-out status check.
 
 Download URLs are temporary bearer capabilities: anyone with a valid link may be able to access that output. Keep them private and request a fresh URL if one expires. Asset IDs from another user or product are unavailable to this connection. Downloading does not require your Gathos key to be forwarded to the signed URL.
 
