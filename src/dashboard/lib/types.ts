@@ -114,6 +114,8 @@ export type UsageKey = {
 };
 
 export type UsageActivity = {
+  generation_id?: string;
+  source?: string;
   created_at: string;
   id: string;
   key_name?: string | null;
@@ -172,6 +174,8 @@ export type UsageApiPayload = {
   }>;
   period: { days: number; end: string; start: string; timezone: "UTC"; bucket_minutes?: number; sampled_at?: string };
   recent: Array<{
+    generation_id?: string;
+    source?: string;
     api_key: { id: string; name: string; type: ApiKeyType } | null;
     created_at: string;
     type: string;

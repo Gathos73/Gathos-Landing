@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import Link from "@/dashboard/components/link";
 
 import { AnalyticsIcon, KeyIcon, RefreshIcon, SparklesIcon } from "@/dashboard/components/icons";
 import { UsageChart, UsageWindow, serviceColor, SERVICE_COLORS, formatTimestamp, serviceLabel } from "@/dashboard/components/usage-chart";
@@ -34,6 +35,8 @@ function normalizeUsage(payload: UsageApiPayload): UsagePayload {
     period_end: payload.period.end,
     period_start: payload.period.start,
     recent_activity: payload.recent.map((activity, index) => ({
+      generation_id: activity.generation_id,
+      source: activity.source,
       created_at: activity.created_at,
       id: `${activity.created_at}-${activity.api_key?.id || "session"}-${index}`,
       key_name: activity.api_key?.name,
@@ -355,8 +358,8 @@ export function AnalyticsDashboard({
                   <div className="activity-row" key={activity.id}>
                     <span className={`activity-mark activity-mark--${activity.type}`} />
                     <div>
-                      <strong>{serviceLabel(activity.type, data.products)}</strong>
-                      <small>{activity.key_name || "Dashboard session"}</small>
+                      <strong>{activity.generation_id ? <Link href={`/generations/${activity.generation_id}`}>{serviceLabel(activity.type, data.products)}</Link> : serviceLabel(activity.type, data.products)}</strong>
+                      <small>{activity.key_name || (activity.source === "mcp" ? "MCP connection" : activity.source === "api" ? "API request" : activity.source === "internal" ? "Internal generation" : "Dashboard session")}</small>
                     </div>
                     <time dateTime={activity.created_at}>{formatTimestamp(activity.created_at)}</time>
                   </div>
