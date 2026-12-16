@@ -1,9 +1,7 @@
 "use client";
 
 import type { ComponentType, ReactNode } from "react";
-import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
-import { hasCurrentPlan } from "@/dashboard/lib/purchase";
-import { CreatorOfferBanner } from "@/shared/creator-offer-banner";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Link from "@/dashboard/components/link";
 import { usePathname, useRouter } from "@/dashboard/components/navigation";
 
@@ -148,17 +146,6 @@ export function DashboardShell({ children, user: initialUser }: { children: Reac
     mobileViewportSnapshot,
     serverViewportSnapshot,
   );
-  const offerRow = useRef<HTMLDivElement>(null);
-  useLayoutEffect(() => {
-    const row = offerRow.current;
-    const layout = row?.parentElement;
-    if (!row || !layout) return;
-    const setHeight = () => layout.style.setProperty("--offer-height", row.offsetHeight + "px");
-    setHeight();
-    const observer = new ResizeObserver(setHeight);
-    observer.observe(row);
-    return () => observer.disconnect();
-  }, []);
 
   const drawerWasOpen = useRef(false);
   const menuButton = useRef<HTMLButtonElement>(null);
@@ -230,9 +217,6 @@ export function DashboardShell({ children, user: initialUser }: { children: Reac
       <a className="skip-link" href="#dashboard-main">
         Skip to main content
       </a>
-      <div className="dashboard-offer-row" ref={offerRow}>
-        {!hasCurrentPlan(user, "creator") && <CreatorOfferBanner inert={mobileViewport && menuOpen} />}
-      </div>
       {menuOpen ? (
         <button
           aria-label="Close navigation"

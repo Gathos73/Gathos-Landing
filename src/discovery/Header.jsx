@@ -13,7 +13,7 @@ const catalogLinks = [
   ['Speech to text', 'speech-to-text'],
   ['Agent skills', 'skills'],
 ]
-const apiLinks = [['REST', 'apis'], ['MCP', 'mcp']]
+const apiLinks = [['REST Api', 'apis'], ['MCP', 'mcp']]
 const sectionLinks = [['Pricing', 'pricing'], ['Affiliate', 'affiliate']]
 const mobileQuery = '(max-width:900px)'
 
@@ -143,7 +143,7 @@ export default function Header({ theme, select }) {
               {link(['Explore', 'explore'])}
               {dropdown('catalog', 'Catalog', catalogLinks, catalogButton)}
               {link(['Compare', 'compare'])}
-              {dropdown('api', 'API', apiLinks, apiButton)}
+              {dropdown('api', 'Setup', apiLinks, apiButton)}
               {sectionLinks.map(link)}
             </nav>
             <div className="dc-controls">

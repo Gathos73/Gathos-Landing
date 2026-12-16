@@ -4586,23 +4586,6 @@ pre,
   transition: margin-left 180ms ease;
 }
 
-@media (min-width: 1041px) {
-  .dashboard-offer-row {
-    position: sticky;
-    top: 0;
-    z-index: 51;
-  }
-
-  .dashboard-layout .dashboard-sidebar,
-  .dashboard-layout .dashboard-topbar {
-    top: var(--offer-height, 41px);
-  }
-
-  .dashboard-layout .dashboard-workspace {
-    min-height: calc(100dvh - var(--offer-height, 41px));
-  }
-}
-
 .dashboard-topbar {
   background: rgba(255, 255, 255, 0.94);
   border-color: var(--border);
