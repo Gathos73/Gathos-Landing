@@ -460,6 +460,7 @@ html:has(.discovery),body:has(.discovery) {overflow-x:clip}
 .dc-mcp-steps button {border:1px solid var(--line);border-radius:6px;padding:8px 12px;font-size:12px}
 .dc-mcp-steps button[aria-pressed=true] {background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
 .dc-mcp-code {padding:24px;min-height:450px}
+.dc-mcp-prompt {margin:12px 0 24px;padding:14px 16px;border-left:3px solid var(--accent);border-radius:0 8px 8px 0;background:var(--soft);font-size:14px;line-height:1.7;overflow-wrap:anywhere}
 .dc-mcp-console pre {overflow:auto;max-width:100%;font:12px/1.7 monospace;margin:12px 0 22px;tab-size:2}
 .dc-mcp-code p {margin-top:16px;font-size:13px}
 .dc-mcp-config {border-top:1px solid var(--line);padding:18px 24px;font-size:13px}
