@@ -8,6 +8,11 @@
   --muted:#acbbb0; --line:#34463a; --accent:#76d5a2; --on-accent:#112a1d; color-scheme:dark;
 }
 html:has(.discovery) {scrollbar-width:none}
+/* A smooth fragment jump can be interrupted when the video pin releases. */
+html:has(.dc-session-track:not([data-released])) {scroll-behavior:auto}
+@media(prefers-reduced-motion:reduce) {
+  html:has(.discovery) {scroll-behavior:auto}
+}
 html:has(.discovery)::-webkit-scrollbar {display:none}
 .discovery :focus-visible {outline:3px solid var(--accent);outline-offset:3px}
 .dc-inner {width:min(100%,1680px);padding-inline:clamp(16px,1.67vw,32px);margin:auto}
