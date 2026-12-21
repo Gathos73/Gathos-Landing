@@ -1,0 +1,67 @@
+#pricing .pricing-heading {margin-bottom:48px}
+#pricing .pricing-heading h2 {font-size:clamp(30px,3.4vw,44px);font-weight:450;line-height:1.25;letter-spacing:-.035em}
+#pricing .pricing-heading p {margin-top:20px;font-size:16px}
+#pricing .dc-free-offer {background:transparent;border:1px solid var(--line);margin-bottom:40px}
+#pricing .dc-free-offer h3 {font-weight:500;font-size:18px}
+#pricing .dc-free-offer .dc-action {background:transparent;border:1px solid var(--accent);color:var(--accent);border-radius:10px}
+.pricing-desktop {table-layout:fixed;width:100%;border-collapse:collapse}
+.pricing-desktop thead th {padding:0 0 0 20px;vertical-align:top;font-weight:400;text-align:left}
+.pricing-card {min-width:0;position:relative;overflow:hidden;border:1px solid var(--line);border-radius:18px;padding:20px;background:var(--surface);color:var(--text);text-align:left}
+/* Match the artwork's native 3:2 ratio so the folds remain uncropped.
+   Fade its quiet lower half into the card surface in either color theme.
+   Overlap that empty area so the plan title stays close to the visible folds. */
+.pricing-card::before {
+  content:'';display:block;width:calc(100% + 40px);aspect-ratio:3 / 2;
+  margin:-20px -20px calc(-25% - 12px);
+  background:url('/pricing/covers/pro.webp') center top / contain no-repeat;
+  -webkit-mask-image:linear-gradient(to bottom,#000 45%,transparent 95%);
+  mask-image:linear-gradient(to bottom,#000 45%,transparent 95%);
+  pointer-events:none;
+}
+.pricing-card-starter::before {background-image:url('/pricing/covers/starter.webp')}
+.pricing-card > * {position:relative}
+.pricing-card h3 {margin-top:0;font-size:19px;font-weight:500}
+#pricing .pricing-subtitle {font-size:13px;line-height:1.5;margin-top:4px}
+#pricing .pricing-price {display:flex;gap:6px;align-items:baseline;flex-wrap:wrap;font-size:36px;letter-spacing:-.04em;line-height:1.2;color:inherit;margin:12px 0 16px;font-weight:450}
+#pricing .pricing-price span {font-size:13px;letter-spacing:0;color:var(--muted)}
+.pricing-card .dc-action {width:100%;min-height:44px;background:transparent;color:inherit;border:1px solid var(--line);border-radius:10px;padding:10px;font-weight:500}
+.pricing-card-featured {--muted:#acbbb0;--line:#34463a;background:#18231c;color:#eef5ee}
+.pricing-card-featured::before {background-image:url('/pricing/covers/creator.webp')}
+#pricing .pricing-card-featured p {color:var(--muted)}
+.pricing-card-featured .dc-action {background:#76d5a2;color:#112a1d;border-color:#76d5a2}
+.pricing-desktop th,.pricing-desktop td {font-size:14px}
+.pricing-desktop tbody tr:not(.pricing-capacities) > * {padding:18px 10px;border-bottom:1px solid var(--line)}
+.pricing-desktop tbody th {text-align:left;font-weight:450}
+.pricing-desktop tbody td {text-align:center;padding-left:30px!important}
+.pricing-capacities {text-transform:uppercase;letter-spacing:.1em;color:var(--muted);font-size:12px;font-weight:450}
+.pricing-desktop .pricing-capacities th {padding:24px 0 16px;border-bottom:1px solid var(--line);font-size:12px}
+.pricing-mobile {display:none}
+#pricing .pricing-footnotes {margin-top:20px}
+#pricing .pricing-footnotes p {font-size:12px;line-height:1.7}
+.pricing-business {display:flex;justify-content:space-between;align-items:center;gap:28px;padding:28px;margin-top:36px;background:var(--wash);border:1px solid var(--line);border-radius:18px}
+.pricing-business small {letter-spacing:.1em}
+.pricing-business h3 {font-size:23px;font-weight:450;margin:8px 0}
+.pricing-business p {font-size:13px}
+.pricing-business > div:last-child {flex-shrink:0}
+.pricing-business summary {margin-top:12px;list-style:none;min-height:44px}
+.pricing-business details[open] {width:min(440px,100%)}
+.pricing-business details > div {margin-top:16px!important;padding:20px;max-width:440px}
+@media (max-width:760px) {
+  #pricing .pricing-heading {margin-bottom:28px}
+  #pricing .dc-free-offer {align-items:stretch;flex-direction:column;margin-bottom:24px;padding:20px}
+  .pricing-desktop {display:none}
+  .pricing-mobile {display:block}
+  .pricing-tabs {display:flex;gap:4px;padding:4px;border:1px solid var(--line);border-radius:12px;margin-bottom:20px}
+  .pricing-tabs button {flex:1;min-width:0;min-height:44px;padding:8px 4px;border-radius:9px;font-size:14px}
+  .pricing-tabs button[aria-selected=true] {background:var(--accent);color:var(--on-accent)}
+  .pricing-mobile .pricing-card {padding:20px}
+  .pricing-mobile .pricing-card h3 {font-size:24px}
+  #pricing .pricing-mobile .pricing-subtitle {min-height:0}
+  .pricing-mobile .pricing-capacities {margin:28px 0 10px}
+  .pricing-metrics > div {display:flex;justify-content:space-between;gap:12px;padding:16px 0;border-bottom:1px solid var(--line);font-size:14px}
+  .pricing-metrics dd {text-align:right;white-space:nowrap}
+  .pricing-business {align-items:stretch;flex-direction:column;padding:22px;gap:16px}
+  .pricing-business summary {width:100%}
+}
+
+.pricing-support-icon {display:inline-flex;align-items:center;justify-content:center;vertical-align:middle}
