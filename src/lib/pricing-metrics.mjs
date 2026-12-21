@@ -24,5 +24,5 @@ export function metricValue(plan, key, catalog) {
 }
 
 export function planSubtitle(plan) {
-  return ({ starter: 'Your voice toolkit', pro_new: 'Images and voice, together', creator: 'Your complete AI media toolkit' })[plan.code] || ''
+  return ({ starter: 'Your voice toolkit', pro: 'Images and voice, together', pro_new: 'Images and voice, together', creator: 'Your complete AI media toolkit' })[plan.code] || ''
 }

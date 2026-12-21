@@ -5,13 +5,13 @@
 #pricing .dc-free-offer h3 {font-weight:500;font-size:18px}
 #pricing .dc-free-offer .dc-action {background:transparent;border:1px solid var(--accent);color:var(--accent);border-radius:10px}
 .pricing-desktop {table-layout:fixed;width:100%;border-collapse:collapse}
-.pricing-desktop thead th {padding:0 0 0 20px;vertical-align:top;font-weight:400;text-align:left}
-.pricing-card {min-width:0;position:relative;overflow:hidden;border:1px solid var(--line);border-radius:18px;padding:20px;background:var(--surface);color:var(--text);text-align:left}
+.pricing-desktop thead th {height:1px;padding:0 0 0 20px;vertical-align:top;font-weight:400;text-align:left}
+.pricing-card {--surface:#fff;--text:#1e2923;--muted:#58675f;--line:#dce3dd;color-scheme:light;min-width:0;display:flex;flex-direction:column;position:relative;overflow:hidden;border:1px solid var(--line);border-radius:18px;padding:20px;background:var(--surface);color:var(--text);text-align:left}
 /* Match the artwork's native 3:2 ratio so the folds remain uncropped.
    Fade its quiet lower half into the card surface in either color theme.
    Overlap that empty area so the plan title stays close to the visible folds. */
 .pricing-card::before {
-  content:'';display:block;width:calc(100% + 40px);aspect-ratio:3 / 2;
+  content:'';display:block;flex-shrink:0;width:calc(100% + 40px);aspect-ratio:3 / 2;
   margin:-20px -20px calc(-25% - 12px);
   background:url('/pricing/covers/pro.webp') center top / contain no-repeat;
   -webkit-mask-image:linear-gradient(to bottom,#000 45%,transparent 95%);
@@ -21,13 +21,14 @@
 .pricing-card-starter::before {background-image:url('/pricing/covers/starter.webp')}
 .pricing-card > * {position:relative}
 .pricing-card h3 {margin-top:0;font-size:19px;font-weight:500}
-#pricing .pricing-subtitle {font-size:13px;line-height:1.5;margin-top:4px}
+#pricing .pricing-subtitle {min-height:39px;font-size:13px;line-height:1.5;margin-top:4px}
 #pricing .pricing-price {display:flex;gap:6px;align-items:baseline;flex-wrap:wrap;font-size:36px;letter-spacing:-.04em;line-height:1.2;color:inherit;margin:12px 0 16px;font-weight:450}
 #pricing .pricing-price span {font-size:13px;letter-spacing:0;color:var(--muted)}
-.pricing-card .dc-action {width:100%;min-height:44px;background:transparent;color:inherit;border:1px solid var(--line);border-radius:10px;padding:10px;font-weight:500}
-.pricing-card-featured {--muted:#acbbb0;--line:#34463a;background:#18231c;color:#eef5ee}
+.pricing-desktop .pricing-card {height:100%}
+.pricing-card .dc-action {margin-top:auto;width:100%;min-height:44px;background:transparent;color:inherit;border:1px solid var(--line);border-radius:10px;padding:10px;font-weight:500}
+.pricing-card-featured {--text:#eef5ee;color-scheme:dark;--muted:#acbbb0;--line:#34463a;background:#18231c;color:#eef5ee}
 .pricing-card-featured::before {background-image:url('/pricing/covers/creator.webp')}
-#pricing .pricing-card-featured p {color:var(--muted)}
+#pricing .pricing-card-featured .pricing-subtitle {color:var(--muted)}
 .pricing-card-featured .dc-action {background:#76d5a2;color:#112a1d;border-color:#76d5a2}
 .pricing-desktop th,.pricing-desktop td {font-size:14px}
 .pricing-desktop tbody tr:not(.pricing-capacities) > * {padding:18px 10px;border-bottom:1px solid var(--line)}
@@ -56,7 +57,6 @@
   .pricing-tabs button[aria-selected=true] {background:var(--accent);color:var(--on-accent)}
   .pricing-mobile .pricing-card {padding:20px}
   .pricing-mobile .pricing-card h3 {font-size:24px}
-  #pricing .pricing-mobile .pricing-subtitle {min-height:0}
   .pricing-mobile .pricing-capacities {margin:28px 0 10px}
   .pricing-metrics > div {display:flex;justify-content:space-between;gap:12px;padding:16px 0;border-bottom:1px solid var(--line);font-size:14px}
   .pricing-metrics dd {text-align:right;white-space:nowrap}
