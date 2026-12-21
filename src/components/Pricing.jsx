@@ -137,14 +137,14 @@ function PlanComparison({ catalog }) {
       </div>
       <div id="pricing-panel" role="tabpanel" aria-labelledby={`pricing-tab-${selected.code}`} tabIndex={0}>
         <PlanCard plan={selected}/>
-        <h3 className="pricing-capacities">Monthly capacities</h3>
+        <h3 className="pricing-capacities">Metric</h3>
         <dl className="pricing-metrics">{pricingRows.map(row => <div key={row.key}><dt>{row.label}</dt><dd><PlanMetric plan={selected} metric={row.key} catalog={catalog}/></dd></div>)}</dl>
       </div>
     </div>
     <table className="pricing-desktop">
       <caption className="sr-only">Compare Gathos plans and projected monthly capacities</caption>
       <thead><tr><td/><>{plans.map(plan => <th scope="col" key={plan.code}><PlanCard plan={plan}/></th>)}</></tr></thead>
-      <tbody><tr className="pricing-capacities"><th colSpan={plans.length + 1}>Monthly capacities</th></tr>
+      <tbody><tr className="pricing-capacities"><th colSpan={plans.length + 1}>Metric</th></tr>
         {pricingRows.map(row => <tr key={row.key}><th scope="row">{row.label}</th>{plans.map(plan => <td key={plan.code}><PlanMetric plan={plan} metric={row.key} catalog={catalog}/></td>)}</tr>)}
       </tbody>
     </table>

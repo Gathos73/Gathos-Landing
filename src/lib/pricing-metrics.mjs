@@ -1,9 +1,9 @@
 export const pricingRows = [
-  { key: 'tts', label: 'TTS' },
-  { key: 'stt', label: 'STT' },
-  { key: 'image', label: 'Image Gen' },
-  { key: 'image2image', label: 'Image Edit' },
-  { key: 'video', label: 'Video Gen' },
+  { key: 'tts', label: 'Text-to-speech' },
+  { key: 'stt', label: 'Speech-to-text' },
+  { key: 'image', label: 'Image generations' },
+  { key: 'image2image', label: 'Image edits' },
+  { key: 'video', label: 'Video Generations' },
   { key: 'queue', label: 'Queue Priority' },
   { key: 'support', label: 'Priority support' },
 ]
