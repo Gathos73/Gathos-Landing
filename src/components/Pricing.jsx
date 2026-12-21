@@ -141,9 +141,13 @@ function PlanComparison({ catalog }) {
         <dl className="pricing-metrics">{pricingRows.map(row => <div key={row.key}><dt>{row.label}</dt><dd><PlanMetric plan={selected} metric={row.key} catalog={catalog}/></dd></div>)}</dl>
       </div>
     </div>
+    <div className="pricing-desktop-cards" style={{ gridTemplateColumns: `repeat(${plans.length + 1}, minmax(0, 1fr))` }}>
+      <div aria-hidden="true"/>
+      {plans.map(plan => <PlanCard key={plan.code} plan={plan}/>)}
+    </div>
     <table className="pricing-desktop">
       <caption className="sr-only">Compare Gathos plans and projected monthly capacities</caption>
-      <thead><tr><td/><>{plans.map(plan => <th scope="col" key={plan.code}><PlanCard plan={plan}/></th>)}</></tr></thead>
+      <thead className="sr-only"><tr><th scope="col">Metric</th>{plans.map(plan => <th scope="col" key={plan.code}>{plan.display_name}</th>)}</tr></thead>
       <tbody><tr className="pricing-capacities"><th colSpan={plans.length + 1}>Metric</th></tr>
         {pricingRows.map(row => <tr key={row.key}><th scope="row">{row.label}</th>{plans.map(plan => <td key={plan.code}><PlanMetric plan={plan} metric={row.key} catalog={catalog}/></td>)}</tr>)}
       </tbody>
