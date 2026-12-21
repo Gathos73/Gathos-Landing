@@ -133,6 +133,7 @@ export default function HowItWorks() {
     track.style.setProperty('--session-travel', '0px')
     const shift = card.getBoundingClientRect().top - before
     if (shift) window.scrollBy({ top: shift, behavior: 'instant' })
+    track.setAttribute('data-released', '')
   }, [])
 
   useEffect(() => {
@@ -154,10 +155,8 @@ export default function HowItWorks() {
         setProgress(value)
         complete = value === 100
       }
-      // Allow native scroll to continue under the pinned frame while the MP4 buffers.
-      if (complete && distance >= fillDistance && distance <= track.offsetHeight - card.offsetHeight) {
-        track.style.setProperty('--session-travel', distance + window.innerHeight + 'px')
-      }
+      // A jump past the demo or continued scrolling must never wait for the MP4.
+      if (complete && distance >= track.offsetHeight - card.offsetHeight) release()
     }
 
     function fit() {
@@ -170,7 +169,7 @@ export default function HowItWorks() {
       fillDistance = Math.max(320, Math.round(window.innerHeight * 0.8))
       track.style.setProperty('--session-top', pinTop + 'px')
       if (!released.current && !complete) {
-        track.style.setProperty('--session-travel', fillDistance + window.innerHeight + 'px')
+        track.style.setProperty('--session-travel', fillDistance + Math.round(window.innerHeight * 0.25) + 'px')
       }
       schedule()
     }

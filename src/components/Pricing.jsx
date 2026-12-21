@@ -3,10 +3,12 @@ import { DASHBOARD_URL } from '../lib/urls.js'
 import { publicFetch } from '../lib/public-api.js'
 import { useEffect, useState } from 'react'
 import { loadPublicPlans } from '../lib/plan-catalog.js'
-import { Action, Heading } from '../discovery/Showcase'
+import { Action } from '../discovery/Showcase'
 import { signup } from '../discovery/catalog'
 import Button from './Button'
-import { PlanDescription } from '../lib/plan-description.mjs'
+import { pricingRows, metricValue, planSubtitle } from '../lib/pricing-metrics.mjs'
+import { Check, X } from 'lucide-react'
+import './pricing.css'
 
 
 function BusinessCard() {
@@ -93,47 +95,60 @@ function BusinessCard() {
   )
 }
 
-const productUnits = {
-  stt: 'speech-to-text transcriptions',
-  tts: 'text-to-speech generations',
-  image: 'image generations',
-  image2image: 'image-to-image edits',
-  video: 'video generations',
-}
-
-function productAllowance(product, planLimit, windowSeconds) {
-  const limit = Math.min(product.fixed_window_limit ?? Infinity, planLimit ?? Infinity)
-  if (!Number.isFinite(limit)) return product.name
-  const monthly = Math.floor(limit * 30 * 86400 / windowSeconds)
-  const unit = productUnits[product.code] ?? (product.name + ' requests')
-  return `Up to ${monthly.toLocaleString('en-US')} ${unit} per month`
-}
-
-function PlanCard({ plan, windowSeconds }) {
+function PlanCard({ plan }) {
   const formatter = new Intl.NumberFormat('en-US', { style: 'currency', currency: plan.currency, trailingZeroDisplay: 'stripIfInteger' })
   const price = plan.display_price_label || formatter.format(
     plan.price_minor / 10 ** (formatter.resolvedOptions().maximumFractionDigits ?? 2),
   )
-  const cadence = plan.billing_label || ({
-    none: 'one-time payment', month: 'per month', quarter: 'per quarter', year: 'per year',
-  }[plan.billing_interval] || plan.billing_interval)
-  return (
-    <article className="dc-plan">
-      <h3>{plan.display_name}</h3>
-      <p className="dc-price">{price} <span>{cadence}</span></p>
-      {plan.description && <PlanDescription>{plan.description}</PlanDescription>}
-      {plan.products.length > 0 && (
-        <ul className="dc-plan-limits" aria-label="Included products">
-          {plan.products.map(product => (
-            <li key={product.code}>{productAllowance(product, plan.fixed_window_limit, windowSeconds)}</li>
-          ))}
-        </ul>
-      )}
-      <Action href={DASHBOARD_URL + '/plans/' + encodeURIComponent(plan.code)} onClick={() => track('Plan Selected', { plan: plan.code })}>
-        Choose {plan.display_name}
-      </Action>
-    </article>
-  )
+  const cadence = plan.billing_label || ({ none: 'one-time payment', month: 'per month', quarter: 'per quarter', year: 'per year' }[plan.billing_interval] || plan.billing_interval)
+  return <article className={`pricing-card pricing-card-${plan.code}${plan.code === 'creator' ? ' pricing-card-featured' : ''}`}>
+    <h3>{plan.display_name}</h3>
+    <p className="pricing-subtitle">{planSubtitle(plan)}</p>
+    <p className="pricing-price">{price} <span>{cadence}</span></p>
+    <Action href={DASHBOARD_URL + '/plans/' + encodeURIComponent(plan.code)} onClick={() => track('Plan Selected', { plan: plan.code })}>Choose {plan.display_name}</Action>
+  </article>
+}
+
+function PlanMetric({ plan, metric, catalog }) {
+  if (metric !== 'support') return metricValue(plan, metric, catalog)
+  const Icon = plan.priority_support ? Check : X
+  return <span className="pricing-support-icon">
+    <Icon size={18} strokeWidth={1.75} aria-hidden="true"/>
+    <span className="sr-only">{plan.priority_support ? 'Included' : 'Not included'}</span>
+  </span>
+}
+
+function PlanComparison({ catalog }) {
+  const [selectedCode, setSelectedCode] = useState('creator')
+  const plans = catalog.plans
+  const selected = plans.find(plan => plan.code === selectedCode) || plans[0]
+  const selectTab = (event, index) => {
+    const keys = { ArrowRight: (index + 1) % plans.length, ArrowLeft: (index - 1 + plans.length) % plans.length, Home: 0, End: plans.length - 1 }
+    if (!(event.key in keys)) return
+    event.preventDefault()
+    const plan = plans[keys[event.key]]
+    setSelectedCode(plan.code)
+    document.getElementById(`pricing-tab-${plan.code}`)?.focus()
+  }
+  return <>
+    <div className="pricing-mobile">
+      <div className="pricing-tabs" role="tablist" aria-label="Choose a plan">
+        {plans.map((plan, index) => <button key={plan.code} id={`pricing-tab-${plan.code}`} role="tab" aria-selected={selected.code === plan.code} aria-controls="pricing-panel" tabIndex={selected.code === plan.code ? 0 : -1} onClick={() => setSelectedCode(plan.code)} onKeyDown={event => selectTab(event, index)}>{plan.display_name}</button>)}
+      </div>
+      <div id="pricing-panel" role="tabpanel" aria-labelledby={`pricing-tab-${selected.code}`} tabIndex={0}>
+        <PlanCard plan={selected}/>
+        <h3 className="pricing-capacities">Metric</h3>
+        <dl className="pricing-metrics">{pricingRows.map(row => <div key={row.key}><dt>{row.label}</dt><dd><PlanMetric plan={selected} metric={row.key} catalog={catalog}/></dd></div>)}</dl>
+      </div>
+    </div>
+    <table className="pricing-desktop">
+      <caption className="sr-only">Compare Gathos plans and projected monthly capacities</caption>
+      <thead><tr><td/><>{plans.map(plan => <th scope="col" key={plan.code}><PlanCard plan={plan}/></th>)}</></tr></thead>
+      <tbody><tr className="pricing-capacities"><th colSpan={plans.length + 1}>Metric</th></tr>
+        {pricingRows.map(row => <tr key={row.key}><th scope="row">{row.label}</th>{plans.map(plan => <td key={plan.code}><PlanMetric plan={plan} metric={row.key} catalog={catalog}/></td>)}</tr>)}
+      </tbody>
+    </table>
+  </>
 }
 
 export default function Pricing() {
@@ -154,18 +169,15 @@ export default function Pricing() {
 
   return (
     <section id="pricing" className="dc-section">
-      <Heading title={<>Pick your <em>creative range.</em></>}/>
+      <header className="pricing-heading"><h2>Pick your creative range.<br/>Build more with your agent.</h2><p>Image, voice, editing and video APIs in one subscription.</p></header>
       <div className="dc-free-offer">
-        <div><h3>Start for free</h3><p>Five free generations per product. No expiry or credit card required. Use the playground or API.</p></div>
-        <Action href={signup}>Start creating free</Action>
+        <div><h3>Start for free</h3><p>{catalog?.free_generations_per_product ?? 5} free generations per product. No expiry. No card required.</p></div>
+        <Action href={signup}>Start free</Action>
       </div>
-      <div className="dc-plans">
-        {error ? <div className="dc-plan" role="alert"><p>{error}</p><button className="dc-action" onClick={() => setAttempt(value => value + 1)}>Try again</button></div> :
-          !catalog ? <p role="status">Loading plans…</p> : catalog.plans.length === 0 ? <p>No public plans are currently available.</p> :
-          catalog.plans.map(plan => <PlanCard key={plan.code} plan={plan} windowSeconds={catalog.window_seconds}/>)}
-      </div>
-      <p className="dc-fine">Monthly figures assume 30 days of use for each product individually. Your first recurring subscription includes seven days free. Add a payment method at checkout. Applicable taxes are shown at checkout. Free generation allowance ends permanently when subscription access starts.</p>
-      <div className="dc-business"><BusinessCard/></div>
+      {error ? <div role="alert"><p>{error}</p><button className="dc-action" onClick={() => setAttempt(value => value + 1)}>Try again</button></div> :
+        !catalog ? <p role="status">Loading plans…</p> : catalog.plans.length === 0 ? <p>No public plans are currently available.</p> : <PlanComparison catalog={catalog}/>}
+      <div className="pricing-footnotes"><p>* Up to projected monthly capacity, assuming 30 days of use for each product individually. Shared plan limits apply.</p><p>Your first recurring subscription includes {catalog?.subscription_trial_days ?? 7} days free. Payment method required. Cancel before the trial ends to avoid a charge. Applicable taxes are shown at checkout. Free generation allowance ends permanently when subscription access starts.</p></div>
+      <div className="pricing-business"><div><small>Business</small><h3>Built around your business.</h3><p>Custom rate limits &amp; SLAs · Volume pricing<br/>White-label APIs · Private-cloud or on-prem deployment</p></div><div><p>Custom pricing</p><details><summary className="dc-action">Contact sales</summary><BusinessCard/></details></div></div>
     </section>
   )
 }

@@ -19,6 +19,33 @@ import { HOMEPAGE_FAQS } from '../content/home-faqs.js'
 export default function Landing() {
   const [theme, setTheme] = useState('light')
   useEffect(() => {
+    // The browser can follow a fragment before the galleries and sticky demos
+    // have measured their client-side heights. Align again after layout settles.
+    const hash = window.location.hash
+    const target = document.getElementById(hash.slice(1))
+    if (!target?.closest('.discovery main')) return
+
+    const controller = new AbortController()
+    const { signal } = controller
+    const cancel = () => controller.abort()
+    for (const event of ['wheel', 'touchstart', 'pointerdown', 'keydown', 'hashchange']) {
+      window.addEventListener(event, cancel, { signal, passive: true })
+    }
+    function align() {
+      if (!signal.aborted && window.location.hash === hash) {
+        target.scrollIntoView({ behavior: 'instant', block: 'start' })
+      }
+    }
+    const frame = requestAnimationFrame(() => {
+      align()
+      document.fonts.ready.then(align).finally(cancel)
+    })
+    return () => {
+      cancelAnimationFrame(frame)
+      cancel()
+    }
+  }, [])
+  useEffect(() => {
     const media = window.matchMedia('(prefers-color-scheme: dark)')
     const sync = () => {
       let saved
