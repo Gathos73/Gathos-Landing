@@ -51,6 +51,7 @@ export function RouteNavigationFeedback({
     const destination = new URL(detail.href, window.location.href);
     const href = `${destination.pathname}${destination.search}`;
     const inDashboard = destination.pathname === DASHBOARD_BASE_PATH || destination.pathname.startsWith(`${DASHBOARD_BASE_PATH}/`);
+    if (destination.pathname.startsWith(DASHBOARD_BASE_PATH + "/api/")) return;
     if (destination.origin === window.location.origin && inDashboard && !prefetched.current.has(href)) {
       prefetched.current.add(href);
       router.prefetch(dashboardRoute(href));

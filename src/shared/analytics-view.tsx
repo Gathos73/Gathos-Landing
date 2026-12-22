@@ -57,7 +57,7 @@ export function AnalyticsView({ path, userId, profile }: { path: string; userId?
   if (choice !== "undecided" || !eligible) return null;
   return <aside className={styles.banner} aria-label="Analytics privacy choice">
     <strong>Help us improve Gathos</strong>
-    <p>Allow optional analytics for your activity and approximate location. When signed in, this includes your name and email. You can change your choice in <Link href="/legal?tab=privacy">privacy settings</Link>.</p>
+    <p>Allow optional analytics for your activity and approximate location. When signed in, this includes your name and email. You can change your choice in <Link prefetch={false} href="/legal?tab=privacy">privacy settings</Link>.</p>
     <div className={styles.actions}>
       <button type="button" onClick={() => choosePreference("allow")}>Allow analytics</button>
       <button type="button" onClick={() => choosePreference("decline")}>Decline analytics</button>

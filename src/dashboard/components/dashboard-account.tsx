@@ -16,13 +16,13 @@ const REFRESH_MS = 5 * 60_000;
 
 // Kept in the mounted layout, never localStorage; every backend operation still
 // checks its own authorization. Navigation reuses this presentation snapshot.
-export function DashboardAccountProvider({ initialUser, demo, children }: {
-  initialUser: DashboardUser; demo: boolean; children: ReactNode;
+export function DashboardAccountProvider({ initialUser, demo, refreshOnMount = false, children }: {
+  initialUser: DashboardUser; demo: boolean; refreshOnMount?: boolean; children: ReactNode;
 }) {
   const [user, setUser] = useState(initialUser);
   const [error, setError] = useState("");
   const router = useRouter();
-  const loadedAt = useRef(0);
+  const loadedAt = useRef<number | null>(null);
   const pending = useRef<Promise<DashboardUser | null> | null>(null);
   const update = useCallback((account: DashboardUser) => {
     if (account.userId !== initialUser.userId) return;
@@ -52,8 +52,11 @@ export function DashboardAccountProvider({ initialUser, demo, children }: {
     return request;
   }, [demo, initialUser, router, update]);
   useEffect(() => {
+    // A verified SSR snapshot is fresh. Only renew a due session through a
+    // browser-visible request so its HttpOnly Set-Cookie reaches the browser.
+    loadedAt.current ??= refreshOnMount ? 0 : Date.now();
     function refreshIfStale() {
-      if (document.visibilityState === "visible" && Date.now() - loadedAt.current >= REFRESH_MS) void refresh();
+      if (document.visibilityState === "visible" && Date.now() - (loadedAt.current ?? 0) >= REFRESH_MS) void refresh();
     }
     refreshIfStale();
     const timer = window.setInterval(refreshIfStale, REFRESH_MS);
@@ -62,7 +65,7 @@ export function DashboardAccountProvider({ initialUser, demo, children }: {
       window.clearInterval(timer);
       document.removeEventListener("visibilitychange", refreshIfStale);
     };
-  }, [refresh]);
+  }, [refresh, refreshOnMount]);
   return <Context.Provider value={{ user, refresh, update }}>
     {!demo && <SubscriptionAnalytics user={user} />}
     {error ? <div className="inline-notice inline-notice--danger" role="status">{error} <button className="text-button" onClick={() => void refresh()}>Retry</button></div> : null}

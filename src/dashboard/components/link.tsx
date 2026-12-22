@@ -6,5 +6,6 @@ import { dashboardPath } from "../lib/paths";
 export default function DashboardLink({ href, ...props }: ComponentProps<typeof NextLink>) {
   const target = typeof href === "string" ? dashboardPath(href)
     : { ...href, pathname: href.pathname ? dashboardPath(href.pathname) : href.pathname };
-  return <NextLink {...props} href={target} />;
+  // RouteNavigationFeedback prefetches on pointer or keyboard intent.
+  return <NextLink prefetch={false} {...props} href={target} />;
 }

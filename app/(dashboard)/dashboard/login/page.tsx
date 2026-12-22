@@ -5,7 +5,7 @@ import { dashboardUrl } from "@/dashboard/lib/paths";
 import { redirect } from "@/dashboard/lib/redirect";
 
 import { ArrowLeftIcon, AnalyticsIcon, CheckIcon, KeyIcon, SparklesIcon } from "@/dashboard/components/icons";
-import { getCurrentUser } from "@/dashboard/lib/server-user";
+import { getCurrentIdentity } from "@/dashboard/lib/server-user";
 import { planReviewPath, purchaseDestination, safeLoginDestination, selectedPlan, selectedCheckout } from "@/dashboard/lib/purchase";
 import { trustedOAuthReturnTo } from "@/dashboard/lib/desktop-login";
 import { LoginForm } from "./login-form";
@@ -33,7 +33,7 @@ const AUTH_ERRORS: Record<string, string> = {
 };
 
 export default async function LoginPage({ searchParams }: LoginPageProps) {
-  const [user, parameters] = await Promise.all([getCurrentUser(), searchParams]);
+  const [user, parameters] = await Promise.all([getCurrentIdentity(), searchParams]);
   const plan = selectedPlan(parameters.plan);
   const checkout = selectedCheckout(parameters.checkout);
   const destination = safeLoginDestination(parameters.returnTo, plan, checkout, parameters.priority === "1", parameters.cancelled === "1", parameters.coupon);

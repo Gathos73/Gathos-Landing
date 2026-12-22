@@ -9,6 +9,33 @@ const compiled = ts.transpileModule(source, {
   compilerOptions: { module: ts.ModuleKind.CommonJS },
 }).outputText;
 
+test('dashboard shares usage and renewal hints, and only falls back for a missing route', async (t) => {
+  const paths = [];
+  let status = 200;
+  const user = { userId: 'u1', email: 'user@example.test', name: 'Test', plan: 'pro' };
+  const usage = { total: 12 };
+  t.mock.method(globalThis, 'fetch', async (url, options) => {
+    const path = new URL(url).pathname;
+    paths.push(path);
+    assert.equal(options.cache, 'no-store');
+    assert.equal(options.redirect, 'error');
+    assert.equal(options.headers.cookie, 'session=test');
+    if (path.endsWith('/me')) return Response.json({ user });
+    return Response.json({ user, usage }, { status, headers: { 'x-session-refresh': '1' } });
+  });
+  const read = () => sessionUserRequest.readAccountSnapshot('session', 'test', 'dashboard');
+  assert.deepEqual(await read(), { user, usage, refreshOnMount: true });
+  status = 401;
+  assert.equal(await read(), null);
+  status = 403;
+  await assert.rejects(read(), /temporarily unavailable/);
+  assert.deepEqual(paths, Array(3).fill('/api/auth/dashboard'));
+  status = 404;
+  assert.deepEqual(await sessionUserRequest.readSessionIdentity('session', 'test'),
+    { userId: 'u1', email: user.email, name: 'Test' });
+  assert.deepEqual(paths.slice(3), ['/api/auth/identity', '/api/auth/me']);
+});
+
 test('layout rechecks a copied signed cookie and fails closed after revocation', async (t) => {
   const previous = process.env.SESSION_SECRET;
   process.env.SESSION_SECRET = 'isolated-test-secret';
