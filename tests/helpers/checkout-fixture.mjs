@@ -27,7 +27,7 @@ export async function startCheckoutFixture() {
       res.setHeader('set-cookie',COOKIE+'; Path=/; HttpOnly; SameSite=Lax')
       return send({ok:true})
     }
-    if(url.pathname==='/api/auth/me')return signedIn?send({user:{userId:'checkout-fixture-user',email:'checkout@example.test',name:'Checkout fixture',plan:'starter',access_active:false,product_codes:[]}}):send({user:null},401)
+    if(['/api/auth/me','/api/auth/identity'].includes(url.pathname))return signedIn?send({user:{userId:'checkout-fixture-user',email:'checkout@example.test',name:'Checkout fixture',plan:'starter',access_active:false,product_codes:[]}}):send({user:null},401)
     if(url.pathname==='/api/plans')return send({plans:[],window_seconds:14400})
     if(!signedIn)return send({error:'Not authenticated.'},401)
     if(url.pathname==='/api/auth/checkout'&&req.method==='POST'){

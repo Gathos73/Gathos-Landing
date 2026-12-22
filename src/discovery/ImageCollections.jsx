@@ -39,6 +39,35 @@ function watchGalleryWidth(notify) {
 const isNarrow = () => window.matchMedia(narrowGallery).matches
 const desktopSnapshot = () => false
 
+// Reserve the intrinsic space but defer lower rows beyond the browser's
+// generous native lazy-load distance. Leave the first row available to SSR.
+function GalleryImage({ item, first }) {
+  const ref = useRef(null)
+  const [ready, setReady] = useState(first)
+  const src = art('image-generation', item.id)
+  useEffect(() => {
+    if (ready || first) return
+    const image = ref.current
+    if (!('IntersectionObserver' in window)) {
+      image.src = src
+      return
+    }
+    const observer = new IntersectionObserver(entries => {
+      if (entries.some(entry => entry.isIntersecting)) {
+        observer.disconnect()
+        setReady(true)
+      }
+    }, { rootMargin: '300px' })
+    observer.observe(image)
+    return () => observer.disconnect()
+  }, [ready, first, src])
+  const attrs = { loading: 'lazy', decoding: 'async', width: item.width, height: item.height }
+  return <>
+    <img ref={ref} {...attrs} alt={item.alt} src={first || ready ? src : undefined}/>
+    {!first && <noscript><img {...attrs} alt={item.alt} src={src}/></noscript>}
+  </>
+}
+
 function GalleryBatch({ items, narrow }) {
   const maxColumns = narrow ? 2 : 4
   // Equal card counts give every column the same total gutter height.
@@ -58,9 +87,9 @@ function GalleryBatch({ items, narrow }) {
   return <div className="dc-gallery-batch">
     {columns.map(column => <div className="dc-gallery-column" key={column.cards[0].id}
       style={{ flexGrow: maxWeight / column.weight }}>
-      {column.cards.sort((a, b) => items.indexOf(a) - items.indexOf(b)).map(item =>
+      {column.cards.sort((a, b) => items.indexOf(a) - items.indexOf(b)).map((item, index) =>
         <figure key={item.id} className="dc-tile dc-generated" style={{aspectRatio: item.width + ' / ' + item.height}}>
-          <img loading="lazy" src={art('image-generation', item.id)} width={item.width} height={item.height} alt={item.alt}/>
+          <GalleryImage item={item} first={index === 0}/>
           <b className="dc-badge">{item.category}</b><figcaption>{item.title}</figcaption>
         </figure>
       )}

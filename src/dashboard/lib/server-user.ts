@@ -2,14 +2,14 @@ import { cookieName } from "@/dashboard/lib/cookie-names";
 import "server-only";
 
 import { cache } from "react";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "@/dashboard/lib/redirect";
 
 import { DEMO_USER } from "@/dashboard/lib/demo-data";
 import { verifySession } from "@/dashboard/lib/session-token";
 import type { DashboardUser } from "@/dashboard/lib/types";
 
-import { getBackendUrl, readSessionUser } from "./session-user-request";
+import { getBackendUrl, readAccountSnapshot, readSessionIdentity } from "./session-user-request";
 export { getBackendUrl };
 
 export function isDemoMode(): boolean {
@@ -33,18 +33,31 @@ export async function getServerDashboardData<T>(path: string): Promise<T | null>
   }
 }
 
-export const getCurrentUser = cache(async (): Promise<DashboardUser | null> => {
-  if (isDemoMode()) return DEMO_USER;
-
+async function validatedToken() {
   const token = (await cookies()).get(cookieName("gathos_session"))?.value;
   if (!token) return null;
   const secret = process.env.SESSION_SECRET;
-  const identity = secret ? verifySession(token, secret) : null;
-  if (secret && !identity) return null;
-  // A valid signature does not prove current access. React cache deduplicates
-  // this check only within the current server render, never across requests.
-  return readSessionUser(cookieName("gathos_session"), token);
+  return secret && !verifySession(token, secret) ? null : token;
+}
+
+// Per-render only. Each incoming request still checks current access in FastAPI.
+export const getAccountSnapshot = cache(async (analytics: boolean) => {
+  if (isDemoMode()) return { user: DEMO_USER, usage: null, refreshOnMount: false };
+  const token = await validatedToken();
+  if (!token) return null;
+  const renderId = analytics ? (await headers()).get("x-gathos-render-id") : null;
+  return readAccountSnapshot(cookieName("gathos_session"), token, analytics ? "dashboard" : "me", renderId);
 });
+
+export async function getCurrentIdentity() {
+  if (isDemoMode()) return DEMO_USER;
+  const token = await validatedToken();
+  return token ? readSessionIdentity(cookieName("gathos_session"), token) : null;
+}
+
+export async function getCurrentUser(): Promise<DashboardUser | null> {
+  return (await getAccountSnapshot(false))?.user ?? null;
+}
 
 // Layouts must observe revocation just like data APIs.
 export const getSessionUser = getCurrentUser;

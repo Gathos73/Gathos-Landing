@@ -1,6 +1,6 @@
 import dynamic from 'next/dynamic'
 import { SignedInContext } from './session'
-import { readSessionUser } from '../dashboard/lib/session-user-request'
+import { readSessionIdentity } from '../dashboard/lib/session-user-request'
 import Landing from '../pages/Landing.jsx'
 import { ContentProvider } from '../content/store.jsx'
 import { metadataFor } from '../content/metadata.js'
@@ -67,15 +67,19 @@ export async function getServerSideProps({ resolvedUrl, req, res }) {
     if (url.pathname.startsWith('/signup')) url.searchParams.set('signup', '1')
     return { redirect: { destination: `${DASHBOARD_URL}/login${url.search}`, permanent: true } }
   }
-  const { seed, status } = await loadPage(path)
+  const name = `${process.env.COOKIE_PREFIX || ''}gathos_session`
+  const token = req.cookies[name]
+  const renderId = token ? crypto.randomUUID() : undefined
+  if (renderId) res.setHeader('x-gathos-render-id', renderId)
+  const [{ seed, status }, user] = await Promise.all([
+    loadPage(path),
+    token ? readSessionIdentity(name, token, renderId).catch(() => null) : null,
+  ])
   if (seed.redirect) return { redirect: { destination: seed.redirect, permanent: true } }
   const preview = url.pathname.startsWith('/preview/')
   const meta = metadataFor(path, seed, status)
   if (process.env.VERCEL_ENV === 'preview') meta.robots = 'noindex, nofollow'
   res.statusCode = status
-  const name = `${process.env.COOKIE_PREFIX || ''}gathos_session`
-  const token = req.cookies[name]
-  const user = token ? await readSessionUser(name, token).catch(() => null) : null
   const signedIn = Boolean(user)
   const analyticsUserId = user?.userId ?? null
   const analyticsProfile = user ? { name: user.name, email: user.email } : null

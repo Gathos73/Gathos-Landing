@@ -21,7 +21,7 @@ function loadPage(user = null) {
     '@/dashboard/components/link': { default: 'Link' },
     '@/dashboard/lib/redirect': { redirect(destination) { throw new Error(`redirect:${destination}`); } },
     '@/dashboard/components/icons': Object.fromEntries(['ArrowLeftIcon', 'AnalyticsIcon', 'CheckIcon', 'KeyIcon', 'SparklesIcon'].map(name => [name, name])),
-    '@/dashboard/lib/server-user': { getCurrentUser: async () => user },
+    '@/dashboard/lib/server-user': { getCurrentIdentity: async () => user },
     '@/dashboard/lib/purchase': purchase,
     '@/dashboard/lib/desktop-login': { trustedOAuthReturnTo },
     '@/dashboard/lib/paths': paths,

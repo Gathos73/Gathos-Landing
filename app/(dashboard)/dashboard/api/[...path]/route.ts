@@ -1,9 +1,7 @@
 import { signClientAddress } from "@/dashboard/lib/client-address";
-import { cookieName } from "@/dashboard/lib/cookie-names";
 import type { NextRequest } from "next/server";
 
 import { getBackendUrl } from "@/dashboard/lib/server-user";
-import { accountCache } from "@/dashboard/lib/server-account-cache";
 import { resolveAssetDownload } from "@/dashboard/lib/asset-download";
 
 export const dynamic = "force-dynamic";
@@ -312,9 +310,6 @@ async function forward(request: NextRequest, context: RouteContext): Promise<Res
     return Response.json({ error: "invalid_desktop_request" }, { status: 400 });
   }
 
-  const token = request.cookies.get(cookieName("gathos_session"))?.value;
-  const refreshAccount = !SAFE_METHODS.has(request.method) || path.join("/") === "auth/me";
-  if (token && refreshAccount) accountCache.invalidate(token);
   const startedAt = Date.now();
   try {
     const signal = AbortSignal.any([request.signal, AbortSignal.timeout(130_000)]);
@@ -336,7 +331,6 @@ async function forward(request: NextRequest, context: RouteContext): Promise<Res
         upstreamRayId: upstream.headers.get("cf-ray"),
       });
     }
-    if (token && (upstream.status === 401 || upstream.status === 403)) accountCache.invalidate(token);
     if (path[0] === "assets" && path[2] === "download" && request.method === "GET") {
       upstream = await resolveAssetDownload(upstream, signal);
     }
@@ -366,9 +360,6 @@ async function forward(request: NextRequest, context: RouteContext): Promise<Res
       { error: "backend_unavailable", message: "The dashboard API is temporarily unavailable." },
       { status: 502 },
     );
-  } finally {
-    // Also discard reads that raced with a mutation or a live billing refresh.
-    if (token && refreshAccount) accountCache.invalidate(token);
   }
 }
 

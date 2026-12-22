@@ -1,6 +1,5 @@
 import { AnalyticsDashboard } from "@/dashboard/components/analytics-dashboard";
-import { getServerDashboardData, isDemoMode } from "@/dashboard/lib/server-user";
-import type { UsageApiPayload } from "@/dashboard/lib/types";
+import { getAccountSnapshot, isDemoMode } from "@/dashboard/lib/server-user";
 import { redirect } from "@/dashboard/lib/redirect";
 
 type AnalyticsPageProps = {
@@ -23,8 +22,7 @@ export default async function AnalyticsPage({ searchParams }: AnalyticsPageProps
     if (parameters.creator_upgrade) nextParameters.set("creator_upgrade", parameters.creator_upgrade);
     redirect(`/subscription${nextParameters.size ? `?${nextParameters.toString()}` : ""}`);
   }
-  const initialUsage = await getServerDashboardData<UsageApiPayload>(
-    "auth/usage?time_window=current_window&tz_offset=0",
-  );
-  return <AnalyticsDashboard demo={isDemoMode()} initialUsage={initialUsage} />;
+  const snapshot = await getAccountSnapshot(true);
+  if (!snapshot) redirect("/login");
+  return <AnalyticsDashboard demo={isDemoMode()} initialUsage={snapshot.usage} />;
 }

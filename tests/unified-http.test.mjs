@@ -32,9 +32,9 @@ test('single production build preserves marketing SEO and isolated dashboard and
   }else if(u.pathname==='/api/dashboard-auth/login'){
    assert.equal(req.headers.origin,'https://gathos.com')
    res.setHeader('Set-Cookie',['session=fixture; Path=/; HttpOnly; SameSite=Lax','secondary=fixture; Path=/; HttpOnly']);data={ok:true}
-  }else if(u.pathname==='/api/auth/me' && req.headers.cookie==='gathos_session=analytics-identity-fixture') {
+  }else if(u.pathname==='/api/auth/identity' && req.headers.cookie==='gathos_session=analytics-identity-fixture') {
    data={user:{userId:'fixture-analytics-user',email:'private-fixture@example.com',name:'Private fixture',plan:'free_preview'}}
-  }else if(['/api/affiliate/auth/me','/api/auth/me'].includes(u.pathname)){res.statusCode=401;data={error:'unauthorized'}}
+  }else if(['/api/affiliate/auth/me','/api/auth/me','/api/auth/identity','/api/auth/dashboard'].includes(u.pathname)){res.statusCode=401;data={error:'unauthorized'}}
   else data={items:[],plans:[]}
   res.end(JSON.stringify(data||{}))
  })
@@ -69,6 +69,13 @@ test('single production build preserves marketing SEO and isolated dashboard and
  assert.equal(consent.headers.get('set-cookie'), null)
  assert.deepEqual(await consent.json(), { requires_consent: true }) // Untrusted spoofed geo headers are ignored outside Vercel.
  let r=await request('/api/public/plans',{headers:{cookie:'gathos_session=must-not-reach-public-pricing'}});assert.equal(r.status,200);assert.equal((await r.json()).window_seconds,14400);assert.match(r.headers.get('cache-control'),/no-store/);assert.equal(r.headers.get('set-cookie'),null)
+ assert.equal(r.headers.get('vercel-cdn-cache-control'),'public, s-maxage=15')
+ offline=true
+ r=await request('/api/public/plans')
+ assert.equal(r.status,503)
+ assert.equal(r.headers.get('vercel-cdn-cache-control'),null)
+ assert.match(r.headers.get('cache-control'),/no-store/)
+ offline=false
  r=await request('/');assert.equal(r.status,200,output);const homepage=await r.text();assert.match(homepage,/<h1[ >]/);assert.match(homepage,/id="mcp"/);assert.match(homepage,/simulated responses/);assert.match(homepage,/href="\/docs\/mcp"/)
  const knownVisitor=await request('/',{headers:{cookie:'gathos_session=analytics-identity-fixture'}})
  assert.equal(knownVisitor.status,200)
