@@ -37,7 +37,7 @@ async function validatedToken() {
   const token = (await cookies()).get(cookieName("gathos_session"))?.value;
   if (!token) return null;
   const secret = process.env.SESSION_SECRET;
-  return secret && !verifySession(token, secret) ? null : token;
+  return (secret || token.includes(".")) && !verifySession(token, secret || "") ? null : token;
 }
 
 // Per-render only. Each incoming request still checks current access in FastAPI.

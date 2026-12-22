@@ -1,3 +1,4 @@
+import { verifySession } from '../dashboard/lib/session-token'
 import dynamic from 'next/dynamic'
 import { SignedInContext } from './session'
 import { readSessionIdentity } from '../dashboard/lib/session-user-request'
@@ -73,7 +74,8 @@ export async function getServerSideProps({ resolvedUrl, req, res }) {
   if (renderId) res.setHeader('x-gathos-render-id', renderId)
   const [{ seed, status }, user] = await Promise.all([
     loadPage(path),
-    token ? readSessionIdentity(name, token, renderId).catch(() => null) : null,
+    token?.includes('.') ? verifySession(token, '')
+      : token ? readSessionIdentity(name, token, renderId).catch(() => null) : null,
   ])
   if (seed.redirect) return { redirect: { destination: seed.redirect, permanent: true } }
   const preview = url.pathname.startsWith('/preview/')
