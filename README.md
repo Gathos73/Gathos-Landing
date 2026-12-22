@@ -21,7 +21,8 @@ no browser credentials. Other public marketing calls use the API origin.
 Dashboard and affiliate calls use their own same-origin BFF routes. No database, SMTP, storage, or OAuth secrets
 belong in public environment variables.
 
-Vercel production builds set `BROWSER_JWT_PUBLIC_KEY` in `next.config.ts`. A project override takes precedence at build time. For other environments, set the matching RSA public PEM on the server. Keep the private key exclusively on the API.
+Set `BROWSER_JWT_PUBLIC_KEY` in each Vercel project’s production environment before
+enabling JWT issuance on the API. Redeploy both projects after changing this variable. Keep the private key exclusively on the API.
 The Next.js proxy renews access before rendering or forwarding a protected request.
 Marketing verifies signed display identity locally. Account data and authorization
 still come from the API. Match `COOKIE_PREFIX` across all three services.
