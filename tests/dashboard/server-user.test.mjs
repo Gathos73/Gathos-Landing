@@ -80,3 +80,37 @@ test('layout rechecks a copied signed cookie and fails closed after revocation',
   hasCookie = false;
   assert.equal(await loaded.exports.getSessionUser(), null);
 });
+
+test('stream renders a verified account before optional usage, including split UTF-8', async (t) => {
+  let source;
+  const stream = new ReadableStream({ start(c) { source = c; } });
+  const encode = text => new TextEncoder().encode(text);
+  t.mock.method(globalThis, 'fetch', async (_, opts) => {
+    assert.equal(opts.headers.accept, 'application/x-ndjson');
+    return new Response(stream, { headers: { 'content-type': 'application/x-ndjson; charset=utf-8' } });
+  });
+  const user = { userId: 'u1', email: 'test@example.test', name: 'Zoë' };
+  const account = encode(JSON.stringify({ user }) + '\n{"usa');
+  const cut = account.indexOf(0xc3) + 1;
+  source.enqueue(account.slice(0, cut));
+  source.enqueue(account.slice(cut));
+  const snapshot = await sessionUserRequest.readAccountSnapshot('session', 'test', 'dashboard');
+  assert.deepEqual(snapshot.user, user);
+  source.enqueue(encode('ge":{"total":12}}\n'));
+  source.close();
+  assert.deepEqual(await snapshot.pendingUsage, { total: 12 });
+});
+
+test('stream never accepts a partial account and tolerates a missing usage record', async t => {
+  let body = '{"user":';
+  t.mock.method(globalThis, 'fetch', async () =>
+    new Response(body, { headers: { 'content-type': 'application/x-ndjson' } }));
+  const read = () => sessionUserRequest.readAccountSnapshot('session', 'test', 'dashboard');
+  await assert.rejects(read(), /temporarily unavailable/);
+  body = '{"user":{"email":"test@example.test","userId":"u"}}\n{"usage":';
+  const snapshot = await read();
+  assert.equal(snapshot.user.userId, 'u');
+  assert.equal(await snapshot.pendingUsage, null);
+  body = '{"user":{"email":"test@example.test","userId":"u"}}\n{"usage":{"total":7}}\n';
+  assert.deepEqual(await (await read()).pendingUsage, { total: 7 });
+});

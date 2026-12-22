@@ -1,4 +1,6 @@
-import { AnalyticsDashboard } from "@/dashboard/components/analytics-dashboard";
+import { Suspense } from "react";
+import type { UsageApiPayload } from "@/dashboard/lib/types";
+import { AnalyticsDashboard, AnalyticsSkeleton } from "@/dashboard/components/analytics-dashboard";
 import { getAccountSnapshot, isDemoMode } from "@/dashboard/lib/server-user";
 import { redirect } from "@/dashboard/lib/redirect";
 
@@ -24,5 +26,23 @@ export default async function AnalyticsPage({ searchParams }: AnalyticsPageProps
   }
   const snapshot = await getAccountSnapshot(true);
   if (!snapshot) redirect("/login");
+  if ("pendingUsage" in snapshot && snapshot.pendingUsage) {
+    // Give a Redis hit one frame to arrive alongside the account. Rendering
+    // Suspense for an already available chart can delay its reveal by ~300 ms.
+    const ready = await Promise.race([
+      snapshot.pendingUsage,
+      new Promise<undefined>((resolve) => setTimeout(resolve, 16)),
+    ]);
+    if (ready !== undefined) return <AnalyticsDashboard demo={false} initialUsage={ready} />;
+    return (
+      <Suspense fallback={<AnalyticsSkeleton />}>
+        <UsagePanel usage={snapshot.pendingUsage} />
+      </Suspense>
+    );
+  }
   return <AnalyticsDashboard demo={isDemoMode()} initialUsage={snapshot.usage} />;
+}
+
+async function UsagePanel({ usage }: { usage: Promise<UsageApiPayload | null> }) {
+  return <AnalyticsDashboard demo={false} initialUsage={await usage} />;
 }

@@ -60,7 +60,7 @@ function normalizeUsage(payload: UsageApiPayload): UsagePayload {
   };
 }
 
-function AnalyticsSkeleton() {
+export function AnalyticsSkeleton() {
   return (
     <div aria-busy="true" aria-label="Loading usage analytics">
       <div className="metric-grid">
@@ -163,7 +163,12 @@ export function AnalyticsDashboard({
                 aria-pressed={range === item.value}
                 className={range === item.value ? "is-active" : ""}
                 key={item.value}
-                onClick={() => setRange(item.value)}
+                onClick={() => {
+                  if (item.value === range) return;
+                  // The streamed snapshot only seeds the first selection.
+                  setRefreshKey((current) => current + 1);
+                  setRange(item.value);
+                }}
                 type="button"
               >
                 {item.label}
